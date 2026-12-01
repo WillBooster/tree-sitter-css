@@ -93,6 +93,8 @@ a {
   --tokens: , a,, foo([{}], { color: red; }), - {} -;
   --inner: [a (b { c })];
   --mix: hover { color: red; right: 0 };
+  --escaped: a#b\{suffix {} tail;
+  --adjacent: 1/{ color: red; };
   --boundary: first
     @media screen { c: d }
 }
@@ -139,6 +141,20 @@ a {
           (at_rule_value)
           (at_rule_delimiter)
           (at_rule_value)))
+      (declaration
+        (property_name)
+        (plain_value)
+        (block_value)
+        (plain_value))
+      (declaration
+        (property_name)
+        (binary_expression
+          (integer_value))
+        (block_value
+          (at_rule_value)
+          (at_rule_delimiter)
+          (at_rule_value)
+          (at_rule_delimiter)))
       (declaration
         (property_name)
         (plain_value)

@@ -185,7 +185,7 @@ test.each(
     )
   )
 )(
-  'hash values before unfinished and closed comments parse without errors: $property $hash $gap $ending',
+  'hash values report unterminated custom property comments: $property $hash $gap $ending',
   ({ property, hash, gap, ending }) => {
     const parser = new Parser().setLanguage(language);
     try {
@@ -193,11 +193,11 @@ test.each(
         [property, '/*2'],
         ['--long-property', '/*2'],
         ['--long-property', '/*2*/'],
-      ]) {
+      ] as const) {
         const source = `a { ${name}: ${hash}${gap}${comment}${ending} } .after { z: y; }`;
         const tree = parser.parse(source)!;
         try {
-          expect(tree.rootNode.hasError, source).toBe(false);
+          expect(tree.rootNode.hasError, source).toBe(name.startsWith('--') && comment === '/*2');
         } finally {
           tree.delete();
         }

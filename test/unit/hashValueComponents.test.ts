@@ -200,14 +200,19 @@ test.each(
     )
   )
 )(
-  'unfinished comments after hashes retain slash values: $property $hash $gap $payload $ending',
+  'unfinished comments after hashes report errors in custom properties: $property $hash $gap $payload $ending',
   ({ property, hash, kind, gap, comments, payload, ending }) => {
     const parser = new Parser().setLanguage(language);
     const declaration = `${property}: ${hash}${gap}/*${payload}${ending}`;
     const source = `a { ${declaration} } .after { color: red; }`;
     const tree = parser.parse(source)!;
     try {
-      expect(tree.rootNode.hasError).toBe(false);
+      const isCustom = property.startsWith('--');
+      expect(tree.rootNode.hasError).toBe(isCustom);
+      if (isCustom) {
+        expect(tree.rootNode.descendantsOfType('property_name').map((node) => node.text)).not.toContain('color');
+        return;
+      }
       const parsed = tree.rootNode.descendantsOfType('declaration')[0]!;
       expect(parsed.text).toBe(declaration);
       const binary = parsed.descendantsOfType('binary_expression')[0]!;

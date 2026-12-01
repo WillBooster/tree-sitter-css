@@ -31,17 +31,19 @@ const idName = seq(
 // so that an at-rule after an error is swallowed; spanning the at-keyword name and losing to it keeps them there.
 const valueAt = token(prec(-1, seq('@', optional(idName))));
 
-const unquotedUrl = seq(
-  /[uU][rR][lL]/,
-  '(',
-  /[ \t\n\r\f]*/,
-  repeat(choice(
-    /[^\x00-\x20\x7F"'()\\]/,
-    cssEscape,
-  )),
-  /[ \t\n\r\f]*/,
+const urlOpening = seq(/[uU][rR][lL]/, '(', /[ \t\n\r\f]*/);
+const urlCharacter = choice(/[^\x00-\x20\x7F"'()\\]/, cssEscape);
+const unquotedUrl = seq(urlOpening, repeat(urlCharacter), /[ \t\n\r\f]*/, ')');
+const invalidUrlCharacter = /[\x00-\x08\x0B\x0E-\x1F\x7F(]|\\[\n\r\f]/;
+const badUrl = token(prec(1, seq(
+  urlOpening,
+  choice(
+    invalidUrlCharacter,
+    seq(repeat1(urlCharacter), choice(invalidUrlCharacter, /["']/, /[ \t\n\r\f]+[^ \t\n\r\f)]/)),
+  ),
+  repeat(choice(/[^)\\]/, cssEscape, '\\')),
   ')',
-);
+)));
 
 module.exports = grammar({
   name: 'css',
@@ -182,18 +184,22 @@ module.exports = grammar({
     [$.range_query, $._range_start_value],
     [$._selector, $._missing_declaration, $.declaration],
     [$._selector, $._missing_declaration, $.declaration, $.last_declaration],
+    [$._selector, $._missing_declaration, $._root_declaration],
+    [$._selector, $._missing_declaration, $._root_declaration, $._root_last_declaration],
+    [$._selector, $._root_declaration],
+    [$._selector, $._root_declaration, $._root_last_declaration],
   ],
 
   rules: {
     stylesheet: $ => seq(
       repeat(choice(';', $._top_level_item)),
-      optional(alias($.last_declaration, $.declaration)),
+      optional(alias($._root_last_declaration, $.declaration)),
     ),
 
     _html_comment_marker: _ => token(choice('<!--', '-->')),
 
     _top_level_item: $ => choice(
-      $.declaration,
+      alias($._root_declaration, $.declaration),
       alias($._missing_declaration, $.declaration),
       $.rule_set,
       $.import_statement,
@@ -483,6 +489,8 @@ module.exports = grammar({
 
     _at_rule_nested_component: $ => choice(
       $._at_rule_component,
+      $._invalid_url,
+      $._invalid_comment,
       $.at_rule_braced,
       alias(';', $.at_rule_delimiter),
     ),
@@ -748,6 +756,10 @@ module.exports = grammar({
     declaration: $ => prec.dynamic(1, seq(declarationValue($), optional($._declaration_terminator_gap), ';')),
 
     last_declaration: $ => prec.dynamic(1, declarationValue($, true)),
+
+    _root_declaration: $ => prec.dynamic(1, seq(declarationValue($, false, true), optional($._declaration_terminator_gap), ';')),
+
+    _root_last_declaration: $ => prec.dynamic(1, declarationValue($, true, true)),
 
     _star_property_name: _ => token(seq('*', choice('--', seq(optional('-'), nameStart)), repeat(nameContinue))),
 
@@ -1021,26 +1033,26 @@ module.exports = grammar({
       seq(
         '\'',
         repeat(choice(
-          alias(token(prec(1, /[^\\'\n\r\f]+/)), $.string_content),
+          alias(token.immediate(prec(1, /[^\\'\n\r\f]+/)), $.string_content),
           $.escape_sequence,
           alias($._string_continuation, $.escape_sequence),
         )),
-        '\'',
+        token.immediate('\''),
       ),
       seq(
         '"',
         repeat(choice(
-          alias(token(prec(1, /[^\\"\n\r\f]+/)), $.string_content),
+          alias(token.immediate(prec(1, /[^\\"\n\r\f]+/)), $.string_content),
           $.escape_sequence,
           alias($._string_continuation, $.escape_sequence),
         )),
-        '"',
+        token.immediate('"'),
       ),
     ),
 
-    _string_continuation: _ => token(seq('\\', /\r\n?|[\n\f]/)),
+    _string_continuation: _ => token.immediate(seq('\\', /\r\n?|[\n\f]/)),
 
-    escape_sequence: _ => token(seq(
+    escape_sequence: _ => token.immediate(seq(
       '\\',
       choice(
         /[0-9a-fA-F]{1,6}\s?/,
@@ -1087,6 +1099,10 @@ module.exports = grammar({
 
     url_value: _ => token(unquotedUrl),
 
+    _invalid_url: $ => seq(badUrl, $.__error_recovery),
+
+    _invalid_comment: $ => seq(token(seq('/*', /[^*]*(\*+[^/*][^*]*)*\**/)), $.__error_recovery),
+
     call_expression: $ => seq(alias(valueIdentifier($), $.function_name), $.arguments),
 
     _declaration_call_expression: $ => prec.dynamic(4, seq(
@@ -1123,6 +1139,8 @@ module.exports = grammar({
 
     plain_value: _ => plainValue(),
 
+    _custom_plain_value: _ => plainValue('', true),
+
     // Plain values in generic pseudo arguments end at selector delimiters, so that compound and namespaced selectors
     // such as `a.b:hover` and `svg|a` keep their selector interpretation.
     _pseudo_plain_value: _ => plainValue('.#|>+~'),
@@ -1136,7 +1154,7 @@ function importUrlModifiers($) {
   ));
 }
 
-function declarationValue($, final = false) {
+function declarationValue($, final = false, root = false) {
   const value = seq($._declaration_continuation, $._declaration_value);
   const customValue = choice(
     seq($._declaration_continuation, $._custom_declaration_value),
@@ -1160,8 +1178,8 @@ function declarationValue($, final = false) {
       components(value),
       ending,
     ),
-    seq(
-      alias($._custom_property_name, $.property_name),
+    prec.dynamic(root ? -2 : 0, seq(
+      alias(root ? $._custom_property_component : $._custom_property_name, $.property_name),
       optional($._descendant_combinator),
       ':',
       $._declaration_value_start,
@@ -1173,7 +1191,7 @@ function declarationValue($, final = false) {
         seq($._declaration_continuation, $.important, endOfValue),
         seq(choice($._declaration_continuation, $._declaration_boundary), optional($._declaration_boundary)),
       ),
-    ),
+    )),
   );
 }
 
@@ -1230,10 +1248,10 @@ function value($, binaryExpression, declaration = false, custom = false) {
     declaration ? alias($._declaration_call_expression, $.call_expression) : $.call_expression,
   ];
   return choice(
-    ...(custom ? [] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
+    ...(custom ? [$._invalid_url, $._invalid_comment] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
     prec(-1, choice(
       alias(valueIdentifier($), $.plain_value),
-      $.plain_value,
+      custom ? alias($._custom_plain_value, $.plain_value) : $.plain_value,
       hashValue($, declaration),
       '#',
       declaration ? alias($._declaration_integer_value, $.integer_value) : $.integer_value,
@@ -1305,7 +1323,7 @@ function pseudoEscapedValue($) {
   return alias($._escaped_identifier, $.plain_value);
 }
 
-function plainValue(selectorDelimiters = '') {
+function plainValue(selectorDelimiters = '', allowEscapedBraces = false) {
   const continuation = new RegExp(`[^/\\s,;:!{}()\\[\\]${selectorDelimiters}]`);
   const slashContinuation = new RegExp(`\\/[^\\*\\s,;:!{}()\\[\\]${selectorDelimiters}]`);
   return token(choice(
@@ -1313,7 +1331,7 @@ function plainValue(selectorDelimiters = '') {
     seq(
       repeat(choice(/[-_]/, slashContinuation)),
       /[a-zA-Z]/,
-      repeat(choice(continuation, slashContinuation)),
+      repeat(choice(continuation, slashContinuation, ...(allowEscapedBraces ? [/\\[{}]/, seq('/', /\\[{}]/)] : []))),
     ),
   ));
 }

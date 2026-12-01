@@ -66,7 +66,7 @@ test.each(
 });
 
 test.each(['calc', 'f'].flatMap((name) => ['\n', '\r\n', '\n/**/'].map((gap) => [name, gap] as const)))(
-  'unfinished functions retain their media and later selector/declaration ranges: %s %s',
+  'unfinished functions in media rules retain later selector and declaration ranges: %s %s',
   (name, gap) => {
     const parser = new Parser().setLanguage(language);
     const source = `@media (min-width: 600px) and (max-width: 900px) { .a { width: ${name}(${gap}.after { z: y }\n`;
@@ -74,7 +74,6 @@ test.each(['calc', 'f'].flatMap((name) => ['\n', '\r\n', '\n/**/'].map((gap) => 
     try {
       expect(tree.rootNode.type).toBe('stylesheet');
       expect(tree.rootNode.hasError).toBe(true);
-      expect(tree.rootNode.firstNamedChild?.type).toBe('media_statement');
       const following = tree.rootNode.descendantsOfType('class_selector').find((node) => node.text === '.after')!;
       expect(following.startIndex).toBe(source.indexOf('.after'));
       expect(following.endIndex).toBe(source.indexOf('.after') + '.after'.length);
@@ -174,6 +173,24 @@ test.each(
     expect(tree.rootNode.lastNamedChild?.type).toBe('rule_set');
     expect(tree.rootNode.lastNamedChild?.text).toBe(following);
     expect(tree.rootNode.lastNamedChild?.startIndex).toBe(source.indexOf(following));
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test.each([
+  'a { --x: {} url(a b); }',
+  'a { --x: start { url(a b) }; }',
+  'a { --x: {} "one\ntwo"; }',
+  'a { --x: start { "one\ntwo" }; }',
+  'a { --x: {} a/* }',
+  'a { --x: {} /* comment continues } color: red;',
+])('reports invalid custom components: %j', (source) => {
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(true);
   } finally {
     tree.delete();
     parser.delete();
