@@ -45,3 +45,42 @@ Custom properties accept block values
         (class_name
           (identifier))))
     (block)))
+
+==============================
+Custom property blocks beside other values
+==============================
+
+a {
+  --mixed: .start /* before the block */
+    {} &;
+  --more: {} middle { inner } !important;
+  --last: outer { nested {} }
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)
+        (plain_value)
+        (comment)
+        (block_value)
+        (plain_value))
+      (declaration
+        (property_name)
+        (block_value)
+        (plain_value)
+        (block_value
+          (at_rule_value))
+        (important))
+      (declaration
+        (property_name)
+        (plain_value)
+        (block_value
+          (at_rule_value)
+          (at_rule_braced))))))

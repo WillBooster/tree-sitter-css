@@ -86,6 +86,7 @@ module.exports = grammar({
     $._missing_declaration_value,
     $._keyframes_name,
     $._recovery_name,
+    $._custom_property_block_start,
   ],
 
   inline: $ => [
@@ -180,6 +181,8 @@ module.exports = grammar({
     [$.range_query, $._range_start_value],
     [$._selector, $._missing_declaration, $.declaration],
     [$._selector, $._missing_declaration, $.declaration, $.last_declaration],
+    [$._selector, $.declaration, $.last_declaration],
+    [$._selector, $.declaration],
   ],
 
   rules: {
@@ -975,10 +978,11 @@ module.exports = grammar({
 
     _declaration_value: $ => value($, alias($._declaration_binary_expression, $.binary_expression), true),
 
-    _declaration_binary_expression: $ => choice(
-      prec.left(2, seq($._declaration_value, $._declaration_operator_gap, arithmeticOperator($), $._declaration_operand_gap, $._declaration_value)),
-      prec.left(1, seq($._declaration_value, $._declaration_operator_gap, arithmeticOperator($))),
-    ),
+    _declaration_binary_expression: $ => declarationBinaryExpression($, $._declaration_value),
+
+    _custom_declaration_value: $ => value($, alias($._custom_declaration_binary_expression, $.binary_expression), true, true),
+
+    _custom_declaration_binary_expression: $ => declarationBinaryExpression($, $._custom_declaration_value),
 
     parenthesized_value: $ => seq(
       '(',
@@ -1110,6 +1114,15 @@ function importUrlModifiers($) {
 }
 
 function declarationValue($, final = false) {
+  const value = seq($._declaration_continuation, $._declaration_value);
+  const customValue = choice(
+    seq($._declaration_continuation, $._custom_declaration_value),
+    seq($._custom_property_block_start, alias($.at_rule_braced, $.block_value)),
+  );
+  const components = component => seq(
+    component,
+    repeat(seq(optional(seq(optional($._declaration_comma_gap), ',')), component)),
+  );
   const ending = seq(
     optional($.important),
     optional($._declaration_boundary),
@@ -1121,9 +1134,7 @@ function declarationValue($, final = false) {
       optional($._descendant_combinator),
       ':',
       $._declaration_value_start,
-      $._declaration_continuation,
-      $._declaration_value,
-      repeat(seq(optional(seq(optional($._declaration_comma_gap), ',')), $._declaration_continuation, $._declaration_value)),
+      components(value),
       ending,
     ),
     seq(
@@ -1131,20 +1142,26 @@ function declarationValue($, final = false) {
       optional($._descendant_combinator),
       ':',
       $._declaration_value_start,
-      choice($._declaration_continuation, $._declaration_boundary),
       choice(
-        seq(alias($.at_rule_braced, $.block_value), ending),
-        optional($._declaration_boundary),
+        seq(components(customValue), ending),
+        seq(choice($._declaration_continuation, $._declaration_boundary), optional($._declaration_boundary)),
       ),
     ),
   );
 }
 
-function propertyIdentifier($) {
-  return choice(selectorIdentifier($), $._recovery_identifier, $._star_property_name);
+function declarationBinaryExpression($, value) {
+  return choice(
+    prec.left(2, seq(value, $._declaration_operator_gap, arithmeticOperator($), $._declaration_operand_gap, value)),
+    prec.left(1, seq(value, $._declaration_operator_gap, arithmeticOperator($))),
+  );
 }
 
-function selectorIdentifier($) {
+function propertyIdentifier($) {
+  return choice(selectorIdentifier($, false), $._recovery_identifier, $._star_property_name);
+}
+
+function selectorIdentifier($, allowCustomProperty = true) {
   return choice(
     valueIdentifier($),
     'and',
@@ -1152,7 +1169,7 @@ function selectorIdentifier($) {
     $._escaped_identifier,
     selectorFunctionName,
     queryKeyword($),
-    $._custom_property_component,
+    ...(allowCustomProperty ? [$._custom_property_component] : []),
   );
 }
 
@@ -1175,9 +1192,9 @@ function queryKeyword($) {
   return choice($._style_keyword, $._query_not, $._query_and, $._query_or);
 }
 
-function value($, binaryExpression, declaration = false) {
+function value($, binaryExpression, declaration = false, custom = false) {
   return choice(
-    seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery),
+    ...(custom ? [] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
     prec(-1, choice(
       alias(valueIdentifier($), $.plain_value),
       $.plain_value,
