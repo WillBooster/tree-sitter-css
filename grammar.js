@@ -786,7 +786,11 @@ module.exports = grammar({
       seq(optional('-'), nameStart, repeat(nameContinue)),
     ))),
 
-    important: _ => /![ \t\n\r\f]*[iI][mM][pP][oO][rR][tT][aA][nN][tT]/,
+    important: _ => token(seq(
+      '!',
+      repeat(choice(/[ \t\n\r\f]+/, blockComment())),
+      /[iI][mM][pP][oO][rR][tT][aA][nN][tT]/,
+    )),
 
     _query: $ => choice(
       alias(featureIdentifier($), $.keyword_query),
@@ -1142,11 +1146,7 @@ module.exports = grammar({
 
     js_comment: _ => token(prec(-1, seq('//', /.*/))),
 
-    comment: _ => token(seq(
-      '/*',
-      /[^*]*\*+([^/*][^*]*\*+)*/,
-      '/',
-    )),
+    comment: _ => token(blockComment()),
 
     plain_value: _ => plainValue(),
 
@@ -1161,6 +1161,14 @@ module.exports = grammar({
     _pseudo_plain_value: _ => plainValue('.#|>+~'),
   },
 });
+
+function blockComment() {
+  return seq(
+    '/*',
+    /[^*]*\*+([^/*][^*]*\*+)*/,
+    '/',
+  );
+}
 
 function importUrlModifiers($) {
   return repeat(choice(
