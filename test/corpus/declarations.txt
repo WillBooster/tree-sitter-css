@@ -519,6 +519,7 @@ a { --x: attr(foo type(< number>), 0); }
               (function_name)
               (arguments
                 (plain_value)
+                (plain_value)
                 (plain_value)))
             (integer_value)))))))
 
@@ -610,6 +611,7 @@ a {
     (block
       (declaration
         (property_name)
+        (plain_value)
         (plain_value))
       (declaration
         (property_name)
@@ -692,7 +694,7 @@ c { value: foo\}; } d {}
       (declaration (property_name) (plain_value))
       (declaration (property_name) (plain_value))
       (declaration (property_name) (plain_value) (plain_value) (plain_value))
-      (declaration (property_name) (plain_value))
+      (declaration (property_name) (plain_value) (plain_value))
       (declaration (property_name) (integer_value) (plain_value))
       (declaration (property_name) (plain_value) (string_value (string_content)))
       (declaration (property_name) (plain_value))))

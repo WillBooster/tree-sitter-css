@@ -1150,7 +1150,11 @@ module.exports = grammar({
 
     plain_value: _ => plainValue(),
 
-    _custom_plain_value: _ => plainValue('', true),
+    _custom_plain_value: _ => token(choice(
+      seq(idName, optional('//')),
+      /[a-zA-Z][a-zA-Z0-9.+-]*:\/\//,
+      /<[a-zA-Z-]+>[+#]?/,
+    )),
 
     // Plain values in generic pseudo arguments end at selector delimiters, so that compound and namespaced selectors
     // such as `a.b:hover` and `svg|a` keep their selector interpretation.
@@ -1351,19 +1355,15 @@ function pseudoEscapedValue($) {
   return alias($._escaped_identifier, $.plain_value);
 }
 
-function plainValue(selectorDelimiters = '', custom = false) {
-  const boundaries = custom ? selectorDelimiters + String.raw`\\"'=+?@|^$~%*&\x60` : selectorDelimiters;
-  const continuation = new RegExp(`[^/\\s,;:!{}()\\[\\]${boundaries}]`);
-  const slashContinuation = new RegExp(`\\/[^\\*\\s,;:!{}()\\[\\]${boundaries}]`);
-  const customEscape = /\\[^0-9a-fA-F\r\n\f]/;
-  const afterSlash = custom ? choice(slashContinuation, seq('/', customEscape)) : slashContinuation;
-  const trailing = custom ? choice(continuation, afterSlash, customEscape) : choice(continuation, afterSlash);
+function plainValue(selectorDelimiters = '') {
+  const continuation = new RegExp(`[^/\\s,;:!{}()\\[\\]${selectorDelimiters}]`);
+  const slashContinuation = new RegExp(`\\/[^\\*\\s,;:!{}()\\[\\]${selectorDelimiters}]`);
   return token(choice(
     /<[a-zA-Z-]+>[+#]?/,
     seq(
-      repeat(choice(/[-_]/, afterSlash)),
+      repeat(choice(/[-_]/, slashContinuation)),
       /[a-zA-Z]/,
-      repeat(trailing),
+      repeat(choice(continuation, slashContinuation)),
     ),
   ));
 }

@@ -77,7 +77,7 @@ test('a separated line comment after a hash remains a comment', () => {
 });
 
 test.each(['#abc', '#item', String.raw`#a\62 c`].flatMap((hash) => ['', '/**/'].map((gap) => [hash, gap])))(
-  'slash-prefixed words after %s%s retain plain component ownership',
+  'slashes and words after %s%s have separate component ranges',
   (hash, gap) => {
     const parser = new Parser().setLanguage(language);
     const source = `a { --x: ${hash}${gap}/foo; color: red; } .after {}`;
@@ -88,7 +88,10 @@ test.each(['#abc', '#item', String.raw`#a\62 c`].flatMap((hash) => ['', '/**/'].
       expect(declaration.descendantsOfType('binary_expression')).toHaveLength(0);
       expect(
         declaration.descendantsOfType('plain_value').map((node) => [node.text, node.startIndex, node.endIndex])
-      ).toEqual([['/foo', source.indexOf('/foo'), source.indexOf('/foo') + 4]]);
+      ).toEqual([
+        ['/', source.indexOf('/foo'), source.indexOf('foo')],
+        ['foo', source.indexOf('foo'), source.indexOf('foo') + 3],
+      ]);
       expect(tree.rootNode.lastNamedChild!.text).toBe('.after {}');
     } finally {
       tree.delete();
