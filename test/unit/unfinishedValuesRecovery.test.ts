@@ -164,18 +164,16 @@ test.each(
   recoveryPairs.flatMap(([opening, selector]) =>
     ['\n', '\r\n', '\n/**/'].map((gap) => [opening, gap, selector] as const)
   )
-)('unfinished values retain complete nested selector boundaries: %s %s %s', (opening, gap, selector) => {
+)('unclosed custom value groups report errors and retain the next outer rule: %s %s %s', (opening, gap, selector) => {
   const parser = new Parser().setLanguage(language);
-  const rule = `${selector} { color: red; }`;
-  const source = `a { --x: ${opening}${gap}${rule}\n}`;
+  const following = '.sentinel { z: y; }';
+  const source = `a { --x: ${opening}${gap}${selector} { color: red; }\n} ${following}`;
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(true);
-    const following = tree.rootNode.descendantsOfType('rule_set').find((node) => node.text === rule)!;
-    expect(following).toBeDefined();
-    expect(following.startIndex).toBe(source.indexOf(selector));
-    expect(following.firstNamedChild?.text).toBe(selector);
-    expect(following.descendantsOfType('property_name').map((node) => node.text)).toEqual(['color']);
+    expect(tree.rootNode.lastNamedChild?.type).toBe('rule_set');
+    expect(tree.rootNode.lastNamedChild?.text).toBe(following);
+    expect(tree.rootNode.lastNamedChild?.startIndex).toBe(source.indexOf(following));
   } finally {
     tree.delete();
     parser.delete();

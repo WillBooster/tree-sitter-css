@@ -84,10 +84,10 @@ test.each(
     )
   )
 )(
-  'custom important comma lists retain their declaration: $name $gap $value, final=$final',
+  'custom component lists accept a leading comma and trailing priority: $name $gap $value, final=$final',
   ({ name, gap, value, kind, final }) => {
     const parser = new Parser().setLanguage(language);
-    const declaration = `${name}: !important${gap}, ${value}${final ? '' : ';'}`;
+    const declaration = `${name}: ,${gap} ${value} !important${final ? '' : ';'}`;
     const source = `a { ${declaration} } .after { color: blue; }`;
     const tree = parser.parse(source)!;
     try {

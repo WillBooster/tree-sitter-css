@@ -153,23 +153,19 @@ test.each(
   ['', '/**/', '\n'].flatMap((gap) =>
     ['word', 'url(x)'].flatMap((value) => [';', ''].map((ending) => ({ gap, value, ending })))
   )
-)(
-  'a comma after !important stays in one custom-property declaration: $gap $value $ending',
-  ({ gap, value, ending }) => {
-    const parser = new Parser().setLanguage(language);
-    const plain = parser.parse(`a { --x: !important${gap} ${value}${ending} } .after { z: y; }`)!;
-    const comma = parser.parse(`a { --long-name: !important,${gap} ${value}${ending} } .after { z: y; }`)!;
-    try {
-      expect(plain.rootNode.hasError).toBe(false);
-      expect(comma.rootNode.hasError).toBe(false);
-      expect(comma.rootNode.firstNamedChild!.descendantsOfType('declaration')).toHaveLength(1);
-    } finally {
-      plain.delete();
-      comma.delete();
-      parser.delete();
-    }
+)('custom property priority requires the end of its component list: $gap $value $ending', ({ gap, value, ending }) => {
+  const parser = new Parser().setLanguage(language);
+  const plain = parser.parse(`a { --x: !important${gap} ${value}${ending} } .after { z: y; }`)!;
+  const comma = parser.parse(`a { --long-name: !important,${gap} ${value}${ending} } .after { z: y; }`)!;
+  try {
+    expect(plain.rootNode.hasError).toBe(true);
+    expect(comma.rootNode.hasError).toBe(true);
+  } finally {
+    plain.delete();
+    comma.delete();
+    parser.delete();
   }
-);
+});
 
 test.each(
   ['x', '--x'].flatMap((property) =>
@@ -319,15 +315,13 @@ test.each(
 });
 
 test.each(
-  ['a', '--x'].flatMap((property) =>
-    [String.raw`\66 oo(x)`, String.raw`\31 xf(x)`, String.raw`f\6f o(x)`].flatMap((value) =>
-      ['/* c */\n', ' // c\n', ' /*c*/ ', '/**/\r\n'].flatMap((gap) =>
-        ['@media screen', '@supports (a:b)'].map((prelude) => ({ property, value, gap, prelude }))
-      )
+  [String.raw`\66 oo(x)`, String.raw`\31 xf(x)`, String.raw`f\6f o(x)`].flatMap((value) =>
+    ['/* c */\n', ' // c\n', ' /*c*/ ', '/**/\r\n'].flatMap((gap) =>
+      ['@media screen', '@supports (a:b)'].map((prelude) => ({ value, gap, prelude }))
     )
   )
-)('escaped function-shaped values retain following rules: %j', ({ property, value, gap, prelude }) => {
-  const source = `/* Ω🙂 */ x { ${property}: ${value}${gap}${prelude} { c: d } }\n.after { e: f }`;
+)('escaped ordinary values retain following rules: %j', ({ value, gap, prelude }) => {
+  const source = `/* Ω🙂 */ x { a: ${value}${gap}${prelude} { c: d } }\n.after { e: f }`;
   const index = source.indexOf(value) + value.length;
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;

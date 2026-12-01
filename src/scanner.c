@@ -60,6 +60,7 @@ enum TokenType {
     KEYFRAMES_NAME,
     RECOVERY_NAME,
     CUSTOM_PROPERTY_BLOCK_START,
+    CUSTOM_PROPERTY_NAME,
 };
 
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA } DeclarationGap;
@@ -68,8 +69,8 @@ typedef enum { NO_HASH_GAP, HASH_GAP_START, HASH_GAP_TAIL } HashGapContext;
 #define RECOVERY_NAME_CAPACITY (sizeof("layer") + 1)
 typedef enum { NO_NAME, PLAIN_NAME, CUSTOM_NAME, KEYWORD_NAME, TRUNCATED_NAME } RecoveryName;
 
-static bool can_scan_recovery_identifier(TSLexer *lexer, const bool *valid_symbols);
-static bool scan_recovery_identifier(TSLexer *lexer, bool recovering);
+static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols);
+static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering);
 static RecoveryName scan_recovery_name(TSLexer *lexer);
 static unsigned scan_recovery_name_hyphens(TSLexer *lexer, char *name);
 static RecoveryName recovery_name_kind(const char *name, unsigned length, bool escaped);
@@ -103,6 +104,7 @@ static bool can_scan_value_join(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_value_join(TSLexer *lexer, const bool *valid_symbols);
 static bool can_scan_initial_declaration(const bool *valid_symbols);
 static bool scan_initial_declaration_component(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool can_continue_declaration(Scanner *scanner, TSLexer *lexer, uint32_t start, bool initial);
 static bool scan_custom_property_block_start(TSLexer *lexer, const bool *valid_symbols, bool consumed_prefix);
 static bool scan_declaration_continuation(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_declaration_continuation_from(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, TSLexerPosition start, bool after_slash);
@@ -167,7 +169,7 @@ void tree_sitter_css_external_scanner_deserialize(void *payload, const char *buf
 bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = payload;
     if (valid_symbols[ERROR_RECOVERY]) {
-        return valid_symbols[RECOVERY_IDENTIFIER] && scan_recovery_identifier(lexer, true);
+        return valid_symbols[RECOVERY_IDENTIFIER] && scan_property_name(lexer, valid_symbols, true);
     }
     if (valid_symbols[KEYFRAMES_NAME]) {
         lexer->result_symbol = KEYFRAMES_NAME;
@@ -179,7 +181,7 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
     if (valid_symbols[LAYER_NAME_IDENTIFIER] || valid_symbols[LAYER_NAME_PREFIX]) {
         return scan_layer_name_or_slash(lexer, valid_symbols);
     }
-    if (can_scan_recovery_identifier(lexer, valid_symbols)) return scan_recovery_identifier(lexer, false);
+    if (can_scan_property_name(lexer, valid_symbols)) return scan_property_name(lexer, valid_symbols, false);
     if (can_scan_initial_declaration(valid_symbols)) return scan_initial_declaration_component(scanner, lexer, valid_symbols);
     if (can_scan_value_join(lexer, valid_symbols)) return scan_value_join(lexer, valid_symbols);
     if (valid_symbols[VALUE_AMPERSAND] && lexer->lookahead == '&') return scan_value_selector_prefix(scanner, lexer, VALUE_AMPERSAND, valid_symbols);
@@ -204,12 +206,12 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
     return false;
 }
 
-static bool can_scan_recovery_identifier(TSLexer *lexer, const bool *valid_symbols) {
-    return valid_symbols[RECOVERY_IDENTIFIER] &&
+static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols) {
+    return (valid_symbols[RECOVERY_IDENTIFIER] || valid_symbols[CUSTOM_PROPERTY_NAME]) &&
         (is_unicode_whitespace(lexer->lookahead) || is_name_start(lexer->lookahead) || lexer->lookahead == '-' || lexer->lookahead == '\\');
 }
 
-static bool scan_recovery_identifier(TSLexer *lexer, bool recovering) {
+static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering) {
     while (is_unicode_whitespace(lexer->lookahead)) skip(lexer);
     RecoveryName name = scan_recovery_name(lexer);
     if (name == NO_NAME) return false;
@@ -220,7 +222,11 @@ static bool scan_recovery_identifier(TSLexer *lexer, bool recovering) {
     if (!scan_property_colon(lexer)) return recovering && name != KEYWORD_NAME;
     lexer->result_symbol = RECOVERY_IDENTIFIER;
     if (recovering) return true;
-    if (name == CUSTOM_NAME) return false;
+    if (name == CUSTOM_NAME) {
+        lexer->result_symbol = CUSTOM_PROPERTY_NAME;
+        return valid_symbols[CUSTOM_PROPERTY_NAME];
+    }
+    if (!valid_symbols[RECOVERY_IDENTIFIER]) return false;
     advance(lexer);
     bool newline = false;
     bool arithmetic = false;
@@ -260,7 +266,7 @@ static unsigned scan_recovery_name_hyphens(TSLexer *lexer, char *name) {
 }
 
 static RecoveryName recovery_name_kind(const char *name, unsigned length, bool escaped) {
-    if (name[0] == '-' && name[1] == '-') return CUSTOM_NAME;
+    if (name[0] == '-' && name[1] == '-') return length > 2 ? CUSTOM_NAME : TRUNCATED_NAME;
     return !escaped && length < RECOVERY_NAME_CAPACITY && is_recovery_keyword(name) ? KEYWORD_NAME : PLAIN_NAME;
 }
 
@@ -672,8 +678,7 @@ static bool scan_initial_declaration_component(Scanner *scanner, TSLexer *lexer,
     bool boundary = false;
     if (component && !valid_symbols[CUSTOM_PROPERTY_BLOCK_START] &&
         (lexer->lookahead == '>' || lexer->lookahead == '@' || (lexer->lookahead == ':' && newline))) {
-        Memo *memo = find_probe(scanner, start.bytes);
-        boundary = !(memo ? memo->result : probe_selector_boundary(scanner, lexer, start.bytes, true));
+        boundary = !can_continue_declaration(scanner, lexer, start.bytes, true);
     }
     lexer->result_symbol = boundary ? DECLARATION_BOUNDARY : DECLARATION_CONTINUATION;
     return true;
@@ -739,10 +744,13 @@ static bool scan_declaration_continuation_from(Scanner *scanner, TSLexer *lexer,
         return false;
     }
     if (valid_symbols[CUSTOM_PROPERTY_BLOCK_START] || (!newline && !selector_prefix)) return valid_symbols[lexer->result_symbol];
-    Memo *memo = find_probe(scanner, start.bytes);
-    bool continuation = memo ? memo->result : probe_selector_boundary(scanner, lexer, start.bytes, false);
-    if (!continuation) lexer->result_symbol = DECLARATION_BOUNDARY;
+    if (!can_continue_declaration(scanner, lexer, start.bytes, false)) lexer->result_symbol = DECLARATION_BOUNDARY;
     return valid_symbols[lexer->result_symbol];
+}
+
+static bool can_continue_declaration(Scanner *scanner, TSLexer *lexer, uint32_t start, bool initial) {
+    Memo *memo = find_probe(scanner, start);
+    return memo ? memo->result : probe_selector_boundary(scanner, lexer, start, initial);
 }
 
 static bool scan_custom_property_block_start(TSLexer *lexer, const bool *valid_symbols, bool consumed_prefix) {

@@ -79,6 +79,10 @@
           "named": true
         },
         {
+          "type": "at_rule_braced",
+          "named": true
+        },
+        {
           "type": "attribute_selector",
           "named": true
         },
@@ -1310,6 +1314,10 @@
       "required": false,
       "types": [
         {
+          "type": "at_rule_braced",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
@@ -1998,6 +2006,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "at_rule_braced",
+          "named": true
+        },
         {
           "type": "binary_expression",
           "named": true
@@ -2809,6 +2821,10 @@
     "type": "universal_selector",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "!",
+    "named": false
   },
   {
     "type": "\"",

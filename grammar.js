@@ -87,6 +87,7 @@ module.exports = grammar({
     $._keyframes_name,
     $._recovery_name,
     $._custom_property_block_start,
+    $._custom_property_name,
   ],
 
   inline: $ => [
@@ -181,8 +182,6 @@ module.exports = grammar({
     [$.range_query, $._range_start_value],
     [$._selector, $._missing_declaration, $.declaration],
     [$._selector, $._missing_declaration, $.declaration, $.last_declaration],
-    [$._selector, $.declaration, $.last_declaration],
-    [$._selector, $.declaration],
   ],
 
   rules: {
@@ -984,6 +983,30 @@ module.exports = grammar({
 
     _custom_declaration_binary_expression: $ => declarationBinaryExpression($, $._custom_declaration_value),
 
+    _custom_nested_value: $ => value($, alias($._custom_nested_binary_expression, $.binary_expression), false, true),
+
+    _custom_nested_binary_expression: $ => choice(
+      prec.left(2, seq($._custom_nested_value, arithmeticOperator($), $._custom_nested_value)),
+      prec.left(1, seq($._custom_nested_value, arithmeticOperator($))),
+    ),
+
+    _custom_parenthesized_value: $ => seq('(', customNestedValues($), ')'),
+
+    _custom_grid_value: $ => seq('[', customNestedValues($), ']'),
+
+    _custom_arguments: $ => seq(token.immediate('('), customNestedValues($), ')'),
+
+    _custom_call_expression: $ => seq(
+      alias(valueIdentifier($), $.function_name),
+      alias($._custom_arguments, $.arguments),
+    ),
+
+    _custom_declaration_call_expression: $ => prec.dynamic(4, seq(
+      alias(valueIdentifier($), $.function_name),
+      optional($._value_call_start),
+      alias($._custom_arguments, $.arguments),
+    )),
+
     parenthesized_value: $ => seq(
       '(',
       valueSequence($),
@@ -1123,11 +1146,11 @@ function declarationValue($, final = false) {
     component,
     repeat(seq(optional(seq(optional($._declaration_comma_gap), ',')), component)),
   );
-  const ending = seq(
-    optional($.important),
+  const endOfValue = seq(
     optional($._declaration_boundary),
     ...(final ? [$._declaration_terminator_gap] : []),
   );
+  const ending = seq(optional($.important), endOfValue);
   return choice(
     seq(
       alias(propertyIdentifier($), $.property_name),
@@ -1138,12 +1161,16 @@ function declarationValue($, final = false) {
       ending,
     ),
     seq(
-      alias($._custom_property_component, $.property_name),
+      alias($._custom_property_name, $.property_name),
       optional($._descendant_combinator),
       ':',
       $._declaration_value_start,
       choice(
-        seq(components(customValue), ending),
+        seq(repeat1(choice(
+          customValue,
+          seq(choice($._declaration_continuation, $._declaration_comma_gap), ','),
+        )), optional(seq(optional($._declaration_continuation), $.important)), endOfValue),
+        seq($._declaration_continuation, $.important, endOfValue),
         seq(choice($._declaration_continuation, $._declaration_boundary), optional($._declaration_boundary)),
       ),
     ),
@@ -1193,6 +1220,15 @@ function queryKeyword($) {
 }
 
 function value($, binaryExpression, declaration = false, custom = false) {
+  const containers = custom ? [
+    alias($._custom_grid_value, $.grid_value),
+    alias($._custom_parenthesized_value, $.parenthesized_value),
+    alias(declaration ? $._custom_declaration_call_expression : $._custom_call_expression, $.call_expression),
+  ] : [
+    $.grid_value,
+    $.parenthesized_value,
+    declaration ? alias($._declaration_call_expression, $.call_expression) : $.call_expression,
+  ];
   return choice(
     ...(custom ? [] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
     prec(-1, choice(
@@ -1203,12 +1239,10 @@ function value($, binaryExpression, declaration = false, custom = false) {
       declaration ? alias($._declaration_integer_value, $.integer_value) : $.integer_value,
       declaration ? alias($._declaration_float_value, $.float_value) : $.float_value,
       $.string_value,
-      $.grid_value,
+      ...containers,
       binaryExpression,
-      $.parenthesized_value,
-      declaration ? alias($._declaration_call_expression, $.call_expression) : $.call_expression,
       declaration ? prec.dynamic(4, $.url_value) : $.url_value,
-      $.important,
+      ...(custom ? [alias(token(prec(-2, '-')), $.plain_value)] : [$.important]),
       prec.dynamic(-1, alias(choice($._value_dot, $._value_ampersand, $._value_asterisk, '=', '?', valueAt, '|', '^', '$', '~', '<', '>', '+', valueSlash, '`', token(prec(-1, nonAsciiDelimiter))), $.plain_value)),
       alias(token(prec(-1, '%')), $.plain_value),
       alias(token(prec(-1, ':')), $.plain_value),
@@ -1233,6 +1267,10 @@ function arithmeticOperator($) {
 
 function valueSequence($) {
   return repeat(choice(',', ';', $._value));
+}
+
+function customNestedValues($) {
+  return repeat(choice(',', ';', '!', $.important, $.at_rule_braced, $._custom_nested_value));
 }
 
 function pseudoArgument($) {
