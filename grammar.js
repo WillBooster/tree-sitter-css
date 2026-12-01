@@ -1153,7 +1153,7 @@ module.exports = grammar({
     _custom_plain_value: _ => token(choice(
       seq(idName, optional('//')),
       /[a-zA-Z][a-zA-Z0-9.+-]*:\/\//,
-      /<[a-zA-Z-]+>[+#]?/,
+      /<[a-zA-Z-]+>\+?/,
     )),
 
     // Plain values in generic pseudo arguments end at selector delimiters, so that compound and namespaced selectors
