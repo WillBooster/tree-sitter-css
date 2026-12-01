@@ -377,7 +377,8 @@ Important keyword whitespace and case
 
 a {
   color: red ! important;
-  margin: 0 !	IMPORTANT;
+  margin: 0 !	
+IMPORTANT;
   padding: 1px !
     ImPoRtAnT
 }
@@ -690,7 +691,7 @@ c { value: foo\}; } d {}
     (block
       (declaration (property_name) (plain_value))
       (declaration (property_name) (plain_value))
-      (declaration (property_name) (plain_value))
+      (declaration (property_name) (plain_value) (plain_value) (plain_value))
       (declaration (property_name) (plain_value))
       (declaration (property_name) (integer_value) (plain_value))
       (declaration (property_name) (plain_value) (string_value (string_content)))
@@ -943,3 +944,29 @@ a {
 --------------------------------------------------------------------------------
 
 (ERROR)
+
+=========================
+Function bodies contain local custom declarations
+=========================
+
+@function --sample() {
+  --value:red { color: red };
+  @media screen { --value:blue {}; }
+  result: var(--value);
+}
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (at_rule_value)
+    (at_rule_parenthesized)
+    (block
+      (declaration (property_name) (plain_value)
+        (block_value (at_rule_value) (at_rule_delimiter) (at_rule_value)))
+      (media_statement (keyword_query)
+        (block
+          (declaration (property_name) (plain_value) (block_value))))
+      (declaration (property_name)
+        (call_expression (function_name) (arguments (plain_value)))))))

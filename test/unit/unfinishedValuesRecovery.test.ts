@@ -181,6 +181,8 @@ test.each(
 
 test.each([
   'a { --x: {} url(a b); }',
+  'a { --x: {} x=url(a b); }',
+  'a { --x: {} x+url(a b); }',
   'a { --x: start { url(a b) }; }',
   'a { --x: {} "one\ntwo"; }',
   'a { --x: start { "one\ntwo" }; }',

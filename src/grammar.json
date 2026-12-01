@@ -150,6 +150,15 @@
           },
           "named": true,
           "value": "at_rule"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_function_at_rule"
+          },
+          "named": true,
+          "value": "at_rule"
         }
       ]
     },
@@ -2213,6 +2222,38 @@
         ]
       }
     },
+    "_function_at_rule": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_function_keyword"
+          },
+          "named": true,
+          "value": "at_keyword"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_at_rule_component"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "block"
+        }
+      ]
+    },
+    "_function_keyword": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "@[fF][uU][nN][cC][tT][iI][oO][nN]"
+      }
+    },
     "at_rule": {
       "type": "CHOICE",
       "members": [
@@ -3524,6 +3565,15 @@
         {
           "type": "SYMBOL",
           "name": "at_rule"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_function_at_rule"
+          },
+          "named": true,
+          "value": "at_rule"
         }
       ]
     },
@@ -14576,7 +14626,7 @@
                       "members": [
                         {
                           "type": "PATTERN",
-                          "value": "\\/[^\\*\\s,;:!{}()\\[\\]\\\\\"']"
+                          "value": "\\/[^\\*\\s,;:!{}()\\[\\]\\\\\"'=+?@|^$~%*&\\x60]"
                         },
                         {
                           "type": "SEQ",
@@ -14607,14 +14657,14 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[^/\\s,;:!{}()\\[\\]\\\\\"']"
+                      "value": "[^/\\s,;:!{}()\\[\\]\\\\\"'=+?@|^$~%*&\\x60]"
                     },
                     {
                       "type": "CHOICE",
                       "members": [
                         {
                           "type": "PATTERN",
-                          "value": "\\/[^\\*\\s,;:!{}()\\[\\]\\\\\"']"
+                          "value": "\\/[^\\*\\s,;:!{}()\\[\\]\\\\\"'=+?@|^$~%*&\\x60]"
                         },
                         {
                           "type": "SEQ",
@@ -15046,10 +15096,6 @@
     [
       "_root_layer_statement",
       "_root_at_rule"
-    ],
-    [
-      "layer_name",
-      "at_rule"
     ],
     [
       "layer_name",

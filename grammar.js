@@ -173,7 +173,7 @@ module.exports = grammar({
     [$._at_rule_nested_component, $._style_range_operand],
     [$.container_statement, $._at_rule_component],
     [$.layer_statement, $.at_rule],
-    [$.layer_name, $.at_rule],
+    [$.layer_name, $._root_at_rule],
     [$.container_statement, $._style_range_value],
     [$._container_feature_query, $._style_range_value],
     [$.style_feature, $._style_range_value],
@@ -213,6 +213,7 @@ module.exports = grammar({
       alias($._root_scope_statement, $.scope_statement),
       alias($._root_layer_statement, $.layer_statement),
       alias($._root_at_rule, $.at_rule),
+      alias($._function_at_rule, $.at_rule),
     ),
 
     import_statement: $ => seq(
@@ -432,6 +433,14 @@ module.exports = grammar({
       choice(';', body),
     ))),
 
+    _function_at_rule: $ => seq(
+      alias($._function_keyword, $.at_keyword),
+      repeat($._at_rule_component),
+      $.block,
+    ),
+
+    _function_keyword: _ => cssKeyword('@function'),
+
     ...groupStatements('at_rule', ($, body) => choice(
       seq(choice($.at_keyword, alias($._container_keyword, $.at_keyword)), repeat($._at_rule_component), choice(';', body)),
       // The layer-name tokens that layer_statement scans after `@layer` keep an invalid layer prelude a generic at-rule.
@@ -567,6 +576,7 @@ module.exports = grammar({
       $.scope_statement,
       $.layer_statement,
       $.at_rule,
+      alias($._function_at_rule, $.at_rule),
     ),
 
     _selector: $ => choice(
@@ -1344,7 +1354,7 @@ function pseudoEscapedValue($) {
 }
 
 function plainValue(selectorDelimiters = '', custom = false) {
-  const boundaries = custom ? selectorDelimiters + String.raw`\\"'` : selectorDelimiters;
+  const boundaries = custom ? selectorDelimiters + String.raw`\\"'=+?@|^$~%*&\x60` : selectorDelimiters;
   const continuation = new RegExp(`[^/\\s,;:!{}()\\[\\]${boundaries}]`);
   const slashContinuation = new RegExp(`\\/[^\\*\\s,;:!{}()\\[\\]${boundaries}]`);
   const customEscape = /\\[^0-9a-fA-F\r\n\f]/;
