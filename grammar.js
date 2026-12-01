@@ -90,7 +90,6 @@ module.exports = grammar({
     $._recovery_name,
     $._custom_property_block_start,
     $._custom_property_name,
-    $._root_custom_value_space,
   ],
 
   inline: $ => [
@@ -1194,7 +1193,6 @@ function declarationValue($, final = false, root = false) {
       alias(root ? $._custom_property_component : $._custom_property_name, $.property_name),
       optional($._descendant_combinator),
       ':',
-      ...(root ? [optional(prec.dynamic(3, $._root_custom_value_space))] : []),
       $._declaration_value_start,
       choice(
         seq(repeat1(choice(

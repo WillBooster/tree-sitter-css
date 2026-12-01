@@ -1,11 +1,7 @@
 fn main() {
-    let src_dir = std::path::Path::new("src");
-    println!("cargo:rerun-if-changed={}", src_dir.display());
-
     let mut c_config = cc::Build::new();
     c_config
         .std("c11")
-        .include(src_dir)
         .flag_if_supported("-Wno-unused-parameter");
 
     #[cfg(target_env = "msvc")]
@@ -21,13 +17,16 @@ fn main() {
         c_config.include(&wasm_headers);
     }
 
-    let parser_path = src_dir.join("parser.c");
-    c_config.file(&parser_path);
-
-    let scanner_path = src_dir.join("scanner.c");
-    if scanner_path.exists() {
-        c_config.file(&scanner_path);
+    for directory in ["src", "inline/src"] {
+        let src = std::path::Path::new(directory);
+        c_config.include(src);
+        for name in ["parser.c", "scanner.c"] {
+            let path = src.join(name);
+            println!("cargo:rerun-if-changed={}", path.display());
+            c_config.file(path);
+        }
     }
+    println!("cargo:rerun-if-changed=src/lexer.h");
 
     c_config.compile("tree-sitter-css");
 }

@@ -8034,22 +8034,6 @@
                       "value": ":"
                     },
                     {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "PREC_DYNAMIC",
-                          "value": 3,
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_root_custom_value_space"
-                          }
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
                       "type": "SYMBOL",
                       "name": "_declaration_value_start"
                     },
@@ -8536,22 +8520,6 @@
                 {
                   "type": "STRING",
                   "value": ":"
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "PREC_DYNAMIC",
-                      "value": 3,
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_root_custom_value_space"
-                      }
-                    },
-                    {
-                      "type": "BLANK"
-                    }
-                  ]
                 },
                 {
                   "type": "SYMBOL",
@@ -15312,10 +15280,6 @@
     {
       "type": "SYMBOL",
       "name": "_custom_property_name"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_root_custom_value_space"
     }
   ],
   "inline": [

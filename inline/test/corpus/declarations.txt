@@ -1,0 +1,25 @@
+=========================
+Inline custom declarations with braced values
+=========================
+
+--x:hover {};
+--y: red {};
+color: blue;
+
+---
+
+(stylesheet
+  (declaration (property_name) (plain_value) (block_value))
+  (declaration (property_name) (plain_value) (block_value))
+  (declaration (property_name) (plain_value)))
+
+=========================
+An inline declaration can end at end of input
+=========================
+
+--x:hover {}
+
+---
+
+(stylesheet
+  (declaration (property_name) (plain_value) (block_value)))

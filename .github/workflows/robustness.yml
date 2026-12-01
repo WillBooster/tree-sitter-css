@@ -32,7 +32,7 @@ jobs:
       - run: bun run build/ci
       # Release builds regenerate src/ from all script/generate inputs. Detect committed output drift here,
       # including new untracked generated files, which git diff would otherwise miss.
-      - run: git add --intent-to-add -- src/ && git diff --exit-code -- src/
+      - run: git add --intent-to-add -- src/ inline/src/ && git diff --exit-code -- src/ inline/src/
       - run: bun run test/ci
   # Runs the parser under libFuzzer with AddressSanitizer and UndefinedBehaviorSanitizer, seeded with the
   # input of each corpus case. A grammar change regenerates the parser and alters which tokens the scanner is asked for,
