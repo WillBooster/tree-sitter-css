@@ -13855,8 +13855,17 @@
     "unit": {
       "type": "IMMEDIATE_TOKEN",
       "content": {
-        "type": "PATTERN",
-        "value": "[a-zA-Z%]+"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "[a-zA-Z]+"
+          },
+          {
+            "type": "STRING",
+            "value": "%"
+          }
+        ]
       }
     },
     "grid_value": {

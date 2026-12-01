@@ -1100,7 +1100,7 @@ module.exports = grammar({
       ),
     )),
 
-    unit: _ => token.immediate(/[a-zA-Z%]+/),
+    unit: _ => token.immediate(choice(/[a-zA-Z]+/, '%')),
 
     grid_value: $ => seq(
       '[',

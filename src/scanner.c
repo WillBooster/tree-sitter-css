@@ -641,7 +641,10 @@ static bool scan_value_join(TSLexer *lexer, const bool *valid_symbols) {
         lexer->result_symbol = VALUE_NUMBER_END;
         return valid_symbols[VALUE_NUMBER_END];
     }
-    bool plain = lexer->lookahead != '%';
+    if (lexer->lookahead == '%') {
+        lexer->result_symbol = VALUE_UNIT_START;
+        return valid_symbols[VALUE_UNIT_START];
+    }
     unsigned length = 0;
     bool url_name = true;
     while (is_unit_character(lexer->lookahead)) {
@@ -649,7 +652,7 @@ static bool scan_value_join(TSLexer *lexer, const bool *valid_symbols) {
         length++;
         advance(lexer);
     }
-    bool continuation = plain && scan_plain_value_tail(lexer);
+    bool continuation = scan_plain_value_tail(lexer);
     if (!continuation && url_name && length == 3 && lexer->lookahead == '(') continuation = scan_unquoted_url_tail(lexer);
     lexer->result_symbol = continuation
         ? VALUE_NUMBER_END : VALUE_UNIT_START;
