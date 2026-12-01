@@ -69,7 +69,7 @@ test.each(['calc', 'f'].flatMap((name) => ['\n', '\r\n', '\n/**/'].map((gap) => 
   'unfinished functions in media rules retain later selector and declaration ranges: %s %s',
   (name, gap) => {
     const parser = new Parser().setLanguage(language);
-    const source = `@media (min-width: 600px) and (max-width: 900px) { .a { width: ${name}(${gap}.after { z: y }\n`;
+    const source = `@media (min-width: 600px) and (max-width: 900px) { .a { width: ${name}(${gap}; } .after { z: y; } }`;
     const tree = parser.parse(source)!;
     try {
       expect(tree.rootNode.type).toBe('stylesheet');

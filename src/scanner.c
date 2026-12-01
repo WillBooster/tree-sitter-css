@@ -61,6 +61,7 @@ enum TokenType {
     RECOVERY_NAME,
     CUSTOM_PROPERTY_BLOCK_START,
     CUSTOM_PROPERTY_NAME,
+    ROOT_CUSTOM_VALUE_SPACE,
 };
 
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
@@ -663,6 +664,10 @@ static bool can_scan_initial_declaration(const bool *valid_symbols) {
 
 static bool scan_initial_declaration_component(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     lexer->mark_end(lexer);
+    if (valid_symbols[ROOT_CUSTOM_VALUE_SPACE] && is_unicode_whitespace(lexer->lookahead)) {
+        lexer->result_symbol = ROOT_CUSTOM_VALUE_SPACE;
+        return true;
+    }
     if (valid_symbols[DECLARATION_VALUE_START]) {
         scan_value_start_gap(lexer);
         lexer->result_symbol = DECLARATION_VALUE_START;

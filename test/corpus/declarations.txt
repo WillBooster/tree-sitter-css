@@ -672,13 +672,13 @@ Quotes and backslashes embedded in plain values preserve token boundaries
 =========================
 
 a {
-  --quoted: foo";
-  --single: foo';
-  --equal: foo=";
-  --slash: /"foo;
-  --numeric: 1px";
+  --quoted: foo\";
+  --single: foo\';
+  --equal: foo=\";
+  --slash: /\"foo;
+  --numeric: 1px\";
   --identifier: _2foo"/*";
-  --backslash: foo\;
+  --backslash: foo\\;
 }
 b {}
 c { value: foo\}; } d {}

@@ -90,6 +90,7 @@ module.exports = grammar({
     $._recovery_name,
     $._custom_property_block_start,
     $._custom_property_name,
+    $._root_custom_value_space,
   ],
 
   inline: $ => [
@@ -99,7 +100,7 @@ module.exports = grammar({
     $._binary_combinator_gap,
   ],
 
-  conflicts: $ => [
+  conflicts: $ => groupRuleConflicts($, [
     [$.namespace_selector, $._pseudo_operand],
     [$.adjacent_sibling_selector, $._pseudo_operand],
     [$.sibling_selector, $._pseudo_operand],
@@ -188,7 +189,7 @@ module.exports = grammar({
     [$._selector, $._missing_declaration, $._root_declaration, $._root_last_declaration],
     [$._selector, $._root_declaration],
     [$._selector, $._root_declaration, $._root_last_declaration],
-  ],
+  ]),
 
   rules: {
     stylesheet: $ => seq(
@@ -203,15 +204,15 @@ module.exports = grammar({
       alias($._missing_declaration, $.declaration),
       $.rule_set,
       $.import_statement,
-      $.media_statement,
+      alias($._root_media_statement, $.media_statement),
       $.charset_statement,
       $.namespace_statement,
       $.keyframes_statement,
-      $.supports_statement,
-      $.container_statement,
-      $.scope_statement,
-      $.layer_statement,
-      $.at_rule,
+      alias($._root_supports_statement, $.supports_statement),
+      alias($._root_container_statement, $.container_statement),
+      alias($._root_scope_statement, $.scope_statement),
+      alias($._root_layer_statement, $.layer_statement),
+      alias($._root_at_rule, $.at_rule),
     ),
 
     import_statement: $ => seq(
@@ -343,11 +344,11 @@ module.exports = grammar({
       $.arguments,
     ),
 
-    media_statement: $ => seq(
+    ...groupStatements('media_statement', ($, body) => seq(
       '@media',
       sep1(',', $._media_query),
-      $.block,
-    ),
+      body,
+    )),
 
     charset_statement: $ => seq(
       '@charset',
@@ -388,11 +389,11 @@ module.exports = grammar({
     from: _ => cssKeyword('from'),
     to: _ => cssKeyword('to'),
 
-    supports_statement: $ => seq(
+    ...groupStatements('supports_statement', ($, body) => seq(
       '@supports',
       $._query,
-      $.block,
-    ),
+      body,
+    )),
 
     _container_keyword: _ => cssKeyword('@container'),
 
@@ -404,40 +405,40 @@ module.exports = grammar({
 
     _query_not: _ => cssKeyword('not'),
 
-    container_statement: $ => prec.dynamic(1, seq(
+    ...groupStatements('container_statement', ($, body) => prec.dynamic(1, seq(
       alias($._container_keyword, '@container'),
       sep1(',', choice(
         seq(alias(choice($._query_identifier, $._style_keyword), $.container_name), optional($._container_query)),
         $._container_query,
       )),
-      $.block,
-    )),
+      body,
+    ))),
 
     _layer_keyword: _ => cssKeyword('@layer'),
 
-    layer_statement: $ => prec.dynamic(1, seq(
+    ...groupStatements('layer_statement', ($, body) => prec.dynamic(1, seq(
       alias($._layer_keyword, '@layer'),
-      choice(seq(sep1(',', $.layer_name), ';'), seq(optional($.layer_name), $.block)),
-    )),
+      choice(seq(sep1(',', $.layer_name), ';'), seq(optional($.layer_name), body)),
+    ))),
 
     _scope_keyword: _ => cssKeyword('@scope'),
 
     _scope_to: _ => cssKeyword('to'),
 
-    scope_statement: $ => prec.dynamic(1, seq(
+    ...groupStatements('scope_statement', ($, body) => prec.dynamic(1, seq(
       alias($._scope_keyword, '@scope'),
       optional(seq(queryOpeningParenthesis, optional($._descendant_combinator), field('start', $.selectors), optional($._descendant_combinator), ')')),
       optional(seq(alias($._scope_to, 'to'), queryOpeningParenthesis, optional($._descendant_combinator), field('end', $.selectors), optional($._descendant_combinator), ')')),
-      choice(';', $.block),
-    )),
+      choice(';', body),
+    ))),
 
-    at_rule: $ => choice(
-      seq(choice($.at_keyword, alias($._container_keyword, $.at_keyword)), repeat($._at_rule_component), choice(';', $.block)),
+    ...groupStatements('at_rule', ($, body) => choice(
+      seq(choice($.at_keyword, alias($._container_keyword, $.at_keyword)), repeat($._at_rule_component), choice(';', body)),
       // The layer-name tokens that layer_statement scans after `@layer` keep an invalid layer prelude a generic at-rule.
       seq(
         alias($._layer_keyword, $.at_keyword),
         repeat(choice($._at_rule_component, alias(choice($._layer_name_identifier, $._layer_name_prefix, '.'), $.at_rule_value))),
-        choice(';', $.block),
+        choice(';', body),
       ),
       seq(
         alias($._scope_keyword, $.at_keyword),
@@ -448,9 +449,9 @@ module.exports = grammar({
           alias($._scope_selector_group, $.at_rule_parenthesized),
           alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
         )),
-        choice(';', $.block),
+        choice(';', body),
       ),
-    ),
+    )),
 
     _scope_selector_group: $ => seq(
       queryOpeningParenthesis,
@@ -525,10 +526,10 @@ module.exports = grammar({
       token(seq(/[<>=]/, repeat('//'))),
     ),
 
-    at_rule_url: _ => token(choice(
+    at_rule_url: _ => token(prec(2, choice(
       /\/\/[^\s(){}\[\];,"'\\]+/,
       unquotedUrl,
-    )),
+    ))),
 
     rule_set: $ => seq(
       $.selectors,
@@ -542,6 +543,13 @@ module.exports = grammar({
       '{',
       repeat(choice(';', $._block_item)),
       optional(alias($.last_declaration, $.declaration)),
+      '}',
+    ),
+
+    _group_rule_block: $ => seq(
+      '{',
+      repeat(choice(';', $._top_level_item)),
+      optional(alias($._root_last_declaration, $.declaration)),
       '}',
     ),
 
@@ -1052,13 +1060,7 @@ module.exports = grammar({
 
     _string_continuation: _ => token.immediate(seq('\\', /\r\n?|[\n\f]/)),
 
-    escape_sequence: _ => token.immediate(seq(
-      '\\',
-      choice(
-        /[0-9a-fA-F]{1,6}\s?/,
-        /[^0-9a-fA-F\n\r\f]/,
-      ),
-    )),
+    escape_sequence: _ => token.immediate(cssEscape),
 
     integer_value: $ => seq($._integer, optional(valueUnit($))),
 
@@ -1097,7 +1099,7 @@ module.exports = grammar({
       ']',
     ),
 
-    url_value: _ => token(unquotedUrl),
+    url_value: _ => token(prec(2, unquotedUrl)),
 
     _invalid_url: $ => seq(badUrl, $.__error_recovery),
 
@@ -1182,6 +1184,7 @@ function declarationValue($, final = false, root = false) {
       alias(root ? $._custom_property_component : $._custom_property_name, $.property_name),
       optional($._descendant_combinator),
       ':',
+      ...(root ? [optional(prec.dynamic(3, $._root_custom_value_space))] : []),
       $._declaration_value_start,
       choice(
         seq(repeat1(choice(
@@ -1223,6 +1226,23 @@ function valueUnit($) {
     $.unit,
     ...['from', 'to', 'only', 'selector'].map(name => alias(token.immediate(name), $.unit)),
   );
+}
+
+function groupRuleConflicts($, conflicts) {
+  return conflicts.flatMap(group => {
+    const withRuleList = group.map(symbol => {
+      const rootName = `_root_${symbol.name}`;
+      return /^(?:(?:media|supports|scope|container|layer)_statement|at_rule)$/.test(symbol.name) ? $[rootName] : symbol;
+    });
+    return group.some((symbol, index) => symbol !== withRuleList[index]) ? [group, withRuleList] : [group];
+  });
+}
+
+function groupStatements(name, build) {
+  return {
+    [name]: $ => build($, $.block),
+    [`_root_${name}`]: $ => build($, alias($._group_rule_block, $.block)),
+  };
 }
 
 function valueIdentifier($) {
@@ -1323,15 +1343,19 @@ function pseudoEscapedValue($) {
   return alias($._escaped_identifier, $.plain_value);
 }
 
-function plainValue(selectorDelimiters = '', allowEscapedBraces = false) {
-  const continuation = new RegExp(`[^/\\s,;:!{}()\\[\\]${selectorDelimiters}]`);
-  const slashContinuation = new RegExp(`\\/[^\\*\\s,;:!{}()\\[\\]${selectorDelimiters}]`);
+function plainValue(selectorDelimiters = '', custom = false) {
+  const boundaries = custom ? selectorDelimiters + String.raw`\\"'` : selectorDelimiters;
+  const continuation = new RegExp(`[^/\\s,;:!{}()\\[\\]${boundaries}]`);
+  const slashContinuation = new RegExp(`\\/[^\\*\\s,;:!{}()\\[\\]${boundaries}]`);
+  const customEscape = /\\[^0-9a-fA-F\r\n\f]/;
+  const afterSlash = custom ? choice(slashContinuation, seq('/', customEscape)) : slashContinuation;
+  const trailing = custom ? choice(continuation, afterSlash, customEscape) : choice(continuation, afterSlash);
   return token(choice(
     /<[a-zA-Z-]+>[+#]?/,
     seq(
-      repeat(choice(/[-_]/, slashContinuation)),
+      repeat(choice(/[-_]/, afterSlash)),
       /[a-zA-Z]/,
-      repeat(choice(continuation, slashContinuation, ...(allowEscapedBraces ? [/\\[{}]/, seq('/', /\\[{}]/)] : []))),
+      repeat(trailing),
     ),
   ));
 }
