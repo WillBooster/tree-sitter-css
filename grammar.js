@@ -1192,15 +1192,15 @@ function declarationValue($, final = false, root = false) {
     optional($._declaration_boundary),
     ...(final ? [$._declaration_terminator_gap] : []),
   );
-  const ending = seq(optional($.important), endOfValue);
+  const priority = seq(optional($._declaration_continuation), $.important);
   return choice(
     seq(
       alias(propertyIdentifier($), $.property_name),
       optional($._descendant_combinator),
       ':',
       $._declaration_value_start,
-      components(value),
-      ending,
+      choice(seq(components(value), optional(priority)), priority),
+      endOfValue,
     ),
     prec.dynamic(root ? -2 : 0, seq(
       alias(root ? $._custom_property_component : $._custom_property_name, $.property_name),
@@ -1211,7 +1211,7 @@ function declarationValue($, final = false, root = false) {
         seq(repeat1(choice(
           customValue,
           seq(choice($._declaration_continuation, $._declaration_comma_gap), ','),
-        )), optional(seq(optional($._declaration_continuation), $.important)), endOfValue),
+        )), optional(priority), endOfValue),
         seq($._declaration_continuation, $.important, endOfValue),
         seq(choice($._declaration_continuation, $._declaration_boundary), optional($._declaration_boundary)),
       ),
@@ -1301,7 +1301,7 @@ function value($, binaryExpression, declaration = false, custom = false) {
       ...containers,
       binaryExpression,
       declaration ? prec.dynamic(4, $.url_value) : $.url_value,
-      ...(custom ? [alias(token(prec(-2, '-')), $.plain_value)] : [$.important]),
+      ...(custom ? [alias(token(prec(-2, '-')), $.plain_value)] : declaration ? [] : [$.important]),
       prec.dynamic(-1, alias(choice($._value_dot, $._value_ampersand, $._value_asterisk, '=', '?', valueAt, '|', '^', '$', '~', '<', '>', '+', valueSlash, '`', token(prec(-1, nonAsciiDelimiter))), $.plain_value)),
       alias(token(prec(-1, '%')), $.plain_value),
       alias(token(prec(-1, ':')), $.plain_value),
