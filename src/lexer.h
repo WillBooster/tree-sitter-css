@@ -17,7 +17,7 @@ static bool scan_plain_slash_prefix(TSLexer *lexer);
 static bool scan_plain_slash_tail(TSLexer *lexer);
 static bool scan_network_authority(TSLexer *lexer);
 static bool scan_custom_network_url(TSLexer *lexer);
-static void scan_custom_network_path(TSLexer *lexer);
+static void scan_custom_network_suffix(TSLexer *lexer);
 static bool scan_network_url_name(TSLexer *lexer);
 static bool scan_network_literal_authority(TSLexer *lexer);
 static bool scan_network_host_label(TSLexer *lexer);
@@ -190,26 +190,26 @@ static bool scan_custom_network_url(TSLexer *lexer) {
         do { advance(lexer); } while (is_digit(lexer->lookahead));
         lexer->mark_end(lexer);
     }
-    if (lexer->lookahead != '/') return recognized || lexer->lookahead == '?' || lexer->lookahead == '#';
-    scan_custom_network_path(lexer);
+    if (lexer->lookahead != '/' && lexer->lookahead != '?' && lexer->lookahead != '#') return recognized;
+    scan_custom_network_suffix(lexer);
     return true;
 }
 
-static void scan_custom_network_path(TSLexer *lexer) {
-    do {
-        advance(lexer);
-        if (lexer->lookahead == '*') return;
-        lexer->mark_end(lexer);
-        while (is_network_host_character(lexer->lookahead) || lexer->lookahead == '.' ||
-               lexer->lookahead == '%' || lexer->lookahead == '~') {
-            if (is_network_host_character(lexer->lookahead)) {
-                if (scan_network_url_name(lexer)) return;
-            } else {
-                advance(lexer);
-            }
-            lexer->mark_end(lexer);
+static void scan_custom_network_suffix(TSLexer *lexer) {
+    for (;;) {
+        int32_t character = lexer->lookahead;
+        if (character == '/') {
+            advance(lexer);
+            if (lexer->lookahead == '*') return;
+        } else if (is_network_host_character(character)) {
+            if (scan_network_url_name(lexer)) return;
+        } else if (character != 0 && character < 128 && strchr(".%~+@:=$&?#", character)) {
+            advance(lexer);
+        } else {
+            return;
         }
-    } while (lexer->lookahead == '/');
+        lexer->mark_end(lexer);
+    }
 }
 
 static bool scan_network_url_name(TSLexer *lexer) {
