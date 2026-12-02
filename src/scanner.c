@@ -212,12 +212,12 @@ static bool can_scan_recovery_identifier(TSLexer *lexer, const bool *valid_symbo
 
 static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols) {
     if (!valid_symbols[IMPLICIT_AT_RULE_END]) return false;
-    TSLexerCheckpoint prelude_end;
-    lexer->get_checkpoint(lexer, &prelude_end);
+    lexer->mark_end(lexer);
     while (is_css_whitespace(lexer->lookahead)) skip(lexer);
     if (lexer->lookahead != '}' && !is_eof(lexer)) return false;
+    TSLexerCheckpoint prelude_end;
+    lexer->get_mark_end_checkpoint(lexer, &prelude_end);
     lexer->mark_start(lexer, &prelude_end);
-    lexer->mark_end_at(lexer, &prelude_end);
     lexer->result_symbol = IMPLICIT_AT_RULE_END;
     return true;
 }
