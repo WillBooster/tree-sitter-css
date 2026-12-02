@@ -289,8 +289,7 @@ static bool is_css_whitespace(int32_t character) {
     return character == ' ' || character == '\t' || character == '\n' || character == '\r' || character == '\f';
 }
 
-// The generated lexer matches the `\s` that grammar.js excludes from at_rule_url as ASCII whitespace only, which
-// includes the vertical tab that CSS does not treat as whitespace.
+// Match the ASCII `\s` used by the generated lexer for extras. It includes vertical tab, which CSS whitespace excludes.
 static bool is_regex_whitespace(int32_t character) {
     return (character >= '\t' && character <= '\r') || character == ' ';
 }

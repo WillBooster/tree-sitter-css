@@ -95,6 +95,7 @@ static bool scan_supports_string(TSLexer *lexer);
 static bool scan_supports_slash(TSLexer *lexer, bool *component, bool url_allowed);
 static bool is_at_rule_url_character(int32_t character);
 static bool scan_layer_name_or_slash(TSLexer *lexer, const bool *valid_symbols);
+static bool skip_rule_whitespace(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_layer_name_identifier(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_layer_name_token(TSLexer *lexer);
 static bool scan_layer_name_tail(TSLexer *lexer, char *prefix, unsigned length);
@@ -513,16 +514,21 @@ static bool is_at_rule_url_character(int32_t character) {
 
 // The generic at-rule fallback after `@layer` shares these states, so a slash keeps its at-rule scan.
 static bool scan_layer_name_or_slash(TSLexer *lexer, const bool *valid_symbols) {
-    bool whitespace = false;
-    while (is_unicode_whitespace(lexer->lookahead)) {
-        whitespace = true;
-        skip(lexer);
-    }
+    bool whitespace = skip_rule_whitespace(lexer, valid_symbols);
     if (lexer->lookahead == '/' && valid_symbols[AT_RULE_SLASH]) {
         lexer->mark_end(lexer);
         return scan_at_rule_slash(lexer, valid_symbols, whitespace && valid_symbols[DESCENDANT_OP]);
     }
     return scan_layer_name_identifier(lexer, valid_symbols);
+}
+
+static bool skip_rule_whitespace(TSLexer *lexer, const bool *valid_symbols) {
+    bool any = false;
+    while (valid_symbols[RAW_AT_RULE_URL] ? is_regex_whitespace(lexer->lookahead) : is_unicode_whitespace(lexer->lookahead)) {
+        any = true;
+        skip(lexer);
+    }
+    return any;
 }
 
 static bool scan_layer_name_identifier(TSLexer *lexer, const bool *valid_symbols) {
@@ -596,11 +602,7 @@ static bool scan_component_gap(TSLexer *lexer, bool *whitespace) {
 }
 
 static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    bool whitespace = false;
-    while (is_unicode_whitespace(lexer->lookahead)) {
-        whitespace = true;
-        skip(lexer);
-    }
+    bool whitespace = skip_rule_whitespace(lexer, valid_symbols);
     lexer->mark_end(lexer);
     if (lexer->lookahead == '.' && valid_symbols[VALUE_DOT] &&
         !(whitespace && valid_symbols[DESCENDANT_OP])) return scan_value_dot(lexer, valid_symbols[INVALID_VALUE_DOT]);
