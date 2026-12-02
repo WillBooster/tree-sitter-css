@@ -1,3 +1,4 @@
+// code-gauge-allow-file fileNcss -- Shared cursor and character rules keep comment, value and probe lexing consistent.
 #ifndef TREE_SITTER_CSS_LEXER_H_
 #define TREE_SITTER_CSS_LEXER_H_
 
@@ -195,6 +196,7 @@ static bool scan_custom_network_url(TSLexer *lexer) {
     return true;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Path, comment and CSS token boundaries share the same cursor.
 static void scan_custom_network_suffix(TSLexer *lexer) {
     for (;;) {
         int32_t character = lexer->lookahead;
@@ -203,7 +205,18 @@ static void scan_custom_network_suffix(TSLexer *lexer) {
             if (lexer->lookahead == '*') return;
         } else if (is_network_host_character(character)) {
             if (scan_network_url_name(lexer)) return;
-        } else if (character != 0 && character < 128 && strchr(".%~+@:=$&?#", character)) {
+        } else if (character == '#' || character == '@') {
+            advance(lexer);
+            lexer->mark_end(lexer);
+            while (is_name_character(lexer->lookahead) || lexer->lookahead == '\\') {
+                if (lexer->lookahead == '\\') {
+                    if (!scan_escape(lexer)) return;
+                } else {
+                    advance(lexer);
+                }
+                lexer->mark_end(lexer);
+            }
+        } else if (character != 0 && character < 128 && strchr(".%~+:=$&?*,", character)) {
             advance(lexer);
         } else {
             return;
