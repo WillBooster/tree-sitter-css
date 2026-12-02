@@ -498,7 +498,7 @@ static bool scan_supports_slash(TSLexer *lexer, bool *component, bool url_allowe
         *component = true;
         return scan_raw_at_rule_url(lexer, false);
     }
-    while (!is_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') advance(lexer);
+    skip_line_comment(lexer);
     return true;
 }
 
@@ -836,7 +836,7 @@ static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmet
         *arithmetic = true;
         return DECLARATION_PREFIX;
     }
-    while (lexer->lookahead != '\n' && !is_eof(lexer)) advance(lexer);
+    skip_line_comment(lexer);
     return DECLARATION_EXTRA;
 }
 

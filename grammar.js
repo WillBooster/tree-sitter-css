@@ -247,13 +247,11 @@ module.exports = grammar({
         $.at_rule_value,
         alias(choice($._style_keyword, $._query_not, $._query_and, $._query_or), $.at_rule_value),
       )),
-      repeat(alias($._import_cr_line_comment, $.js_comment)),
       alias(':', $.at_rule_delimiter),
       repeat($._import_supports_value_nested_component),
     )),
 
     _import_supports_condition_component: $ => choice(
-      alias($._import_cr_line_comment, $.js_comment),
       $._import_supports_leaf,
       $._import_supports_function,
       alias($._import_supports_condition_group, $.import_supports_group),
@@ -281,9 +279,7 @@ module.exports = grammar({
       alias($._import_supports_value_group, $.import_supports_group),
     )),
 
-    _import_cr_line_comment: _ => token(seq('//', /[^\r\n]*/, '\r')),
-
-    _import_supports_leaf: $ => prec.right(seq(choice(
+    _import_supports_leaf: $ => choice(
       $.at_rule_value,
       alias($._style_keyword, $.at_rule_value),
       alias($._query_not, 'not'),
@@ -293,10 +289,9 @@ module.exports = grammar({
       $.at_rule_url,
       $.string_value,
       $.at_rule_delimiter,
-    ), repeat(alias($._import_cr_line_comment, $.js_comment)))),
+    ),
 
     _import_supports_value_nested_component: $ => choice(
-      alias($._import_cr_line_comment, $.js_comment),
       $._import_supports_leaf,
       alias($._import_supports_value_group, $.import_supports_group),
       alias($._import_supports_bracketed, $.at_rule_bracketed),
@@ -1098,7 +1093,7 @@ module.exports = grammar({
 
     at_keyword: _ => token(seq('@', idName)),
 
-    js_comment: _ => token(prec(-1, seq('//', /.*/))),
+    js_comment: _ => token(prec(-1, seq('//', /[^\r\n]*/, optional('\r')))),
 
     comment: _ => token(seq(
       '/*',

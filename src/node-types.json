@@ -257,10 +257,6 @@
           "named": true
         },
         {
-          "type": "js_comment",
-          "named": true
-        },
-        {
           "type": "string_value",
           "named": true
         }
@@ -301,10 +297,6 @@
         },
         {
           "type": "import_supports_group",
-          "named": true
-        },
-        {
-          "type": "js_comment",
           "named": true
         },
         {
@@ -1555,10 +1547,6 @@
           "named": true
         },
         {
-          "type": "js_comment",
-          "named": true
-        },
-        {
           "type": "string_value",
           "named": true
         }
@@ -1609,10 +1597,6 @@
           "named": true
         },
         {
-          "type": "js_comment",
-          "named": true
-        },
-        {
           "type": "string_value",
           "named": true
         }
@@ -1653,10 +1637,6 @@
         },
         {
           "type": "import_supports_group",
-          "named": true
-        },
-        {
-          "type": "js_comment",
           "named": true
         },
         {

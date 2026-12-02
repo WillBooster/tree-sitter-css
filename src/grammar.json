@@ -422,18 +422,6 @@
             }
           },
           {
-            "type": "REPEAT",
-            "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_import_cr_line_comment"
-              },
-              "named": true,
-              "value": "js_comment"
-            }
-          },
-          {
             "type": "ALIAS",
             "content": {
               "type": "STRING",
@@ -455,15 +443,6 @@
     "_import_supports_condition_component": {
       "type": "CHOICE",
       "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_import_cr_line_comment"
-          },
-          "named": true,
-          "value": "js_comment"
-        },
         {
           "type": "SYMBOL",
           "name": "_import_supports_leaf"
@@ -617,125 +596,75 @@
         ]
       }
     },
-    "_import_cr_line_comment": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "//"
-          },
-          {
-            "type": "PATTERN",
-            "value": "[^\\r\\n]*"
-          },
-          {
-            "type": "STRING",
-            "value": "\r"
-          }
-        ]
-      }
-    },
     "_import_supports_leaf": {
-      "type": "PREC_RIGHT",
-      "value": 0,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "at_rule_value"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_style_keyword"
-                },
-                "named": true,
-                "value": "at_rule_value"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_query_not"
-                },
-                "named": false,
-                "value": "not"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_query_and"
-                },
-                "named": false,
-                "value": "and"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_query_or"
-                },
-                "named": false,
-                "value": "or"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_at_rule_slash"
-                },
-                "named": true,
-                "value": "at_rule_value"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "at_rule_url"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "string_value"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "at_rule_delimiter"
-              }
-            ]
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_import_cr_line_comment"
-              },
-              "named": true,
-              "value": "js_comment"
-            }
-          }
-        ]
-      }
-    },
-    "_import_supports_value_nested_component": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "SYMBOL",
+          "name": "at_rule_value"
+        },
         {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_import_cr_line_comment"
+            "name": "_style_keyword"
           },
           "named": true,
-          "value": "js_comment"
+          "value": "at_rule_value"
         },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_query_not"
+          },
+          "named": false,
+          "value": "not"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_query_and"
+          },
+          "named": false,
+          "value": "and"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_query_or"
+          },
+          "named": false,
+          "value": "or"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_at_rule_slash"
+          },
+          "named": true,
+          "value": "at_rule_value"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "at_rule_url"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string_value"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "at_rule_delimiter"
+        }
+      ]
+    },
+    "_import_supports_value_nested_component": {
+      "type": "CHOICE",
+      "members": [
         {
           "type": "SYMBOL",
           "name": "_import_supports_leaf"
@@ -11337,7 +11266,19 @@
             },
             {
               "type": "PATTERN",
-              "value": ".*"
+              "value": "[^\\r\\n]*"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "\r"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             }
           ]
         }

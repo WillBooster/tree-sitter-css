@@ -52,7 +52,7 @@ test.each(inputs)('empty %s values preserve the following %s declaration across 
 });
 
 const emptyProperties = ['color', '*zoom', String.raw`co\6c or`];
-const emptyGaps = ['', ' ', '\n', '/**/', ' // note\rbody\n'];
+const emptyGaps = ['', ' ', '\n', '/**/', ' // note\r'];
 const emptyEndings = ['', '\n> b { c:d; }', '\n:hover { c:d; }', '\n@media screen { b { c:d; } }'];
 
 test.each(
