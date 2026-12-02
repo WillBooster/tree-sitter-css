@@ -359,6 +359,11 @@
     }
   },
   {
+    "type": "at_rule_url",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "at_rule_value",
     "named": true,
     "fields": {}
@@ -2968,10 +2973,6 @@
   },
   {
     "type": "at_keyword",
-    "named": true
-  },
-  {
-    "type": "at_rule_url",
     "named": true
   },
   {

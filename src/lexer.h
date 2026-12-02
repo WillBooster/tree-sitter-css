@@ -85,6 +85,7 @@ static void scan_probe_slash(TSLexer *lexer, ProbeContext *context, ProbeContext
         return;
     }
     bool line_comment = lexer->lookahead == '/';
+    if (line_comment) advance(lexer);
     if (line_comment ? scan_network_authority(lexer) : scan_plain_slash_prefix(lexer)) {
         *context = PROBE_PLAIN;
     } else if (line_comment && *context != PROBE_PLAIN && *context != PROBE_HASH) {
@@ -152,9 +153,6 @@ static bool scan_plain_slash_prefix(TSLexer *lexer) {
 }
 
 static bool scan_network_dotted_url_prefix(TSLexer *lexer) {
-    advance(lexer);
-    if (lexer->lookahead != '/') return false;
-    advance(lexer);
     if (!scan_network_host_label(lexer)) return false;
     while (lexer->lookahead == '.') {
         advance(lexer);
@@ -172,7 +170,6 @@ static bool scan_network_dotted_url_prefix(TSLexer *lexer) {
 }
 
 static bool scan_network_authority(TSLexer *lexer) {
-    advance(lexer);
     bool unambiguous = lexer->lookahead == '[';
     if (unambiguous) {
         if (!scan_network_literal_authority(lexer)) return false;

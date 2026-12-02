@@ -100,6 +100,7 @@ module.exports = grammar({
     $._custom_property_block_start,
     $._custom_property_name,
     $._network_dotted_url_prefix,
+    $._custom_slash_run,
   ],
 
   inline: $ => [
@@ -494,17 +495,7 @@ module.exports = grammar({
       alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
     ),
 
-    _at_rule_component: $ => choice(
-      $.at_rule_value,
-      alias(choice('>', '~', '+', '|'), $.at_rule_value),
-      alias(queryKeyword($), $.at_rule_value),
-      alias($._at_rule_slash, $.at_rule_value),
-      $.at_rule_url,
-      $.string_value,
-      $.at_rule_delimiter,
-      $.at_rule_parenthesized,
-      $.at_rule_bracketed,
-    ),
+    _at_rule_component: $ => atRuleComponent($, $.at_rule_url, $.at_rule_parenthesized, $.at_rule_bracketed),
 
     _at_rule_nested_component: $ => choice(
       $._at_rule_component,
@@ -548,6 +539,27 @@ module.exports = grammar({
       /\/\/[^\s(){}\[\];,"'\\]+/,
       unquotedUrl,
     ))),
+
+    _custom_block_url: $ => choice(
+      token(prec(2, choice(networkPathReference, unquotedUrl))),
+      $._network_dotted_url_prefix,
+    ),
+
+    _custom_block_component: $ => choice(
+      atRuleComponent($, alias($._custom_block_url, $.at_rule_url),
+        alias($._custom_block_parenthesized, $.at_rule_parenthesized),
+        alias($._custom_block_bracketed, $.at_rule_bracketed)),
+      $._invalid_url,
+      $._invalid_comment,
+      alias($._custom_value_braced, $.at_rule_braced),
+      alias(';', $.at_rule_delimiter),
+    ),
+
+    _custom_value_braced: $ => seq('{', repeat($._custom_block_component), '}'),
+
+    _custom_block_parenthesized: $ => seq(queryOpeningParenthesis, repeat($._custom_block_component), ')'),
+
+    _custom_block_bracketed: $ => seq(openingBracket, repeat($._custom_block_component), ']'),
 
     rule_set: $ => seq(
       $.selectors,
@@ -1173,6 +1185,20 @@ module.exports = grammar({
   },
 });
 
+function atRuleComponent($, url, parenthesized, bracketed) {
+  return choice(
+    $.at_rule_value,
+    alias(choice('>', '~', '+', '|'), $.at_rule_value),
+    alias(queryKeyword($), $.at_rule_value),
+    alias($._at_rule_slash, $.at_rule_value),
+    url,
+    $.string_value,
+    $.at_rule_delimiter,
+    parenthesized,
+    bracketed,
+  );
+}
+
 function blockComment() {
   return seq(
     '/*',
@@ -1192,7 +1218,7 @@ function declarationValue($, final = false, root = false) {
   const value = seq($._declaration_continuation, $._declaration_value);
   const customValue = choice(
     seq($._declaration_continuation, $._custom_declaration_value),
-    seq($._custom_property_block_start, alias($.at_rule_braced, $.block_value)),
+    seq($._custom_property_block_start, alias($._custom_value_braced, $.block_value)),
   );
   const components = component => seq(
     component,
@@ -1302,7 +1328,7 @@ function value($, binaryExpression, declaration = false, custom = false) {
     ...(custom ? [$._invalid_url, $._invalid_comment] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
     prec(-1, choice(
       alias(valueIdentifier($), $.plain_value),
-      custom ? alias(choice($._custom_plain_value, $._network_dotted_url_prefix), $.plain_value) : $.plain_value,
+      custom ? alias(choice($._custom_plain_value, $._network_dotted_url_prefix, $._custom_slash_run), $.plain_value) : $.plain_value,
       hashValue($, declaration),
       '#',
       declaration ? alias($._declaration_integer_value, $.integer_value) : $.integer_value,

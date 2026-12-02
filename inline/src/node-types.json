@@ -185,6 +185,11 @@
     }
   },
   {
+    "type": "at_rule_url",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "at_rule_value",
     "named": true,
     "fields": {}
@@ -623,10 +628,6 @@
   {
     "type": "]",
     "named": false
-  },
-  {
-    "type": "at_rule_url",
-    "named": true
   },
   {
     "type": "color_value",
