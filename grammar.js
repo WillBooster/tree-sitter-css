@@ -32,9 +32,9 @@ const idName = seq(
 const valueAt = token(prec(-1, seq('@', optional(idName))));
 
 const urlOpening = seq(/[uU][rR][lL]/, '(', /[ \t\n\r\f]*/);
-const urlCharacter = choice(/[^\x00-\x20\x7F"'()\\]/, cssEscape);
+const urlCharacter = choice(/[^\x01-\x20\x7F"'()\\]/, cssEscape);
 const unquotedUrl = seq(urlOpening, repeat(urlCharacter), /[ \t\n\r\f]*/, ')');
-const invalidUrlCharacter = /[\x00-\x08\x0B\x0E-\x1F\x7F(]|\\[\n\r\f]/;
+const invalidUrlCharacter = /[\x01-\x08\x0B\x0E-\x1F\x7F(]|\\[\n\r\f]/;
 const badUrl = token(prec(1, seq(
   urlOpening,
   choice(
@@ -334,7 +334,7 @@ module.exports = grammar({
           $.string_value,
           importUrlModifiers($),
         ),
-        alias(token(repeat1(choice(/[^\x00-\x20\x7F"'()\\]/, cssEscape))), $.plain_value),
+        alias(token(repeat1(choice(/[^\x01-\x20\x7F"'()\\]/, cssEscape))), $.plain_value),
       ),
       ')',
     ),
@@ -425,11 +425,11 @@ module.exports = grammar({
 
     _scope_to: _ => cssKeyword('to'),
 
-    ...groupStatements('scope_statement', ($, body) => prec.dynamic(1, seq(
+    ...groupStatements('scope_statement', $ => prec.dynamic(1, seq(
       alias($._scope_keyword, '@scope'),
       optional(seq(queryOpeningParenthesis, optional($._descendant_combinator), field('start', $.selectors), optional($._descendant_combinator), ')')),
       optional(seq(alias($._scope_to, 'to'), queryOpeningParenthesis, optional($._descendant_combinator), field('end', $.selectors), optional($._descendant_combinator), ')')),
-      choice(';', body),
+      choice(';', $.block),
     ))),
 
     _function_at_rule: $ => seq(
@@ -457,7 +457,7 @@ module.exports = grammar({
           alias($._scope_selector_group, $.at_rule_parenthesized),
           alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
         )),
-        choice(';', body),
+        choice(';', $.block),
       ),
     )),
 
@@ -1153,6 +1153,7 @@ module.exports = grammar({
     _custom_plain_value: _ => token(choice(
       seq(idName, optional('//')),
       /[a-zA-Z][a-zA-Z0-9.+-]*:\/\//,
+      /\/\/[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+[a-zA-Z0-9./_~%+-]*/,
       /<[a-zA-Z-]+>\+?/,
     )),
 

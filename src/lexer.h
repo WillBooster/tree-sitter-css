@@ -203,7 +203,7 @@ static bool scan_unquoted_url_tail(TSLexer *lexer) {
     advance(lexer);
     while (is_css_whitespace(lexer->lookahead)) advance(lexer);
     while (lexer->lookahead != ')' && !is_css_whitespace(lexer->lookahead) && !is_eof(lexer)) {
-        if (lexer->lookahead <= 0x20 || lexer->lookahead == 0x7F || lexer->lookahead == '\'' ||
+        if ((lexer->lookahead > 0 && lexer->lookahead <= 0x20) || lexer->lookahead == 0x7F || lexer->lookahead == '\'' ||
             lexer->lookahead == '"' || lexer->lookahead == '(') return false;
         if (lexer->lookahead != '\\') {
             advance(lexer);

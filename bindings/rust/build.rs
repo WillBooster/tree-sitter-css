@@ -19,14 +19,13 @@ fn main() {
 
     for directory in ["src", "inline/src"] {
         let src = std::path::Path::new(directory);
+        println!("cargo:rerun-if-changed={directory}");
         c_config.include(src);
         for name in ["parser.c", "scanner.c"] {
             let path = src.join(name);
-            println!("cargo:rerun-if-changed={}", path.display());
             c_config.file(path);
         }
     }
-    println!("cargo:rerun-if-changed=src/lexer.h");
 
     c_config.compile("tree-sitter-css");
 }

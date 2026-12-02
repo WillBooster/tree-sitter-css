@@ -990,7 +990,7 @@
                     "members": [
                       {
                         "type": "PATTERN",
-                        "value": "[^\\x00-\\x20\\x7F\"'()\\\\]"
+                        "value": "[^\\x01-\\x20\\x7F\"'()\\\\]"
                       },
                       {
                         "type": "PATTERN",
@@ -2209,13 +2209,8 @@
                 "value": ";"
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_group_rule_block"
-                },
-                "named": true,
-                "value": "block"
+                "type": "SYMBOL",
+                "name": "block"
               }
             ]
           }
@@ -2623,13 +2618,8 @@
                   "value": ";"
                 },
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_group_rule_block"
-                  },
-                  "named": true,
-                  "value": "block"
+                  "type": "SYMBOL",
+                  "name": "block"
                 }
               ]
             }
@@ -3324,7 +3314,7 @@
                     "members": [
                       {
                         "type": "PATTERN",
-                        "value": "[^\\x00-\\x20\\x7F\"'()\\\\]"
+                        "value": "[^\\x01-\\x20\\x7F\"'()\\\\]"
                       },
                       {
                         "type": "PATTERN",
@@ -13964,7 +13954,7 @@
                 "members": [
                   {
                     "type": "PATTERN",
-                    "value": "[^\\x00-\\x20\\x7F\"'()\\\\]"
+                    "value": "[^\\x01-\\x20\\x7F\"'()\\\\]"
                   },
                   {
                     "type": "PATTERN",
@@ -14018,7 +14008,7 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[\\x00-\\x08\\x0B\\x0E-\\x1F\\x7F(]|\\\\[\\n\\r\\f]"
+                      "value": "[\\x01-\\x08\\x0B\\x0E-\\x1F\\x7F(]|\\\\[\\n\\r\\f]"
                     },
                     {
                       "type": "SEQ",
@@ -14030,7 +14020,7 @@
                             "members": [
                               {
                                 "type": "PATTERN",
-                                "value": "[^\\x00-\\x20\\x7F\"'()\\\\]"
+                                "value": "[^\\x01-\\x20\\x7F\"'()\\\\]"
                               },
                               {
                                 "type": "PATTERN",
@@ -14044,7 +14034,7 @@
                           "members": [
                             {
                               "type": "PATTERN",
-                              "value": "[\\x00-\\x08\\x0B\\x0E-\\x1F\\x7F(]|\\\\[\\n\\r\\f]"
+                              "value": "[\\x01-\\x08\\x0B\\x0E-\\x1F\\x7F(]|\\\\[\\n\\r\\f]"
                             },
                             {
                               "type": "PATTERN",
@@ -14732,6 +14722,10 @@
           {
             "type": "PATTERN",
             "value": "[a-zA-Z][a-zA-Z0-9.+-]*:\\/\\/"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\/\\/[a-zA-Z0-9_-]+(?:\\.[a-zA-Z0-9_-]+)+[a-zA-Z0-9./_~%+-]*"
           },
           {
             "type": "PATTERN",
