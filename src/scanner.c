@@ -1140,7 +1140,9 @@ static bool scan_raw_at_rule_url(TSLexer *lexer, bool emit_token) {
         if (slash && emit_token) lexer->mark_end(lexer);
         advance(lexer);
         if (slash && lexer->lookahead == '*') {
-            return emit_token ? has_content : scan_comment_body(lexer);
+            if (!emit_token) return scan_comment_body(lexer);
+            if (!has_content) lexer->result_symbol = AT_RULE_SLASH;
+            return true;
         }
         has_content = true;
     }
