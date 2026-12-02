@@ -14,7 +14,10 @@ static void scan_quoted_component(TSLexer *lexer);
 static bool is_probe_cursor(ProbeContext context, int32_t character);
 static ProbeContext probe_character_context(ProbeContext context, int32_t character);
 static bool scan_plain_slash_prefix(TSLexer *lexer);
+static bool scan_network_authority(TSLexer *lexer);
 static bool scan_network_literal_authority(TSLexer *lexer);
+static bool scan_network_host_label(TSLexer *lexer);
+static bool is_network_host_character(int32_t character);
 static bool scan_comment_body(TSLexer *lexer);
 static bool is_selector_prefix(int32_t character);
 static bool is_html_marker_prefix(int32_t character);
@@ -24,7 +27,6 @@ static bool is_name_start(int32_t character);
 
 static bool scan_unquoted_url_tail(TSLexer *lexer);
 static bool scan_plain_value_tail(TSLexer *lexer);
-static bool scan_plain_slash_tail(TSLexer *lexer);
 static bool is_plain_value_character(int32_t character);
 static bool scan_escape(TSLexer *lexer);
 static bool scan_decoded_escape(TSLexer *lexer, int32_t *decoded);
@@ -82,8 +84,7 @@ static void scan_probe_slash(TSLexer *lexer, ProbeContext *context, ProbeContext
         return;
     }
     bool line_comment = lexer->lookahead == '/';
-    if (scan_plain_slash_prefix(lexer)) {
-        scan_plain_slash_tail(lexer);
+    if (line_comment ? scan_network_authority(lexer) : scan_plain_slash_prefix(lexer)) {
         *context = PROBE_PLAIN;
     } else if (line_comment && *context != PROBE_PLAIN && *context != PROBE_HASH) {
         while (lexer->lookahead != '\n' && !is_eof(lexer)) advance(lexer);
@@ -137,9 +138,7 @@ static ProbeContext probe_character_context(ProbeContext context, int32_t charac
 
 static bool scan_plain_slash_prefix(TSLexer *lexer) {
     if (is_eof(lexer) || lexer->lookahead == '*' || !is_plain_value_character(lexer->lookahead)) return false;
-    bool line_comment = lexer->lookahead == '/';
     advance(lexer);
-    if (line_comment && lexer->lookahead == '[') return scan_network_literal_authority(lexer);
     while (lexer->lookahead == '-' || lexer->lookahead == '_' || lexer->lookahead == '/') {
         if (lexer->lookahead == '/') {
             advance(lexer);
@@ -151,12 +150,44 @@ static bool scan_plain_slash_prefix(TSLexer *lexer) {
         (lexer->lookahead >= 'A' && lexer->lookahead <= 'Z');
 }
 
+static bool scan_network_authority(TSLexer *lexer) {
+    advance(lexer);
+    bool unambiguous = lexer->lookahead == '[';
+    if (unambiguous) {
+        if (!scan_network_literal_authority(lexer)) return false;
+    } else {
+        if (!scan_network_host_label(lexer)) return false;
+        while (lexer->lookahead == '.') {
+            advance(lexer);
+            if (!scan_network_host_label(lexer)) break;
+            unambiguous = true;
+        }
+    }
+    if (lexer->lookahead == ':') {
+        advance(lexer);
+        while (is_digit(lexer->lookahead)) advance(lexer);
+    }
+    return unambiguous || lexer->lookahead == '/' || lexer->lookahead == '?' || lexer->lookahead == '#';
+}
+
 static bool scan_network_literal_authority(TSLexer *lexer) {
     advance(lexer);
+    if (!is_hex_digit(lexer->lookahead) && lexer->lookahead != ':' && lexer->lookahead != '.') return false;
     while (is_hex_digit(lexer->lookahead) || lexer->lookahead == ':' || lexer->lookahead == '.') advance(lexer);
     if (lexer->lookahead != ']') return false;
     advance(lexer);
-    return lexer->lookahead == ':' || lexer->lookahead == '/';
+    return true;
+}
+
+static bool scan_network_host_label(TSLexer *lexer) {
+    if (!is_network_host_character(lexer->lookahead)) return false;
+    do { advance(lexer); } while (is_network_host_character(lexer->lookahead));
+    return true;
+}
+
+static bool is_network_host_character(int32_t character) {
+    return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') ||
+        is_digit(character) || character == '_' || character == '-';
 }
 
 static bool scan_comment_body(TSLexer *lexer) {
@@ -233,21 +264,6 @@ static bool scan_plain_value_tail(TSLexer *lexer) {
         return !is_eof(lexer) && lexer->lookahead != '*' && is_plain_value_character(lexer->lookahead);
     }
     return is_plain_value_character(lexer->lookahead);
-}
-
-static bool scan_plain_slash_tail(TSLexer *lexer) {
-    while (!is_eof(lexer)) {
-        if (lexer->lookahead == '/') {
-            advance(lexer);
-            if (is_eof(lexer) || lexer->lookahead == ';' || lexer->lookahead == '}' ||
-                is_css_whitespace(lexer->lookahead)) return true;
-            if (lexer->lookahead == '*' || !is_plain_value_character(lexer->lookahead)) return false;
-        } else if (!is_plain_value_character(lexer->lookahead)) {
-            return true;
-        }
-        advance(lexer);
-    }
-    return true;
 }
 
 static bool is_plain_value_character(int32_t character) {

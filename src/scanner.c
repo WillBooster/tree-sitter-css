@@ -868,7 +868,7 @@ static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmet
         return comment ? DECLARATION_EXTRA : DECLARATION_UNTERMINATED_COMMENT;
     }
     bool line_comment = lexer->lookahead == '/';
-    if (scan_plain_slash_prefix(lexer) && (!line_comment || scan_plain_slash_tail(lexer))) return DECLARATION_PREFIX;
+    if (line_comment ? scan_network_authority(lexer) : scan_plain_slash_prefix(lexer)) return DECLARATION_PREFIX;
     if (!line_comment) {
         *arithmetic = true;
         return DECLARATION_PREFIX;

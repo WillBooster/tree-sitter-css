@@ -14905,8 +14905,17 @@
                     "type": "SEQ",
                     "members": [
                       {
-                        "type": "PATTERN",
-                        "value": "[a-zA-Z0-9_-]+(?:\\.[a-zA-Z0-9_-]+)+"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "PATTERN",
+                            "value": "[a-zA-Z0-9_-]+(?:\\.[a-zA-Z0-9_-]+)+\\.?"
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "\\[[a-fA-F0-9:.]+\\]"
+                          }
+                        ]
                       },
                       {
                         "type": "CHOICE",
@@ -14938,17 +14947,8 @@
                     "type": "SEQ",
                     "members": [
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "PATTERN",
-                            "value": "[a-zA-Z0-9_-]+"
-                          },
-                          {
-                            "type": "PATTERN",
-                            "value": "\\[[a-fA-F0-9:.]+\\]"
-                          }
-                        ]
+                        "type": "PATTERN",
+                        "value": "[a-zA-Z0-9_-]+"
                       },
                       {
                         "type": "CHOICE",
@@ -14963,8 +14963,21 @@
                         ]
                       },
                       {
-                        "type": "STRING",
-                        "value": "/"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "/"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "?"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "#"
+                          }
+                        ]
                       }
                     ]
                   }
