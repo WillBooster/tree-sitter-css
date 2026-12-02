@@ -164,7 +164,7 @@ module.exports = grammar({
     [$.general_enclosed_query, $._style_range_operand],
     [$.general_enclosed_query, $._at_rule_component],
     [$.general_enclosed_query, $._at_rule_component, $._style_range_operand],
-    [$.at_rule_value, $._style_range_operand],
+    [$._at_rule_value, $._style_range_operand],
     [$._style_range_operand, $._query_identifier],
     [$._at_rule_component, $._style_range_operand],
     [$._style_in_parens, $._style_range_operand],
@@ -244,7 +244,7 @@ module.exports = grammar({
 
     import_supports_declaration: $ => prec(1, seq(
       field('name', choice(
-        $.at_rule_value,
+        alias($._at_rule_value, $.at_rule_value),
         alias(choice($._style_keyword, $._query_not, $._query_and, $._query_or), $.at_rule_value),
       )),
       alias(':', $.at_rule_delimiter),
@@ -271,7 +271,7 @@ module.exports = grammar({
     // A group after a value, such as the arguments of `selector(a:hover)`, holds plain components, not a declaration.
     _import_supports_function: $ => prec(1, seq(
       choice(
-        $.at_rule_value,
+        alias($._at_rule_value, $.at_rule_value),
         alias(choice($._style_keyword, $._at_rule_slash), $.at_rule_value),
         $.at_rule_url,
         $.string_value,
@@ -280,7 +280,7 @@ module.exports = grammar({
     )),
 
     _import_supports_leaf: $ => choice(
-      $.at_rule_value,
+      alias($._at_rule_value, $.at_rule_value),
       alias($._style_keyword, $.at_rule_value),
       alias($._query_not, 'not'),
       alias($._query_and, 'and'),
@@ -517,9 +517,11 @@ module.exports = grammar({
       ),
     )),
 
-    at_rule_value: $ => choice(
+    at_rule_value: $ => seq($._at_rule_value, optional(gluedSlashPairs)),
+
+    _at_rule_value: $ => choice(
       $._style_range_value,
-      seq(/[<>=]/, optional(gluedSlashPairs)),
+      /[<>=]/,
     ),
 
     at_rule_url: $ => choice($._raw_at_rule_url, token(unquotedUrl)),
@@ -928,7 +930,7 @@ module.exports = grammar({
     _style_range_operand: $ => choice(
       prec.dynamic(1, alias($._custom_property_component, $.feature_name)),
       repeat1(choice(
-        alias($._style_range_value, $.at_rule_value),
+        aliasAtRuleValue($, $._style_range_value),
         aliasAtRuleValue($, queryKeyword($)),
         $.at_rule_url,
         $.string_value,
@@ -948,14 +950,11 @@ module.exports = grammar({
       repeat(genericNameCharacter),
     ))),
 
-    _style_range_value: $ => seq(
-      choice($._query_identifier, token(choice(
-        seq(optional(/[#@]/), genericName),
-        seq(/[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/, optional(choice(genericName, '%'))),
-        /[^\s(){}\[\];,:"'\\/<>=]/,
-      ))),
-      optional(gluedSlashPairs),
-    ),
+    _style_range_value: $ => choice($._query_identifier, token(choice(
+      seq(optional(/[#@]/), genericName),
+      seq(/[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/, optional(choice(genericName, '%'))),
+      /[^\s(){}\[\];,:"'\\/<>=]/,
+    ))),
 
     _style_parenthesized_query: $ => seq(queryOpeningParenthesis, choice($._style_condition, repeat($._at_rule_nested_component)), ')'),
 
