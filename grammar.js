@@ -31,6 +31,16 @@ const idName = seq(
 // so that an at-rule after an error is swallowed; spanning the at-keyword name and losing to it keeps them there.
 const valueAt = token(prec(-1, seq('@', optional(idName))));
 
+const networkHost = /[a-zA-Z0-9_-]+/;
+const dottedNetworkHost = /[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+/;
+const networkLiteral = /\[[a-fA-F0-9:.]+\]/;
+const networkPort = optional(/:[0-9]+/);
+const networkPathSegment = seq('/', /[a-zA-Z0-9._~%+-]+/);
+const networkPathReference = seq('//', choice(
+  seq(dottedNetworkHost, networkPort, repeat(networkPathSegment)),
+  seq(choice(networkHost, networkLiteral), networkPort, '/', optional(seq(/[a-zA-Z0-9._~%+-]+/, repeat(networkPathSegment)))),
+));
+
 const urlOpening = seq(/[uU][rR][lL]/, '(', /[ \t\n\r\f]*/);
 const urlCharacter = choice(/[^\x01-\x20\x7F"'()\\]/, cssEscape);
 const unquotedUrl = seq(urlOpening, repeat(urlCharacter), /[ \t\n\r\f]*/, ')');
@@ -1153,7 +1163,7 @@ module.exports = grammar({
     _custom_plain_value: _ => token(choice(
       seq(idName, optional('//')),
       /[a-zA-Z][a-zA-Z0-9.+-]*:\/\//,
-      /\/\/[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+[a-zA-Z0-9./_~%+-]*/,
+      networkPathReference,
       /<[a-zA-Z-]+>\+?/,
     )),
 
