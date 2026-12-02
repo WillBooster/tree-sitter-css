@@ -14927,7 +14927,7 @@
                         "members": [
                           {
                             "type": "PATTERN",
-                            "value": "[a-zA-Z0-9_-]+(?:\\.[a-zA-Z0-9_-]+)+\\.?"
+                            "value": "[a-zA-Z0-9_-]+\\.(?:[a-zA-Z0-9_-]+(?:\\.[a-zA-Z0-9_-]+)*\\.?)?"
                           },
                           {
                             "type": "PATTERN",
@@ -14972,17 +14972,26 @@
                         "type": "CHOICE",
                         "members": [
                           {
-                            "type": "PATTERN",
-                            "value": ":[0-9]+"
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "PATTERN",
+                                "value": ":[0-9]+"
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "/"
+                                  },
+                                  {
+                                    "type": "BLANK"
+                                  }
+                                ]
+                              }
+                            ]
                           },
-                          {
-                            "type": "BLANK"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
                           {
                             "type": "STRING",
                             "value": "/"

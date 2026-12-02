@@ -179,13 +179,14 @@ static bool scan_network_authority(TSLexer *lexer) {
     } else {
         if (!scan_network_host_label(lexer)) return false;
         while (lexer->lookahead == '.') {
+            unambiguous = true;
             advance(lexer);
             if (!scan_network_host_label(lexer)) break;
-            unambiguous = true;
         }
     }
     if (lexer->lookahead == ':') {
         advance(lexer);
+        unambiguous |= is_digit(lexer->lookahead);
         while (is_digit(lexer->lookahead)) advance(lexer);
     }
     return unambiguous || lexer->lookahead == '/' || lexer->lookahead == '?' || lexer->lookahead == '#';

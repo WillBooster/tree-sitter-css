@@ -32,12 +32,12 @@ const idName = seq(
 const valueAt = token(prec(-1, seq('@', optional(idName))));
 
 const networkHost = /[a-zA-Z0-9_-]+/;
-const dottedNetworkHost = /[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+\.?/;
+const dottedNetworkHost = /[a-zA-Z0-9_-]+\.(?:[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.?)?/;
 const networkLiteral = /\[[a-fA-F0-9:.]+\]/;
-const networkPort = optional(/:[0-9]+/);
+const networkPort = /:[0-9]+/;
 const networkPathReference = seq('//', choice(
-  seq(choice(dottedNetworkHost, networkLiteral), networkPort, optional('/')),
-  seq(networkHost, networkPort, choice('/', '?', '#')),
+  seq(choice(dottedNetworkHost, networkLiteral), optional(networkPort), optional('/')),
+  seq(networkHost, choice(seq(networkPort, optional('/')), '/', '?', '#')),
 ));
 
 const urlOpening = seq(/[uU][rR][lL]/, '(', /[ \t\n\r\f]*/);
