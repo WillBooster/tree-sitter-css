@@ -1108,7 +1108,6 @@ At-rules after a stray parenthesis
 Layer statements
 ========================================
 
-@layer base, components.btn;
 @LAYER reset { a { color: red; } }
 @layer { b {} }
 @layer initial;
@@ -1116,16 +1115,11 @@ Layer statements
 @layer a / b;
 @layer a/;
 @layer url(a{b);
+@layer base, components.btn
 
 ---
 
 (stylesheet
-  (layer_statement
-    (layer_name
-      (identifier))
-    (layer_name
-      (identifier)
-      (identifier)))
   (layer_statement
     (layer_name
       (identifier))
@@ -1163,4 +1157,10 @@ Layer statements
     (at_rule_value))
   (at_rule
     (at_keyword)
-    (at_rule_url)))
+    (at_rule_url))
+  (layer_statement
+    (layer_name
+      (identifier))
+    (layer_name
+      (identifier)
+      (identifier))))
