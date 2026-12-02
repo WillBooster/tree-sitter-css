@@ -62,7 +62,6 @@ enum TokenType {
     CUSTOM_PROPERTY_BLOCK_START,
     CUSTOM_PROPERTY_NAME,
     NETWORK_DOTTED_URL_PREFIX,
-    CUSTOM_SLASH_RUN,
 };
 
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
@@ -80,7 +79,6 @@ static bool is_recovery_keyword(const char *name);
 static bool can_scan_rule_gap(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_value_or_rule_slash(TSLexer *lexer, const bool *valid_symbols, bool whitespace);
-static bool scan_custom_slash_run(TSLexer *lexer);
 static bool is_custom_slash_delimiter(int32_t character);
 static bool scan_import_condition_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_import_layer_body_end(Scanner *scanner, TSLexer *lexer);
@@ -123,7 +121,7 @@ static bool scan_unicode_value_gap(TSLexer *lexer, bool *newline);
 static DeclarationGap scan_declaration_gap(TSLexer *lexer, bool *newline, bool *arithmetic, bool *consumed_prefix, HashGapContext hash_context, bool after_slash, bool custom);
 static bool scan_declaration_marker(TSLexer *lexer, bool *arithmetic);
 static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmetic, HashGapContext context, bool defer_hash, bool custom);
-static bool scan_custom_declaration_slash(TSLexer *lexer, bool line_comment, bool adjacent);
+static bool scan_custom_declaration_slash(TSLexer *lexer, bool adjacent);
 static bool scan_value_dot(TSLexer *lexer, bool allow_invalid);
 static bool scan_value_selector_prefix(Scanner *scanner, TSLexer *lexer, TSSymbol symbol, const bool *valid_symbols);
 static bool probe_selector_boundary(Scanner *scanner, TSLexer *lexer, uint32_t byte, bool witness);
@@ -610,7 +608,7 @@ static bool scan_component_gap(TSLexer *lexer, bool *whitespace) {
 }
 
 static bool can_scan_rule_gap(TSLexer *lexer, const bool *valid_symbols) {
-    bool slash_value = valid_symbols[NETWORK_DOTTED_URL_PREFIX] || valid_symbols[CUSTOM_SLASH_RUN];
+    bool slash_value = valid_symbols[NETWORK_DOTTED_URL_PREFIX];
     return valid_symbols[AT_RULE_SLASH] || (slash_value && lexer->lookahead == '/') ||
         (is_unicode_whitespace(lexer->lookahead) && (slash_value || valid_symbols[DESCENDANT_OP] ||
         valid_symbols[OPERATOR_GAP] || valid_symbols[VALUE_DOT] || valid_symbols[VALUE_AMPERSAND] || valid_symbols[VALUE_ASTERISK]));
@@ -634,29 +632,13 @@ static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_sy
 
 static bool scan_value_or_rule_slash(TSLexer *lexer, const bool *valid_symbols, bool whitespace) {
     advance(lexer);
-    if (lexer->lookahead == '/' && (valid_symbols[NETWORK_DOTTED_URL_PREFIX] || valid_symbols[CUSTOM_SLASH_RUN])) {
+    if (lexer->lookahead == '/' && valid_symbols[NETWORK_DOTTED_URL_PREFIX]) {
         advance(lexer);
-        if (valid_symbols[CUSTOM_SLASH_RUN] && (lexer->lookahead == '/' || lexer->lookahead == '!' ||
-            is_custom_slash_delimiter(lexer->lookahead) || lexer->lookahead == ' ' || lexer->lookahead == '\t')) {
-            return scan_custom_slash_run(lexer);
-        }
         lexer->result_symbol = NETWORK_DOTTED_URL_PREFIX;
-        return valid_symbols[NETWORK_DOTTED_URL_PREFIX] && scan_network_dotted_url_prefix(lexer);
+        return scan_network_dotted_url_prefix(lexer);
     }
     return valid_symbols[AT_RULE_SLASH] &&
         scan_at_rule_slash_tail(lexer, whitespace && valid_symbols[DESCENDANT_OP], valid_symbols[COMBINATOR_GAP]);
-}
-
-static bool scan_custom_slash_run(TSLexer *lexer) {
-    bool repeated = lexer->lookahead == '/';
-    while (lexer->lookahead == '/') advance(lexer);
-    lexer->mark_end(lexer);
-    if (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
-        do { advance(lexer); } while (lexer->lookahead == ' ' || lexer->lookahead == '\t');
-        if (!repeated && lexer->lookahead != '!') return false;
-    }
-    lexer->result_symbol = CUSTOM_SLASH_RUN;
-    return true;
 }
 
 static bool is_custom_slash_delimiter(int32_t character) {
@@ -909,7 +891,7 @@ static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmet
     bool line_comment = lexer->lookahead == '/';
     if (line_comment) advance(lexer);
     bool adjacent = !is_css_whitespace(lexer->lookahead);
-    if (custom && scan_custom_declaration_slash(lexer, line_comment, adjacent)) return DECLARATION_PREFIX;
+    if (!line_comment && custom && scan_custom_declaration_slash(lexer, adjacent)) return DECLARATION_PREFIX;
     if (adjacent && (line_comment ? scan_network_authority(lexer) : scan_plain_slash_prefix(lexer))) return DECLARATION_PREFIX;
     if (!line_comment) {
         *arithmetic = true;
@@ -919,10 +901,14 @@ static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmet
     return DECLARATION_EXTRA;
 }
 
-static bool scan_custom_declaration_slash(TSLexer *lexer, bool line_comment, bool adjacent) {
-    if (line_comment && lexer->lookahead == '/') return true;
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') advance(lexer);
-    return lexer->lookahead == '!' || (adjacent && is_custom_slash_delimiter(lexer->lookahead));
+static bool scan_custom_declaration_slash(TSLexer *lexer, bool adjacent) {
+    if (adjacent && is_custom_slash_delimiter(lexer->lookahead)) return true;
+    while (true) {
+        while (is_css_whitespace(lexer->lookahead)) advance(lexer);
+        if (lexer->lookahead != '/') return lexer->lookahead == '!';
+        advance(lexer);
+        if (lexer->lookahead != '*' || !scan_comment_body(lexer)) return false;
+    }
 }
 
 static bool scan_value_dot(TSLexer *lexer, bool allow_invalid) {
