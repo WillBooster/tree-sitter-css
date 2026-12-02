@@ -294,6 +294,15 @@ static bool is_regex_whitespace(int32_t character) {
     return (character >= '\t' && character <= '\r') || character == ' ';
 }
 
+static bool is_at_rule_url_character(int32_t character) {
+    switch (character) {
+        case '(': case ')': case '{': case '}': case '[': case ']': case ';': case ',': case '"': case '\'': case '\\':
+            return false;
+        default:
+            return !is_regex_whitespace(character);
+    }
+}
+
 static inline bool is_unicode_whitespace(int32_t character) {
     if (character < 0) return false;
     if (character < 0x80) return character == ' ' || (uint32_t)(character - '\t') < 5;

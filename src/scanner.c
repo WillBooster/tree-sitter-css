@@ -93,7 +93,6 @@ static bool scan_import_word(TSLexer *lexer, char *name, unsigned capacity, unsi
 static bool scan_supports_url(TSLexer *lexer);
 static bool scan_supports_string(TSLexer *lexer);
 static bool scan_supports_slash(TSLexer *lexer, bool *component, bool url_allowed);
-static bool is_at_rule_url_character(int32_t character);
 static bool scan_layer_name_or_slash(TSLexer *lexer, const bool *valid_symbols);
 static bool skip_rule_whitespace(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_layer_name_identifier(TSLexer *lexer, const bool *valid_symbols);
@@ -501,15 +500,6 @@ static bool scan_supports_slash(TSLexer *lexer, bool *component, bool url_allowe
     }
     while (!is_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') advance(lexer);
     return true;
-}
-
-static bool is_at_rule_url_character(int32_t character) {
-    switch (character) {
-        case '(': case ')': case '{': case '}': case '[': case ']': case ';': case ',': case '"': case '\'': case '\\':
-            return false;
-        default:
-            return !is_regex_whitespace(character);
-    }
 }
 
 // The generic at-rule fallback after `@layer` shares these states, so a slash keeps its at-rule scan.
