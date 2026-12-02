@@ -35,10 +35,9 @@ const networkHost = /[a-zA-Z0-9_-]+/;
 const dottedNetworkHost = /[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+/;
 const networkLiteral = /\[[a-fA-F0-9:.]+\]/;
 const networkPort = optional(/:[0-9]+/);
-const networkPathSegment = seq('/', /[a-zA-Z0-9._~%+-]+/);
 const networkPathReference = seq('//', choice(
-  seq(dottedNetworkHost, networkPort, repeat(networkPathSegment)),
-  seq(choice(networkHost, networkLiteral), networkPort, '/', optional(seq(/[a-zA-Z0-9._~%+-]+/, repeat(networkPathSegment)))),
+  seq(dottedNetworkHost, networkPort, optional('/')),
+  seq(choice(networkHost, networkLiteral), networkPort, '/'),
 ));
 
 const urlOpening = seq(/[uU][rR][lL]/, '(', /[ \t\n\r\f]*/);
