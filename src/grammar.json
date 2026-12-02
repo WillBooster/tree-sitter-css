@@ -1530,8 +1530,21 @@
                     ]
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_at_rule_end"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "PREC_DYNAMIC",
+                        "value": 3,
+                        "content": {
+                          "type": "STRING",
+                          "value": ";"
+                        }
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_implicit_at_rule_end"
+                      }
+                    ]
                   }
                 ]
               },
@@ -1551,8 +1564,12 @@
                     ]
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "block"
+                    "type": "PREC_DYNAMIC",
+                    "value": 3,
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "block"
+                    }
                   }
                 ]
               }
@@ -1733,12 +1750,25 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_at_rule_end"
+                "type": "PREC_DYNAMIC",
+                "value": 3,
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ";"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "block"
+                    }
+                  ]
+                }
               },
               {
                 "type": "SYMBOL",
-                "name": "block"
+                "name": "_implicit_at_rule_end"
               }
             ]
           }
@@ -1841,12 +1871,25 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "_at_rule_end"
+                  "type": "PREC_DYNAMIC",
+                  "value": 2,
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": ";"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "block"
+                      }
+                    ]
+                  }
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "block"
+                  "name": "_implicit_at_rule_end"
                 }
               ]
             }
@@ -1916,12 +1959,25 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "_at_rule_end"
+                  "type": "PREC_DYNAMIC",
+                  "value": 2,
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": ";"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "block"
+                      }
+                    ]
+                  }
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "block"
+                  "name": "_implicit_at_rule_end"
                 }
               ]
             }
@@ -2573,12 +2629,8 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "PREC_DYNAMIC",
-          "value": 2,
-          "content": {
-            "type": "SYMBOL",
-            "name": "_raw_at_rule_url"
-          }
+          "type": "SYMBOL",
+          "name": "_raw_at_rule_url"
         },
         {
           "type": "TOKEN",

@@ -412,7 +412,10 @@ module.exports = grammar({
 
     layer_statement: $ => prec.dynamic(1, seq(
       alias($._layer_keyword, '@layer'),
-      choice(seq(sep1(',', $.layer_name), $._at_rule_end), seq(optional($.layer_name), $.block)),
+      choice(
+        seq(sep1(',', $.layer_name), layerOrScopeTail($, 3, ';')),
+        seq(optional($.layer_name), prec.dynamic(3, $.block)),
+      ),
     )),
 
     _scope_keyword: _ => cssKeyword('@scope'),
@@ -423,7 +426,7 @@ module.exports = grammar({
       alias($._scope_keyword, '@scope'),
       optional(seq(queryOpeningParenthesis, optional($._descendant_combinator), field('start', $.selectors), optional($._descendant_combinator), ')')),
       optional(seq(alias($._scope_to, 'to'), queryOpeningParenthesis, optional($._descendant_combinator), field('end', $.selectors), optional($._descendant_combinator), ')')),
-      choice($._at_rule_end, $.block),
+      layerOrScopeTail($, 3),
     )),
 
     at_rule: $ => choice(
@@ -432,7 +435,7 @@ module.exports = grammar({
       seq(
         alias($._layer_keyword, $.at_keyword),
         repeat(choice($._at_rule_component, alias(choice($._layer_name_identifier, $._layer_name_prefix, '.'), $.at_rule_value))),
-        choice($._at_rule_end, $.block),
+        layerOrScopeTail($),
       ),
       seq(
         alias($._scope_keyword, $.at_keyword),
@@ -443,7 +446,7 @@ module.exports = grammar({
           alias($._scope_selector_group, $.at_rule_parenthesized),
           alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
         )),
-        choice($._at_rule_end, $.block),
+        layerOrScopeTail($),
       ),
     ),
 
@@ -518,7 +521,7 @@ module.exports = grammar({
       token(seq(/[<>=]/, repeat('//'))),
     ),
 
-    at_rule_url: $ => choice(prec.dynamic(2, $._raw_at_rule_url), token(unquotedUrl)),
+    at_rule_url: $ => choice($._raw_at_rule_url, token(unquotedUrl)),
 
     rule_set: $ => seq(
       $.selectors,
@@ -1101,6 +1104,10 @@ module.exports = grammar({
     _pseudo_plain_value: _ => plainValue('.#|>+~'),
   },
 });
+
+function layerOrScopeTail($, explicitPriority = 2, explicit = choice(';', $.block)) {
+  return choice(prec.dynamic(explicitPriority, explicit), $._implicit_at_rule_end);
+}
 
 function importUrlModifiers($) {
   return repeat(choice(
