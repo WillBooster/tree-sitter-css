@@ -91,6 +91,9 @@ module.exports = grammar({
     $._custom_property_block_start,
     $._custom_property_name,
     $._custom_network_url,
+    $._custom_network_group_start,
+    $._custom_network_separator,
+    $._custom_network_tail,
   ],
 
   inline: $ => [
@@ -532,7 +535,7 @@ module.exports = grammar({
 
     _custom_block_url: $ => choice(
       $.url_value,
-      $._custom_network_url,
+      customNetworkValue($, alias($._custom_block_parenthesized, $.at_rule_parenthesized)),
     ),
 
     _custom_block_component: $ => choice(
@@ -1168,6 +1171,8 @@ module.exports = grammar({
       /<[a-zA-Z-]+>\+?/,
     )),
 
+    _custom_network_value: $ => customNetworkValue($, alias($._custom_parenthesized_value, $.parenthesized_value)),
+
     // Plain values in generic pseudo arguments end at selector delimiters, so that compound and namespaced selectors
     // such as `a.b:hover` and `svg|a` keep their selector interpretation.
     _pseudo_plain_value: _ => plainValue('.#|>+~'),
@@ -1186,6 +1191,14 @@ function atRuleComponent($, url, parenthesized, bracketed) {
     parenthesized,
     bracketed,
   );
+}
+
+function customNetworkValue($, parenthesized) {
+  return prec.right(2, seq($._custom_network_url, repeat(seq(
+    $._custom_network_group_start,
+    choice(parenthesized, $.string_value),
+    optional(seq($._custom_network_separator, optional($._custom_network_tail))),
+  ))));
 }
 
 function blockComment() {
@@ -1315,9 +1328,10 @@ function value($, binaryExpression, declaration = false, custom = false) {
   ];
   return choice(
     ...(custom ? [$._invalid_url, $._invalid_comment] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
+    ...(custom ? [prec.dynamic(4, alias($._custom_network_value, $.plain_value))] : []),
     prec(-1, choice(
       alias(valueIdentifier($), $.plain_value),
-      custom ? alias(choice($._custom_plain_value, $._custom_network_url), $.plain_value) : $.plain_value,
+      custom ? alias($._custom_plain_value, $.plain_value) : $.plain_value,
       hashValue($, declaration),
       '#',
       declaration ? alias($._declaration_integer_value, $.integer_value) : $.integer_value,

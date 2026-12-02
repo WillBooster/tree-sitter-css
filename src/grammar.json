@@ -3345,8 +3345,76 @@
           "name": "url_value"
         },
         {
-          "type": "SYMBOL",
-          "name": "_custom_network_url"
+          "type": "PREC_RIGHT",
+          "value": 2,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_custom_network_url"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_custom_network_group_start"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_custom_block_parenthesized"
+                          },
+                          "named": true,
+                          "value": "at_rule_parenthesized"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "string_value"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_custom_network_separator"
+                            },
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_custom_network_tail"
+                                },
+                                {
+                                  "type": "BLANK"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -12290,6 +12358,19 @@
           "name": "_invalid_comment"
         },
         {
+          "type": "PREC_DYNAMIC",
+          "value": 4,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_custom_network_value"
+            },
+            "named": true,
+            "value": "plain_value"
+          }
+        },
+        {
           "type": "PREC",
           "value": -1,
           "content": {
@@ -12328,17 +12409,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_custom_plain_value"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_custom_network_url"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_custom_plain_value"
                 },
                 "named": true,
                 "value": "plain_value"
@@ -12897,6 +12969,19 @@
           "name": "_invalid_comment"
         },
         {
+          "type": "PREC_DYNAMIC",
+          "value": 4,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_custom_network_value"
+            },
+            "named": true,
+            "value": "plain_value"
+          }
+        },
+        {
           "type": "PREC",
           "value": -1,
           "content": {
@@ -12935,17 +13020,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_custom_plain_value"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_custom_network_url"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_custom_plain_value"
                 },
                 "named": true,
                 "value": "plain_value"
@@ -15159,6 +15235,78 @@
         ]
       }
     },
+    "_custom_network_value": {
+      "type": "PREC_RIGHT",
+      "value": 2,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_custom_network_url"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_custom_network_group_start"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_custom_parenthesized_value"
+                      },
+                      "named": true,
+                      "value": "parenthesized_value"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "string_value"
+                    }
+                  ]
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_custom_network_separator"
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_custom_network_tail"
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "_pseudo_plain_value": {
       "type": "TOKEN",
       "content": {
@@ -15782,6 +15930,18 @@
     {
       "type": "SYMBOL",
       "name": "_custom_network_url"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_custom_network_group_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_custom_network_separator"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_custom_network_tail"
     }
   ],
   "inline": [

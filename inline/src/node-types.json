@@ -189,9 +189,17 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "at_rule_parenthesized",
+          "named": true
+        },
+        {
+          "type": "string_value",
+          "named": true
+        },
         {
           "type": "url_value",
           "named": true
@@ -545,6 +553,25 @@
     }
   },
   {
+    "type": "plain_value",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "parenthesized_value",
+          "named": true
+        },
+        {
+          "type": "string_value",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "string_value",
     "named": true,
     "fields": {},
@@ -668,10 +695,6 @@
     "type": "js_comment",
     "named": true,
     "extra": true
-  },
-  {
-    "type": "plain_value",
-    "named": true
   },
   {
     "type": "property_name",

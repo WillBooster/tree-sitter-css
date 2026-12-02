@@ -18,7 +18,7 @@ static bool scan_plain_slash_prefix(TSLexer *lexer);
 static bool scan_plain_slash_tail(TSLexer *lexer);
 static bool scan_network_authority(TSLexer *lexer);
 static bool scan_custom_network_url(TSLexer *lexer);
-static void scan_custom_network_suffix(TSLexer *lexer);
+static bool scan_custom_network_suffix(TSLexer *lexer);
 static bool scan_network_url_name(TSLexer *lexer);
 static bool scan_network_literal_authority(TSLexer *lexer);
 static bool scan_network_host_label(TSLexer *lexer);
@@ -197,20 +197,21 @@ static bool scan_custom_network_url(TSLexer *lexer) {
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Path, comment and CSS token boundaries share the same cursor.
-static void scan_custom_network_suffix(TSLexer *lexer) {
+static bool scan_custom_network_suffix(TSLexer *lexer) {
+    bool has_content = false;
     for (;;) {
         int32_t character = lexer->lookahead;
         if (character == '/') {
             advance(lexer);
-            if (lexer->lookahead == '*') return;
+            if (lexer->lookahead == '*') return has_content;
         } else if (is_network_host_character(character)) {
-            if (scan_network_url_name(lexer)) return;
+            if (scan_network_url_name(lexer)) return has_content;
         } else if (character == '#' || character == '@') {
             advance(lexer);
             lexer->mark_end(lexer);
             while (is_name_character(lexer->lookahead) || lexer->lookahead == '\\') {
                 if (lexer->lookahead == '\\') {
-                    if (!scan_escape(lexer)) return;
+                    if (!scan_escape(lexer)) return true;
                 } else {
                     advance(lexer);
                 }
@@ -219,9 +220,10 @@ static void scan_custom_network_suffix(TSLexer *lexer) {
         } else if (character != 0 && character < 128 && strchr(".%~+:=$&?*,", character)) {
             advance(lexer);
         } else {
-            return;
+            return has_content;
         }
         lexer->mark_end(lexer);
+        has_content = true;
     }
 }
 

@@ -62,6 +62,9 @@ enum TokenType {
     CUSTOM_PROPERTY_BLOCK_START,
     CUSTOM_PROPERTY_NAME,
     CUSTOM_NETWORK_URL,
+    CUSTOM_NETWORK_GROUP_START,
+    CUSTOM_NETWORK_SEPARATOR,
+    CUSTOM_NETWORK_TAIL,
 };
 
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
@@ -72,6 +75,8 @@ typedef enum { NO_NAME, PLAIN_NAME, CUSTOM_NAME, KEYWORD_NAME, TRUNCATED_NAME } 
 
 static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering);
+static TSSymbol custom_network_continuation_token(const TSLexer *lexer, const bool *valid_symbols);
+static bool scan_custom_network_continuation(TSLexer *lexer, TSSymbol token);
 static RecoveryName scan_recovery_name(TSLexer *lexer);
 static unsigned scan_recovery_name_hyphens(TSLexer *lexer, char *name);
 static RecoveryName recovery_name_kind(const char *name, unsigned length, bool escaped);
@@ -171,6 +176,7 @@ void tree_sitter_css_external_scanner_deserialize(void *payload, const char *buf
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Ordered token dispatch preserves precedence; splitting it only moves these conditions.
+// code-gauge-allow functionNcss -- Each branch dispatches a token family in precedence order.
 bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = payload;
     if (valid_symbols[ERROR_RECOVERY]) {
@@ -187,6 +193,8 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
         return scan_layer_name_or_slash(lexer, valid_symbols);
     }
     if (can_scan_property_name(lexer, valid_symbols)) return scan_property_name(lexer, valid_symbols, false);
+    TSSymbol network = custom_network_continuation_token(lexer, valid_symbols);
+    if (network) return scan_custom_network_continuation(lexer, network);
     if (can_scan_initial_declaration(valid_symbols)) return scan_initial_declaration_component(scanner, lexer, valid_symbols);
     if (can_scan_value_join(lexer, valid_symbols)) return scan_value_join(lexer, valid_symbols);
     if (valid_symbols[VALUE_AMPERSAND] && lexer->lookahead == '&') return scan_value_selector_prefix(scanner, lexer, VALUE_AMPERSAND, valid_symbols);
@@ -204,6 +212,25 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
         return scan_selector_gap(lexer, valid_symbols);
     }
     return can_scan_rule_gap(lexer, valid_symbols) && scan_rule_gap(scanner, lexer, valid_symbols);
+}
+
+static TSSymbol custom_network_continuation_token(const TSLexer *lexer, const bool *valid_symbols) {
+    int32_t character = lexer->lookahead;
+    if (valid_symbols[CUSTOM_NETWORK_GROUP_START] &&
+        (character == '(' || character == '\'' || character == '"')) return CUSTOM_NETWORK_GROUP_START;
+    if (valid_symbols[CUSTOM_NETWORK_SEPARATOR] && character == '/') return CUSTOM_NETWORK_SEPARATOR;
+    return valid_symbols[CUSTOM_NETWORK_TAIL] ? CUSTOM_NETWORK_TAIL : 0;
+}
+
+static bool scan_custom_network_continuation(TSLexer *lexer, TSSymbol token) {
+    lexer->result_symbol = token;
+    if (token == CUSTOM_NETWORK_TAIL) return scan_custom_network_suffix(lexer);
+    if (token == CUSTOM_NETWORK_SEPARATOR) {
+        advance(lexer);
+        if (lexer->lookahead == '*') return false;
+    }
+    lexer->mark_end(lexer);
+    return true;
 }
 
 static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols) {
