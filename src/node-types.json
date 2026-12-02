@@ -355,6 +355,11 @@
     }
   },
   {
+    "type": "at_rule_url",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "at_rule_value",
     "named": true,
     "fields": {}
@@ -2811,6 +2816,11 @@
     "fields": {}
   },
   {
+    "type": "url_value",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "\"",
     "named": false
   },
@@ -2955,10 +2965,6 @@
     "named": true
   },
   {
-    "type": "at_rule_url",
-    "named": true
-  },
-  {
     "type": "attribute_flag",
     "named": true
   },
@@ -3046,10 +3052,6 @@
   },
   {
     "type": "unit",
-    "named": true
-  },
-  {
-    "type": "url_value",
     "named": true
   },
   {

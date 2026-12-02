@@ -12,6 +12,7 @@ const queryOpeningParenthesis = choice('(', token.immediate('('));
 const selectorFunctionName = choice('has', 'not', 'is', 'where', 'host', 'host-context');
 const valueSlash = token(prec(-2, '/'));
 const openingBracket = token(prec(1, '['));
+const gluedSlashPairs = token.immediate(/(?:\/\/)+/);
 const attributeMatchOperator = choice('=', '~=', '^=', '|=', '*=', '$=');
 const cssEscape = /\\(?:[0-9a-fA-F]{1,6}(?:[ \t\n\f]|\r\n?)?|[^0-9a-fA-F\n\r\f])/;
 const genericNameCharacter = choice(/[-\w\u0080-\u{10FFFF}]/u, cssEscape);
@@ -57,6 +58,8 @@ module.exports = grammar({
     $._descendant_operator,
     $.__error_recovery,
     $._at_rule_slash,
+    $._implicit_at_rule_end,
+    $._raw_at_rule_url,
     $._value_dot,
     $._invalid_value_dot,
     $._value_ampersand,
@@ -161,7 +164,7 @@ module.exports = grammar({
     [$.general_enclosed_query, $._style_range_operand],
     [$.general_enclosed_query, $._at_rule_component],
     [$.general_enclosed_query, $._at_rule_component, $._style_range_operand],
-    [$.at_rule_value, $._style_range_operand],
+    [$._at_rule_value, $._style_range_operand],
     [$._style_range_operand, $._query_identifier],
     [$._at_rule_component, $._style_range_operand],
     [$._style_in_parens, $._style_range_operand],
@@ -206,15 +209,16 @@ module.exports = grammar({
       $.at_rule,
     ),
 
+    _at_rule_end: $ => choice(';', $._implicit_at_rule_end),
+
     import_statement: $ => seq(
       '@import',
       choice($.string_value, $.url_value, alias($._import_url, $.call_expression), alias($._import_src, $.call_expression)),
       optional($.import_layer),
       choice(
-        seq(optional($.import_supports), sep(',', $._media_query)),
-        choice($._invalid_import_layer, $._invalid_import_supports),
+        seq(optional($.import_supports), sep(',', $._media_query), $._at_rule_end),
+        seq(choice($._invalid_import_layer, $._invalid_import_supports), ';'),
       ),
-      ';',
     ),
 
     import_layer: $ => choice(
@@ -240,7 +244,7 @@ module.exports = grammar({
 
     import_supports_declaration: $ => prec(1, seq(
       field('name', choice(
-        $.at_rule_value,
+        alias($._at_rule_value, $.at_rule_value),
         alias(choice($._style_keyword, $._query_not, $._query_and, $._query_or), $.at_rule_value),
       )),
       alias(':', $.at_rule_delimiter),
@@ -267,7 +271,7 @@ module.exports = grammar({
     // A group after a value, such as the arguments of `selector(a:hover)`, holds plain components, not a declaration.
     _import_supports_function: $ => prec(1, seq(
       choice(
-        $.at_rule_value,
+        alias($._at_rule_value, $.at_rule_value),
         alias(choice($._style_keyword, $._at_rule_slash), $.at_rule_value),
         $.at_rule_url,
         $.string_value,
@@ -276,7 +280,7 @@ module.exports = grammar({
     )),
 
     _import_supports_leaf: $ => choice(
-      $.at_rule_value,
+      alias($._at_rule_value, $.at_rule_value),
       alias($._style_keyword, $.at_rule_value),
       alias($._query_not, 'not'),
       alias($._query_and, 'and'),
@@ -351,7 +355,7 @@ module.exports = grammar({
       '@namespace',
       optional(alias(valueIdentifier($), $.namespace_name)),
       choice($.string_value, $.call_expression, $.url_value),
-      ';',
+      $._at_rule_end,
     ),
 
     keyframes_statement: $ => seq(
@@ -409,7 +413,10 @@ module.exports = grammar({
 
     layer_statement: $ => prec.dynamic(1, seq(
       alias($._layer_keyword, '@layer'),
-      choice(seq(sep1(',', $.layer_name), ';'), seq(optional($.layer_name), $.block)),
+      choice(
+        seq(sep1(',', $.layer_name), layerOrScopeTail($, 3, ';')),
+        seq(optional($.layer_name), prec.dynamic(3, $.block)),
+      ),
     )),
 
     _scope_keyword: _ => cssKeyword('@scope'),
@@ -420,27 +427,27 @@ module.exports = grammar({
       alias($._scope_keyword, '@scope'),
       optional(seq(queryOpeningParenthesis, optional($._descendant_combinator), field('start', $.selectors), optional($._descendant_combinator), ')')),
       optional(seq(alias($._scope_to, 'to'), queryOpeningParenthesis, optional($._descendant_combinator), field('end', $.selectors), optional($._descendant_combinator), ')')),
-      choice(';', $.block),
+      layerOrScopeTail($, 3),
     )),
 
     at_rule: $ => choice(
-      seq(choice($.at_keyword, alias($._container_keyword, $.at_keyword)), repeat($._at_rule_component), choice(';', $.block)),
+      seq(choice($.at_keyword, alias($._container_keyword, $.at_keyword)), repeat($._at_rule_component), choice($._at_rule_end, $.block)),
       // The layer-name tokens that layer_statement scans after `@layer` keep an invalid layer prelude a generic at-rule.
       seq(
         alias($._layer_keyword, $.at_keyword),
-        repeat(choice($._at_rule_component, alias(choice($._layer_name_identifier, $._layer_name_prefix, '.'), $.at_rule_value))),
-        choice(';', $.block),
+        repeat(choice($._at_rule_component, aliasAtRuleValue($, choice($._layer_name_identifier, $._layer_name_prefix, '.')))),
+        layerOrScopeTail($),
       ),
       seq(
         alias($._scope_keyword, $.at_keyword),
         repeat(choice(
           $._at_rule_component,
-          alias($.identifier, $.at_rule_value),
-          alias($._scope_to, $.at_rule_value),
+          aliasAtRuleValue($, $.identifier),
+          aliasAtRuleValue($, $._scope_to),
           alias($._scope_selector_group, $.at_rule_parenthesized),
           alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
         )),
-        choice(';', $.block),
+        layerOrScopeTail($),
       ),
     ),
 
@@ -462,15 +469,15 @@ module.exports = grammar({
 
     _scope_fallback_component: $ => choice(
       $._at_rule_nested_component,
-      alias($.identifier, $.at_rule_value),
-      alias(selectorFunctionName, $.at_rule_value),
+      aliasAtRuleValue($, $.identifier),
+      aliasAtRuleValue($, selectorFunctionName),
       alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
     ),
 
     _at_rule_component: $ => choice(
       $.at_rule_value,
-      alias(choice('>', '~', '+', '|'), $.at_rule_value),
-      alias(queryKeyword($), $.at_rule_value),
+      aliasAtRuleValue($, choice('>', '~', '+', '|')),
+      aliasAtRuleValue($, queryKeyword($)),
       alias($._at_rule_slash, $.at_rule_value),
       $.at_rule_url,
       $.string_value,
@@ -493,8 +500,8 @@ module.exports = grammar({
       openingBracket,
       repeat(seq(optional($._descendant_combinator), choice(
         $._at_rule_nested_component,
-        alias(choice($.identifier, $._escaped_identifier), $.at_rule_value),
-        alias(attributeMatchOperator, $.at_rule_value),
+        aliasAtRuleValue($, choice($.identifier, $._escaped_identifier)),
+        aliasAtRuleValue($, attributeMatchOperator),
       ))),
       optional($._descendant_combinator),
       ']',
@@ -510,15 +517,14 @@ module.exports = grammar({
       ),
     )),
 
-    at_rule_value: $ => choice(
+    at_rule_value: $ => seq($._at_rule_value, optional(gluedSlashPairs)),
+
+    _at_rule_value: $ => choice(
       $._style_range_value,
-      token(seq(/[<>=]/, repeat('//'))),
+      /[<>=]/,
     ),
 
-    at_rule_url: _ => token(choice(
-      /\/\/[^\s(){}\[\];,"'\\]+/,
-      unquotedUrl,
-    )),
+    at_rule_url: $ => choice($._raw_at_rule_url, token(unquotedUrl)),
 
     rule_set: $ => seq(
       $.selectors,
@@ -873,7 +879,7 @@ module.exports = grammar({
     )),
 
     general_enclosed_query: $ => prec.dynamic(2, seq(
-      choice($.at_rule_value, alias(queryKeyword($), $.at_rule_value)),
+      choice($.at_rule_value, aliasAtRuleValue($, queryKeyword($))),
       alias($._container_function_arguments, $.at_rule_parenthesized),
     )),
 
@@ -924,8 +930,8 @@ module.exports = grammar({
     _style_range_operand: $ => choice(
       prec.dynamic(1, alias($._custom_property_component, $.feature_name)),
       repeat1(choice(
-        alias($._style_range_value, $.at_rule_value),
-        alias(queryKeyword($), $.at_rule_value),
+        aliasAtRuleValue($, $._style_range_value),
+        aliasAtRuleValue($, queryKeyword($)),
         $.at_rule_url,
         $.string_value,
         $.general_enclosed_query,
@@ -944,11 +950,11 @@ module.exports = grammar({
       repeat(genericNameCharacter),
     ))),
 
-    _style_range_value: $ => choice($._query_identifier, token(seq(choice(
+    _style_range_value: $ => choice($._query_identifier, token(choice(
       seq(optional(/[#@]/), genericName),
       seq(/[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/, optional(choice(genericName, '%'))),
       /[^\s(){}\[\];,:"'\\/<>=]/,
-    ), repeat('//')))),
+    ))),
 
     _style_parenthesized_query: $ => seq(queryOpeningParenthesis, choice($._style_condition, repeat($._at_rule_nested_component)), ')'),
 
@@ -1086,7 +1092,7 @@ module.exports = grammar({
 
     at_keyword: _ => token(seq('@', idName)),
 
-    js_comment: _ => token(prec(-1, seq('//', /.*/))),
+    js_comment: _ => token(prec(-1, seq('//', /[^\r\n]*/, optional('\r')))),
 
     comment: _ => token(seq(
       '/*',
@@ -1101,6 +1107,14 @@ module.exports = grammar({
     _pseudo_plain_value: _ => plainValue('.#|>+~'),
   },
 });
+
+function aliasAtRuleValue($, rule) {
+  return seq(alias(rule, $.at_rule_value), optional(gluedSlashPairs));
+}
+
+function layerOrScopeTail($, explicitPriority = 2, explicit = choice(';', $.block)) {
+  return choice(prec.dynamic(explicitPriority, explicit), $._implicit_at_rule_end);
+}
 
 function importUrlModifiers($) {
   return repeat(choice(
