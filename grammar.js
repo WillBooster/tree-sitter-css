@@ -57,6 +57,7 @@ module.exports = grammar({
     $._descendant_operator,
     $.__error_recovery,
     $._at_rule_slash,
+    $._implicit_at_rule_end,
     $._value_dot,
     $._invalid_value_dot,
     $._value_ampersand,
@@ -206,15 +207,16 @@ module.exports = grammar({
       $.at_rule,
     ),
 
+    _at_rule_end: $ => choice(';', $._implicit_at_rule_end),
+
     import_statement: $ => seq(
       '@import',
       choice($.string_value, $.url_value, alias($._import_url, $.call_expression), alias($._import_src, $.call_expression)),
       optional($.import_layer),
       choice(
-        seq(optional($.import_supports), sep(',', $._media_query)),
-        choice($._invalid_import_layer, $._invalid_import_supports),
+        seq(optional($.import_supports), sep(',', $._media_query), $._at_rule_end),
+        seq(choice($._invalid_import_layer, $._invalid_import_supports), ';'),
       ),
-      ';',
     ),
 
     import_layer: $ => choice(
@@ -351,7 +353,7 @@ module.exports = grammar({
       '@namespace',
       optional(alias(valueIdentifier($), $.namespace_name)),
       choice($.string_value, $.call_expression, $.url_value),
-      ';',
+      $._at_rule_end,
     ),
 
     keyframes_statement: $ => seq(
@@ -409,7 +411,7 @@ module.exports = grammar({
 
     layer_statement: $ => prec.dynamic(1, seq(
       alias($._layer_keyword, '@layer'),
-      choice(seq(sep1(',', $.layer_name), ';'), seq(optional($.layer_name), $.block)),
+      choice(seq(sep1(',', $.layer_name), $._at_rule_end), seq(optional($.layer_name), $.block)),
     )),
 
     _scope_keyword: _ => cssKeyword('@scope'),
@@ -420,16 +422,16 @@ module.exports = grammar({
       alias($._scope_keyword, '@scope'),
       optional(seq(queryOpeningParenthesis, optional($._descendant_combinator), field('start', $.selectors), optional($._descendant_combinator), ')')),
       optional(seq(alias($._scope_to, 'to'), queryOpeningParenthesis, optional($._descendant_combinator), field('end', $.selectors), optional($._descendant_combinator), ')')),
-      choice(';', $.block),
+      choice($._at_rule_end, $.block),
     )),
 
     at_rule: $ => choice(
-      seq(choice($.at_keyword, alias($._container_keyword, $.at_keyword)), repeat($._at_rule_component), choice(';', $.block)),
+      seq(choice($.at_keyword, alias($._container_keyword, $.at_keyword)), repeat($._at_rule_component), choice($._at_rule_end, $.block)),
       // The layer-name tokens that layer_statement scans after `@layer` keep an invalid layer prelude a generic at-rule.
       seq(
         alias($._layer_keyword, $.at_keyword),
         repeat(choice($._at_rule_component, alias(choice($._layer_name_identifier, $._layer_name_prefix, '.'), $.at_rule_value))),
-        choice(';', $.block),
+        choice($._at_rule_end, $.block),
       ),
       seq(
         alias($._scope_keyword, $.at_keyword),
@@ -440,7 +442,7 @@ module.exports = grammar({
           alias($._scope_selector_group, $.at_rule_parenthesized),
           alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
         )),
-        choice(';', $.block),
+        choice($._at_rule_end, $.block),
       ),
     ),
 

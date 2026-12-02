@@ -30,6 +30,7 @@ enum TokenType {
     DESCENDANT_OP,
     ERROR_RECOVERY,
     AT_RULE_SLASH,
+    IMPLICIT_AT_RULE_END,
     VALUE_DOT,
     INVALID_VALUE_DOT,
     VALUE_AMPERSAND,
@@ -74,6 +75,7 @@ static unsigned scan_recovery_name_hyphens(TSLexer *lexer, char *name);
 static RecoveryName recovery_name_kind(const char *name, unsigned length, bool escaped);
 static bool is_recovery_keyword(const char *name);
 static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_import_condition_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_import_layer_body_end(Scanner *scanner, TSLexer *lexer);
 static void scan_invalid_import_end(TSLexer *lexer);
@@ -167,6 +169,7 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
     if (valid_symbols[ERROR_RECOVERY]) {
         return valid_symbols[RECOVERY_IDENTIFIER] && scan_recovery_identifier(lexer, true);
     }
+    if (scan_implicit_at_rule_end(lexer, valid_symbols)) return true;
     if (valid_symbols[KEYFRAMES_NAME]) {
         lexer->result_symbol = KEYFRAMES_NAME;
         return scan_keyframes_name(lexer);
@@ -205,6 +208,18 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
 static bool can_scan_recovery_identifier(TSLexer *lexer, const bool *valid_symbols) {
     return valid_symbols[RECOVERY_IDENTIFIER] &&
         (is_unicode_whitespace(lexer->lookahead) || is_name_start(lexer->lookahead) || lexer->lookahead == '-' || lexer->lookahead == '\\');
+}
+
+static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols) {
+    if (!valid_symbols[IMPLICIT_AT_RULE_END]) return false;
+    TSLexerCheckpoint prelude_end;
+    lexer->get_checkpoint(lexer, &prelude_end);
+    while (is_css_whitespace(lexer->lookahead)) skip(lexer);
+    if (lexer->lookahead != '}' && !is_eof(lexer)) return false;
+    lexer->mark_start(lexer, &prelude_end);
+    lexer->mark_end_at(lexer, &prelude_end);
+    lexer->result_symbol = IMPLICIT_AT_RULE_END;
+    return true;
 }
 
 static bool scan_recovery_identifier(TSLexer *lexer, bool recovering) {
