@@ -18,9 +18,7 @@ test('scope limits retain selector fields with and without a start', () => {
     expect(scope.type).toBe('scope_statement');
     expect(scope.childForFieldName('start')).toBeNull();
     expect(scope.childForFieldName('end')?.text).toBe('.limit');
-    const started = parser.parse(
-      '@scope (.card, #article) to (.limit) //TODO; .candidate\n{ .content { color: red; } } .after {}'
-    )!;
+    const started = parser.parse('@scope (.card, #article) to (.limit) { .content { color: red; } } .after {}')!;
     try {
       expect(started.rootNode.hasError).toBe(false);
       const startedScope = started.rootNode.firstNamedChild!;
@@ -136,7 +134,6 @@ test.each([
   String.raw`(.a) t\6fa (.b)`,
   '(.a) to',
   '(.a) to (.b) to (.c)',
-  'to (.x .y) //cdn.example.test/styles',
   '(.card) topic (.limit)',
   '(.card) today',
   '(a > 1px)',

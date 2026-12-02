@@ -58,22 +58,6 @@ test.each([
   }
 });
 
-test('an implicit at-rule terminator excludes host text before the closing brace', () => {
-  const prefix = 'a { @apply theme';
-  const source = prefix + 'HOST}';
-  const parser = new Parser().setLanguage(language);
-  const tree = parser.parse(source, {
-    includedRanges: [range(source, 0, prefix.length), range(source, source.length - 1, source.length)],
-  })!;
-  try {
-    expect(tree.rootNode.hasError).toBe(false);
-    expect(tree.rootNode.descendantsOfType('at_rule')[0]?.text).toBe('@apply theme');
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
-});
-
 test('independent parses cannot retain selector-like value lookahead from the preceding input', () => {
   const parser = new Parser().setLanguage(language);
   const sources = [

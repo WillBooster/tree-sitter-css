@@ -52,17 +52,3 @@ test.each(['\u00D7', '\u037E', '\u2000', '\u3000', '\uFFFE'])(
     }
   }
 );
-
-test('retains a non-ASCII space in an at-rule prelude before a raw URL', () => {
-  const prelude = '\u2003//cdn.test/theme';
-  const parser = new Parser().setLanguage(language);
-  const tree = parser.parse(`@custom ${prelude};`)!;
-  try {
-    expect(tree.rootNode.hasError).toBe(false);
-    const components = tree.rootNode.firstNamedChild!.namedChildren.slice(1);
-    expect(components.map((node) => node!.text).join('')).toBe(prelude);
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
-});

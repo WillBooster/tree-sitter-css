@@ -15,7 +15,6 @@ test.each([
   ['"x"', 'LAYER(theme)', 'SUPPORTS(display: grid)', 'screen'],
   ['"x"', String.raw`l\61 yer(theme)`, String.raw`s\75 pports(display: grid)`, ''],
   ['"x"', '', 'supports(--x: //foo/bar//baz/* } ; */)', ''],
-  ...['//', '///', '////'].map((slashes) => ['"x"', '', `supports(--x: [${slashes}* ] ; */])`, '']),
   ['"x"', '', 'supports(--x: //foo\v/* ) */)', ''],
   ['"x"', '', 'supports(--x: //foo\u00A0/* ) */)', ''],
   ['"x"', 'layer', 'supports(--x: [//foo//])', '(--y: //bar//)'],

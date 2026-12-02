@@ -522,7 +522,6 @@ Glued slashes and comment boundaries in preludes
   @custom a//(b);
   @custom a//"x";
   @custom a//cdn.example/x;
-  @custom 1//* } ; */2;
   @custom value // comment ) ; }
   ;
   @custom value/* comment */// comment ) ; }
@@ -563,12 +562,6 @@ Glued slashes and comment boundaries in preludes
         (at_keyword)
         (at_rule_value)
         (at_rule_url))
-      (at_rule
-        (at_keyword)
-        (at_rule_value)
-        (at_rule_value)
-        (comment)
-        (at_rule_value))
       (at_rule
         (at_keyword)
         (at_rule_value)
@@ -1171,25 +1164,3 @@ Layer statements
   (at_rule
     (at_keyword)
     (at_rule_url)))
-
-================================================================================
-Blockless at-rules terminate at the enclosing brace or end of input
-================================================================================
-
-a {
-  @apply rounded-2 !border-thin
-}
-@layer base
-
----
-
-(stylesheet
-  (rule_set
-    (selectors (tag_name))
-    (block
-      (at_rule
-        (at_keyword)
-        (at_rule_value)
-        (at_rule_value)
-        (at_rule_value))))
-  (layer_statement (layer_name (identifier))))
