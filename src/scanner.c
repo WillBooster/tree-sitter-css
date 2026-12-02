@@ -61,6 +61,7 @@ enum TokenType {
     RECOVERY_NAME,
     CUSTOM_PROPERTY_BLOCK_START,
     CUSTOM_PROPERTY_NAME,
+    NETWORK_DOTTED_URL_PREFIX,
 };
 
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
@@ -199,9 +200,10 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
         (is_unicode_whitespace(lexer->lookahead) || lexer->lookahead == '/')) {
         return scan_selector_gap(lexer, valid_symbols);
     }
-    if (valid_symbols[AT_RULE_SLASH] || (is_unicode_whitespace(lexer->lookahead) &&
+    if (valid_symbols[AT_RULE_SLASH] || (valid_symbols[NETWORK_DOTTED_URL_PREFIX] && lexer->lookahead == '/') ||
+        (is_unicode_whitespace(lexer->lookahead) &&
         (valid_symbols[DESCENDANT_OP] || valid_symbols[OPERATOR_GAP] || valid_symbols[VALUE_DOT] ||
-            valid_symbols[VALUE_AMPERSAND] || valid_symbols[VALUE_ASTERISK]))) {
+            valid_symbols[VALUE_AMPERSAND] || valid_symbols[VALUE_ASTERISK] || valid_symbols[NETWORK_DOTTED_URL_PREFIX]))) {
         return scan_rule_gap(scanner, lexer, valid_symbols);
     }
     return false;
@@ -607,6 +609,7 @@ static bool scan_component_gap(TSLexer *lexer, bool *whitespace) {
     }
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Slash handling shares the selector and value lookahead cursor.
 static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     bool whitespace = false;
     while (is_unicode_whitespace(lexer->lookahead)) {
@@ -621,6 +624,10 @@ static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_sy
     if (value_prefix && lexer->lookahead == '*' && valid_symbols[VALUE_ASTERISK]) return scan_value_selector_prefix(scanner, lexer, VALUE_ASTERISK, valid_symbols);
     if (lexer->lookahead == '/' && valid_symbols[AT_RULE_SLASH]) {
         return scan_at_rule_slash(lexer, whitespace && valid_symbols[DESCENDANT_OP], valid_symbols[COMBINATOR_GAP]);
+    }
+    if (lexer->lookahead == '/' && valid_symbols[NETWORK_DOTTED_URL_PREFIX]) {
+        lexer->result_symbol = NETWORK_DOTTED_URL_PREFIX;
+        return scan_network_dotted_url_prefix(lexer);
     }
     return whitespace && (valid_symbols[DESCENDANT_OP] || valid_symbols[OPERATOR_GAP]) &&
         scan_descendant_operator(lexer, valid_symbols[DESCENDANT_OP], valid_symbols[OPERATOR_GAP]);

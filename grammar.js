@@ -99,6 +99,7 @@ module.exports = grammar({
     $._recovery_name,
     $._custom_property_block_start,
     $._custom_property_name,
+    $._network_dotted_url_prefix,
   ],
 
   inline: $ => [
@@ -1301,7 +1302,7 @@ function value($, binaryExpression, declaration = false, custom = false) {
     ...(custom ? [$._invalid_url, $._invalid_comment] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
     prec(-1, choice(
       alias(valueIdentifier($), $.plain_value),
-      custom ? alias($._custom_plain_value, $.plain_value) : $.plain_value,
+      custom ? alias(choice($._custom_plain_value, $._network_dotted_url_prefix), $.plain_value) : $.plain_value,
       hashValue($, declaration),
       '#',
       declaration ? alias($._declaration_integer_value, $.integer_value) : $.integer_value,

@@ -15,6 +15,7 @@ static bool is_probe_cursor(ProbeContext context, int32_t character);
 static ProbeContext probe_character_context(ProbeContext context, int32_t character);
 static bool scan_plain_slash_prefix(TSLexer *lexer);
 static bool scan_network_authority(TSLexer *lexer);
+static bool scan_network_dotted_url_prefix(TSLexer *lexer);
 static bool scan_network_literal_authority(TSLexer *lexer);
 static bool scan_network_host_label(TSLexer *lexer);
 static bool is_network_host_character(int32_t character);
@@ -148,6 +149,26 @@ static bool scan_plain_slash_prefix(TSLexer *lexer) {
     }
     return (lexer->lookahead >= 'a' && lexer->lookahead <= 'z') ||
         (lexer->lookahead >= 'A' && lexer->lookahead <= 'Z');
+}
+
+static bool scan_network_dotted_url_prefix(TSLexer *lexer) {
+    advance(lexer);
+    if (lexer->lookahead != '/') return false;
+    advance(lexer);
+    if (!scan_network_host_label(lexer)) return false;
+    while (lexer->lookahead == '.') {
+        advance(lexer);
+        lexer->mark_end(lexer);
+        unsigned length = 0;
+        bool url_name = true;
+        while (is_network_host_character(lexer->lookahead)) {
+            url_name = url_name && length < 3 && keyword_character(lexer->lookahead) == "url"[length];
+            length++;
+            advance(lexer);
+        }
+        if (url_name && length == 3 && lexer->lookahead == '(') return true;
+    }
+    return false;
 }
 
 static bool scan_network_authority(TSLexer *lexer) {
