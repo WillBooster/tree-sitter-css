@@ -31,6 +31,7 @@ enum TokenType {
     ERROR_RECOVERY,
     AT_RULE_SLASH,
     IMPLICIT_AT_RULE_END,
+    RAW_AT_RULE_URL,
     VALUE_DOT,
     INVALID_VALUE_DOT,
     VALUE_AMPERSAND,
@@ -92,7 +93,6 @@ static bool scan_import_word(TSLexer *lexer, char *name, unsigned capacity, unsi
 static bool scan_supports_url(TSLexer *lexer);
 static bool scan_supports_string(TSLexer *lexer);
 static bool scan_supports_slash(TSLexer *lexer, bool *component, bool url_allowed);
-static bool scan_double_slash(TSLexer *lexer, bool url_allowed);
 static bool is_at_rule_url_character(int32_t character);
 static bool scan_layer_name_or_slash(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_layer_name_identifier(TSLexer *lexer, const bool *valid_symbols);
@@ -130,7 +130,8 @@ static bool scan_explicit_combinator(TSLexer *lexer);
 static bool scan_gap_operator(TSLexer *lexer, int32_t first, bool allow_gap, bool comment);
 static bool scan_property_colon(TSLexer *lexer);
 static bool scan_separator_comment(TSLexer *lexer);
-static bool scan_at_rule_slash(TSLexer *lexer, bool allow_descendant, bool allow_combinator);
+static bool scan_at_rule_slash(TSLexer *lexer, const bool *valid_symbols, bool allow_descendant);
+static bool scan_raw_at_rule_url(TSLexer *lexer, bool emit_token);
 static bool scan_descendant_operator(TSLexer *lexer, bool allow_descendant, bool allow_gap);
 static bool scan_operator_gap(TSLexer *lexer, bool allow_gap);
 
@@ -490,34 +491,15 @@ static bool scan_supports_string(TSLexer *lexer) {
 
 static bool scan_supports_slash(TSLexer *lexer, bool *component, bool url_allowed) {
     advance(lexer);
-    if (lexer->lookahead == '/') {
-        advance(lexer);
-        if (scan_double_slash(lexer, url_allowed)) *component = true;
-        return true;
-    }
-    if (lexer->lookahead != '*') { *component = true; return true; }
+    if (lexer->lookahead == '*') return scan_comment_body(lexer);
+    if (lexer->lookahead != '/') { *component = true; return true; }
     advance(lexer);
-    while (!is_eof(lexer)) {
-        bool star = lexer->lookahead == '*';
-        advance(lexer);
-        if (star && lexer->lookahead == '/') {
-            advance(lexer);
-            return true;
-        }
+    if (url_allowed && !is_eof(lexer) && is_at_rule_url_character(lexer->lookahead)) {
+        *component = true;
+        return scan_raw_at_rule_url(lexer, false);
     }
-    return false;
-}
-
-static bool scan_double_slash(TSLexer *lexer, bool url_allowed) {
-    // Mirrors grammar.js: the at_rule_url token outranks the lower-precedence js_comment extra.
-    bool url = url_allowed && !is_eof(lexer) && is_at_rule_url_character(lexer->lookahead);
-    while (!is_eof(lexer)) {
-        bool line_end = lexer->lookahead == '\n' || lexer->lookahead == '\r';
-        bool inside = url ? is_at_rule_url_character(lexer->lookahead) : !line_end;
-        if (!inside) break;
-        advance(lexer);
-    }
-    return url;
+    while (!is_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') advance(lexer);
+    return true;
 }
 
 static bool is_at_rule_url_character(int32_t character) {
@@ -538,7 +520,7 @@ static bool scan_layer_name_or_slash(TSLexer *lexer, const bool *valid_symbols) 
     }
     if (lexer->lookahead == '/' && valid_symbols[AT_RULE_SLASH]) {
         lexer->mark_end(lexer);
-        return scan_at_rule_slash(lexer, whitespace && valid_symbols[DESCENDANT_OP], valid_symbols[COMBINATOR_GAP]);
+        return scan_at_rule_slash(lexer, valid_symbols, whitespace && valid_symbols[DESCENDANT_OP]);
     }
     return scan_layer_name_identifier(lexer, valid_symbols);
 }
@@ -626,7 +608,7 @@ static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_sy
     if (value_prefix && lexer->lookahead == '&' && valid_symbols[VALUE_AMPERSAND]) return scan_value_selector_prefix(scanner, lexer, VALUE_AMPERSAND, valid_symbols);
     if (value_prefix && lexer->lookahead == '*' && valid_symbols[VALUE_ASTERISK]) return scan_value_selector_prefix(scanner, lexer, VALUE_ASTERISK, valid_symbols);
     if (lexer->lookahead == '/' && valid_symbols[AT_RULE_SLASH]) {
-        return scan_at_rule_slash(lexer, whitespace && valid_symbols[DESCENDANT_OP], valid_symbols[COMBINATOR_GAP]);
+        return scan_at_rule_slash(lexer, valid_symbols, whitespace && valid_symbols[DESCENDANT_OP]);
     }
     return whitespace && (valid_symbols[DESCENDANT_OP] || valid_symbols[OPERATOR_GAP]) &&
         scan_descendant_operator(lexer, valid_symbols[DESCENDANT_OP], valid_symbols[OPERATOR_GAP]);
@@ -1122,11 +1104,16 @@ static bool scan_separator_comment(TSLexer *lexer) {
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Existing slash lookahead distinguishes comments and combinators in order; splitting it only moves these conditions.
-static bool scan_at_rule_slash(TSLexer *lexer, bool allow_descendant, bool allow_combinator) {
+static bool scan_at_rule_slash(TSLexer *lexer, const bool *valid_symbols, bool allow_descendant) {
     if (lexer->lookahead != '/') {
         return false;
     }
     advance(lexer);
+    if (lexer->lookahead == '/' && valid_symbols[RAW_AT_RULE_URL]) {
+        advance(lexer);
+        lexer->result_symbol = RAW_AT_RULE_URL;
+        return scan_raw_at_rule_url(lexer, true);
+    }
     if (lexer->lookahead == '*' || lexer->lookahead == '/') {
         if (!allow_descendant || !scan_comment_body(lexer)) {
             return false;
@@ -1138,12 +1125,27 @@ static bool scan_at_rule_slash(TSLexer *lexer, bool allow_descendant, bool allow
                 return false;
             }
         }
-        lexer->result_symbol = allow_combinator && scan_explicit_combinator(lexer) ? COMBINATOR_GAP : DESCENDANT_OP;
+        lexer->result_symbol = valid_symbols[COMBINATOR_GAP] && scan_explicit_combinator(lexer) ? COMBINATOR_GAP : DESCENDANT_OP;
         return true;
     }
     lexer->mark_end(lexer);
     lexer->result_symbol = AT_RULE_SLASH;
     return true;
+}
+
+static bool scan_raw_at_rule_url(TSLexer *lexer, bool emit_token) {
+    bool has_content = false;
+    while (!is_eof(lexer) && is_at_rule_url_character(lexer->lookahead)) {
+        bool slash = lexer->lookahead == '/';
+        if (slash && emit_token) lexer->mark_end(lexer);
+        advance(lexer);
+        if (slash && lexer->lookahead == '*') {
+            return emit_token ? has_content : scan_comment_body(lexer);
+        }
+        has_content = true;
+    }
+    if (emit_token) lexer->mark_end(lexer);
+    return has_content;
 }
 
 // Called where the gap token is zero-width, so it may advance past the combinator to reject the `~=` attribute operator.

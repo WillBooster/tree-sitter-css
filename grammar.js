@@ -58,6 +58,7 @@ module.exports = grammar({
     $.__error_recovery,
     $._at_rule_slash,
     $._implicit_at_rule_end,
+    $._raw_at_rule_url,
     $._value_dot,
     $._invalid_value_dot,
     $._value_ampersand,
@@ -517,10 +518,7 @@ module.exports = grammar({
       token(seq(/[<>=]/, repeat('//'))),
     ),
 
-    at_rule_url: _ => token(choice(
-      /\/\/[^\s(){}\[\];,"'\\]+/,
-      unquotedUrl,
-    )),
+    at_rule_url: $ => choice($._raw_at_rule_url, token(unquotedUrl)),
 
     rule_set: $ => seq(
       $.selectors,

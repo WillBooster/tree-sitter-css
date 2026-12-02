@@ -2570,15 +2570,15 @@
       ]
     },
     "at_rule_url": {
-      "type": "TOKEN",
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "\\/\\/[^\\s(){}\\[\\];,\"'\\\\]+"
-          },
-          {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_raw_at_rule_url"
+        },
+        {
+          "type": "TOKEN",
+          "content": {
             "type": "SEQ",
             "members": [
               {
@@ -2619,8 +2619,8 @@
               }
             ]
           }
-        ]
-      }
+        }
+      ]
     },
     "rule_set": {
       "type": "SEQ",
@@ -11509,6 +11509,10 @@
     {
       "type": "SYMBOL",
       "name": "_implicit_at_rule_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_raw_at_rule_url"
     },
     {
       "type": "SYMBOL",
