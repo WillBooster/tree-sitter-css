@@ -31,16 +31,6 @@ const idName = seq(
 // so that an at-rule after an error is swallowed; spanning the at-keyword name and losing to it keeps them there.
 const valueAt = token(prec(-1, seq('@', optional(idName))));
 
-const networkHost = /[a-zA-Z0-9_-]+/;
-const dottedNetworkHost = /[a-zA-Z0-9_-]+\.(?:[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.?)?/;
-const networkLiteral = /\[[a-fA-F0-9:.]+\]/;
-const networkPort = /:[0-9]+/;
-const networkSlashes = /\/+/;
-const networkPathReference = seq('//', choice(
-  seq(choice(dottedNetworkHost, networkLiteral), optional(networkPort), optional(networkSlashes)),
-  seq(networkHost, choice(seq(networkPort, optional(networkSlashes)), networkSlashes, '?', '#')),
-));
-
 const urlOpening = seq(/[uU][rR][lL]/, '(', /[ \t\n\r\f]*/);
 const urlCharacter = choice(/[^\x01-\x20\x7F"'()\\]/, cssEscape);
 const unquotedUrl = seq(urlOpening, repeat(urlCharacter), /[ \t\n\r\f]*/, ')');
@@ -100,7 +90,7 @@ module.exports = grammar({
     $._recovery_name,
     $._custom_property_block_start,
     $._custom_property_name,
-    $._network_dotted_url_prefix,
+    $._custom_network_url,
   ],
 
   inline: $ => [
@@ -541,8 +531,8 @@ module.exports = grammar({
     ))),
 
     _custom_block_url: $ => choice(
-      token(prec(2, choice(networkPathReference, unquotedUrl))),
-      $._network_dotted_url_prefix,
+      $.url_value,
+      $._custom_network_url,
     ),
 
     _custom_block_component: $ => choice(
@@ -1173,9 +1163,8 @@ module.exports = grammar({
     plain_value: _ => plainValue(),
 
     _custom_plain_value: _ => token(choice(
-      seq(idName, optional(seq('/', networkSlashes))),
+      seq(idName, optional('//')),
       /[a-zA-Z][a-zA-Z0-9.+-]*:\/\//,
-      networkPathReference,
       /<[a-zA-Z-]+>\+?/,
     )),
 
@@ -1328,7 +1317,7 @@ function value($, binaryExpression, declaration = false, custom = false) {
     ...(custom ? [$._invalid_url, $._invalid_comment] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
     prec(-1, choice(
       alias(valueIdentifier($), $.plain_value),
-      custom ? alias(choice($._custom_plain_value, $._network_dotted_url_prefix), $.plain_value) : $.plain_value,
+      custom ? alias(choice($._custom_plain_value, $._custom_network_url), $.plain_value) : $.plain_value,
       hashValue($, declaration),
       '#',
       declaration ? alias($._declaration_integer_value, $.integer_value) : $.integer_value,

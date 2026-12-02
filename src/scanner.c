@@ -61,7 +61,7 @@ enum TokenType {
     RECOVERY_NAME,
     CUSTOM_PROPERTY_BLOCK_START,
     CUSTOM_PROPERTY_NAME,
-    NETWORK_DOTTED_URL_PREFIX,
+    CUSTOM_NETWORK_URL,
 };
 
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
@@ -608,7 +608,7 @@ static bool scan_component_gap(TSLexer *lexer, bool *whitespace) {
 }
 
 static bool can_scan_rule_gap(TSLexer *lexer, const bool *valid_symbols) {
-    bool slash_value = valid_symbols[NETWORK_DOTTED_URL_PREFIX];
+    bool slash_value = valid_symbols[CUSTOM_NETWORK_URL];
     return valid_symbols[AT_RULE_SLASH] || (slash_value && lexer->lookahead == '/') ||
         (is_unicode_whitespace(lexer->lookahead) && (slash_value || valid_symbols[DESCENDANT_OP] ||
         valid_symbols[OPERATOR_GAP] || valid_symbols[VALUE_DOT] || valid_symbols[VALUE_AMPERSAND] || valid_symbols[VALUE_ASTERISK]));
@@ -632,10 +632,10 @@ static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_sy
 
 static bool scan_value_or_rule_slash(TSLexer *lexer, const bool *valid_symbols, bool whitespace) {
     advance(lexer);
-    if (lexer->lookahead == '/' && valid_symbols[NETWORK_DOTTED_URL_PREFIX]) {
+    if (lexer->lookahead == '/' && valid_symbols[CUSTOM_NETWORK_URL]) {
         advance(lexer);
-        lexer->result_symbol = NETWORK_DOTTED_URL_PREFIX;
-        return scan_network_dotted_url_prefix(lexer);
+        lexer->result_symbol = CUSTOM_NETWORK_URL;
+        return scan_custom_network_url(lexer);
     }
     return valid_symbols[AT_RULE_SLASH] &&
         scan_at_rule_slash_tail(lexer, whitespace && valid_symbols[DESCENDANT_OP], valid_symbols[COMBINATOR_GAP]);
