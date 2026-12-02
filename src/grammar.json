@@ -2573,8 +2573,12 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_raw_at_rule_url"
+          "type": "PREC_DYNAMIC",
+          "value": 2,
+          "content": {
+            "type": "SYMBOL",
+            "name": "_raw_at_rule_url"
+          }
         },
         {
           "type": "TOKEN",

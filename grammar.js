@@ -518,7 +518,7 @@ module.exports = grammar({
       token(seq(/[<>=]/, repeat('//'))),
     ),
 
-    at_rule_url: $ => choice($._raw_at_rule_url, token(unquotedUrl)),
+    at_rule_url: $ => choice(prec.dynamic(2, $._raw_at_rule_url), token(unquotedUrl)),
 
     rule_set: $ => seq(
       $.selectors,

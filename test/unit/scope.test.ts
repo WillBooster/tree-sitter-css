@@ -134,6 +134,7 @@ test.each([
   String.raw`(.a) t\6fa (.b)`,
   '(.a) to',
   '(.a) to (.b) to (.c)',
+  'to (.x .y) //cdn.example.test/styles',
   '(.card) topic (.limit)',
   '(.card) today',
   '(a > 1px)',
