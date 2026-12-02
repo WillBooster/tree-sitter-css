@@ -12,6 +12,7 @@ const queryOpeningParenthesis = choice('(', token.immediate('('));
 const selectorFunctionName = choice('has', 'not', 'is', 'where', 'host', 'host-context');
 const valueSlash = token(prec(-2, '/'));
 const openingBracket = token(prec(1, '['));
+const gluedSlashPairs = token.immediate(/(?:\/\/)+/);
 const attributeMatchOperator = choice('=', '~=', '^=', '|=', '*=', '$=');
 const cssEscape = /\\(?:[0-9a-fA-F]{1,6}(?:[ \t\n\f]|\r\n?)?|[^0-9a-fA-F\n\r\f])/;
 const genericNameCharacter = choice(/[-\w\u0080-\u{10FFFF}]/u, cssEscape);
@@ -518,7 +519,7 @@ module.exports = grammar({
 
     at_rule_value: $ => choice(
       $._style_range_value,
-      token(seq(/[<>=]/, repeat('//'))),
+      seq(/[<>=]/, optional(gluedSlashPairs)),
     ),
 
     at_rule_url: $ => choice($._raw_at_rule_url, token(unquotedUrl)),
@@ -947,11 +948,14 @@ module.exports = grammar({
       repeat(genericNameCharacter),
     ))),
 
-    _style_range_value: $ => choice($._query_identifier, token(seq(choice(
-      seq(optional(/[#@]/), genericName),
-      seq(/[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/, optional(choice(genericName, '%'))),
-      /[^\s(){}\[\];,:"'\\/<>=]/,
-    ), repeat('//')))),
+    _style_range_value: $ => seq(
+      choice($._query_identifier, token(choice(
+        seq(optional(/[#@]/), genericName),
+        seq(/[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/, optional(choice(genericName, '%'))),
+        /[^\s(){}\[\];,:"'\\/<>=]/,
+      ))),
+      optional(gluedSlashPairs),
+    ),
 
     _style_parenthesized_query: $ => seq(queryOpeningParenthesis, choice($._style_condition, repeat($._at_rule_nested_component)), ')'),
 

@@ -522,6 +522,7 @@ Glued slashes and comment boundaries in preludes
   @custom a//(b);
   @custom a//"x";
   @custom a//cdn.example/x;
+  @custom 1//* } ; */2;
   @custom value // comment ) ; }
   ;
   @custom value/* comment */// comment ) ; }
@@ -561,10 +562,12 @@ Glued slashes and comment boundaries in preludes
       (at_rule
         (at_keyword)
         (at_rule_value)
+        (at_rule_url))
+      (at_rule
+        (at_keyword)
         (at_rule_value)
         (at_rule_value)
-        (at_rule_value)
-        (at_rule_value)
+        (comment)
         (at_rule_value))
       (at_rule
         (at_keyword)
