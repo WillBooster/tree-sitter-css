@@ -1112,6 +1112,7 @@ static bool scan_at_rule_slash(TSLexer *lexer, const bool *valid_symbols, bool a
     }
     advance(lexer);
     if (lexer->lookahead == '/' && valid_symbols[RAW_AT_RULE_URL]) {
+        lexer->mark_end(lexer);
         advance(lexer);
         lexer->result_symbol = RAW_AT_RULE_URL;
         return scan_raw_at_rule_url(lexer, true);
@@ -1137,16 +1138,18 @@ static bool scan_at_rule_slash(TSLexer *lexer, const bool *valid_symbols, bool a
 
 static bool scan_raw_at_rule_url(TSLexer *lexer, bool emit_token) {
     bool has_content = false;
-    while (!is_eof(lexer) && is_at_rule_url_character(lexer->lookahead)) {
+    bool comment = lexer->lookahead == '*';
+    while (!comment && !is_eof(lexer) && is_at_rule_url_character(lexer->lookahead)) {
         bool slash = lexer->lookahead == '/';
         if (slash && emit_token) lexer->mark_end(lexer);
         advance(lexer);
-        if (slash && lexer->lookahead == '*') {
-            if (!emit_token) return scan_comment_body(lexer);
-            if (!has_content) lexer->result_symbol = AT_RULE_SLASH;
-            return true;
-        }
-        has_content = true;
+        comment = slash && lexer->lookahead == '*';
+        if (!comment) has_content = true;
+    }
+    if (comment) {
+        if (!emit_token) return scan_comment_body(lexer);
+        if (!has_content) lexer->result_symbol = AT_RULE_SLASH;
+        return true;
     }
     if (emit_token) lexer->mark_end(lexer);
     return has_content;
