@@ -245,7 +245,7 @@ module.exports = grammar({
     import_supports_declaration: $ => prec(1, seq(
       field('name', choice(
         $.at_rule_value,
-        aliasAtRuleValue($, queryKeyword($)),
+        alias(choice($._style_keyword, $._query_not, $._query_and, $._query_or), $.at_rule_value),
       )),
       alias(':', $.at_rule_delimiter),
       repeat($._import_supports_value_nested_component),
@@ -272,8 +272,7 @@ module.exports = grammar({
     _import_supports_function: $ => prec(1, seq(
       choice(
         $.at_rule_value,
-        aliasAtRuleValue($, $._style_keyword),
-        alias($._at_rule_slash, $.at_rule_value),
+        alias(choice($._style_keyword, $._at_rule_slash), $.at_rule_value),
         $.at_rule_url,
         $.string_value,
       ),
@@ -282,7 +281,7 @@ module.exports = grammar({
 
     _import_supports_leaf: $ => choice(
       $.at_rule_value,
-      aliasAtRuleValue($, $._style_keyword),
+      alias($._style_keyword, $.at_rule_value),
       alias($._query_not, 'not'),
       alias($._query_and, 'and'),
       alias($._query_or, 'or'),
