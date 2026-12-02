@@ -14,6 +14,7 @@ static void scan_quoted_component(TSLexer *lexer);
 static bool is_probe_cursor(ProbeContext context, int32_t character);
 static ProbeContext probe_character_context(ProbeContext context, int32_t character);
 static bool scan_plain_slash_prefix(TSLexer *lexer);
+static bool scan_plain_slash_tail(TSLexer *lexer);
 static bool scan_network_authority(TSLexer *lexer);
 static bool scan_custom_network_url(TSLexer *lexer);
 static void scan_custom_network_path(TSLexer *lexer);
@@ -87,8 +88,8 @@ static void scan_probe_slash(TSLexer *lexer, ProbeContext *context, ProbeContext
         return;
     }
     bool line_comment = lexer->lookahead == '/';
-    if (line_comment) advance(lexer);
-    if (line_comment ? scan_network_authority(lexer) : scan_plain_slash_prefix(lexer)) {
+    if (scan_plain_slash_prefix(lexer)) {
+        scan_plain_slash_tail(lexer);
         *context = PROBE_PLAIN;
     } else if (line_comment && *context != PROBE_PLAIN && *context != PROBE_HASH) {
         while (lexer->lookahead != '\n' && !is_eof(lexer)) advance(lexer);
@@ -152,6 +153,19 @@ static bool scan_plain_slash_prefix(TSLexer *lexer) {
     }
     return (lexer->lookahead >= 'a' && lexer->lookahead <= 'z') ||
         (lexer->lookahead >= 'A' && lexer->lookahead <= 'Z');
+}
+
+static bool scan_plain_slash_tail(TSLexer *lexer) {
+    while (!is_eof(lexer)) {
+        if (lexer->lookahead == '/') {
+            advance(lexer);
+            if (is_eof(lexer) || lexer->lookahead == '*' || !is_plain_value_character(lexer->lookahead)) return false;
+        } else if (!is_plain_value_character(lexer->lookahead)) {
+            return true;
+        }
+        advance(lexer);
+    }
+    return true;
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Authority, port and path decisions share the last accepted cursor position.

@@ -889,10 +889,14 @@ static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmet
         return comment ? DECLARATION_EXTRA : DECLARATION_UNTERMINATED_COMMENT;
     }
     bool line_comment = lexer->lookahead == '/';
-    if (line_comment) advance(lexer);
-    bool adjacent = !is_css_whitespace(lexer->lookahead);
-    if (!line_comment && custom && scan_custom_declaration_slash(lexer, adjacent)) return DECLARATION_PREFIX;
-    if (adjacent && (line_comment ? scan_network_authority(lexer) : scan_plain_slash_prefix(lexer))) return DECLARATION_PREFIX;
+    if (custom) {
+        if (line_comment) advance(lexer);
+        bool adjacent = !is_css_whitespace(lexer->lookahead);
+        if (!line_comment && scan_custom_declaration_slash(lexer, adjacent)) return DECLARATION_PREFIX;
+        if (adjacent && (line_comment ? scan_network_authority(lexer) : scan_plain_slash_prefix(lexer))) return DECLARATION_PREFIX;
+    } else if (scan_plain_slash_prefix(lexer) && (!line_comment || scan_plain_slash_tail(lexer))) {
+        return DECLARATION_PREFIX;
+    }
     if (!line_comment) {
         *arithmetic = true;
         return DECLARATION_PREFIX;
