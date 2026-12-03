@@ -1050,8 +1050,10 @@ static bool scan_hash_slash_tail(Scanner *scanner, TSLexer *lexer, const bool *v
         return scan_declaration_continuation_from(scanner, lexer, valid_symbols, start, true);
     }
     if (lexer->lookahead != '*' && valid_symbols[DECLARATION_OPERATOR_GAP]) {
-        bool component = scan_plain_slash_prefix(lexer) ||
-            (valid_symbols[CUSTOM_PROPERTY_BLOCK_START] && is_priority_after_slash(lexer));
+        // Both checks advance the lexer, so the character after the slash picks the one that can match.
+        bool priority_start = is_css_whitespace(lexer->lookahead) || lexer->lookahead == '!';
+        bool component = valid_symbols[CUSTOM_PROPERTY_BLOCK_START] && priority_start
+            ? is_priority_after_slash(lexer) : scan_plain_slash_prefix(lexer);
         lexer->result_symbol = component ? DECLARATION_CONTINUATION : DECLARATION_OPERATOR_GAP;
         return valid_symbols[lexer->result_symbol];
     }
