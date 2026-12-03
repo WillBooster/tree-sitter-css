@@ -321,7 +321,7 @@ PostCSS
 =============================================
 
 .selector {
-  @apply variable-a meta-variable-b lots-of-combined-properties-c !important;
+  @apply variable-a meta-variable-b lots-of-combined-properties-c !important
 }
 
 @layer components {

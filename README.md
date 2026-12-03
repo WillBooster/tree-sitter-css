@@ -5,7 +5,7 @@
 [![Test](https://github.com/WillBooster/tree-sitter-css/actions/workflows/test.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-css/actions/workflows/test.yml)
 [![Test rust](https://github.com/WillBooster/tree-sitter-css/actions/workflows/test-rust.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-css/actions/workflows/test-rust.yml)
 [![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
-[![wbfy](https://img.shields.io/badge/wbfy-22.1.1-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
+[![wbfy](https://img.shields.io/badge/wbfy-22.4.0-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
 [![crates.io](https://img.shields.io/crates/v/willbooster-tree-sitter-css.svg)](https://crates.io/crates/willbooster-tree-sitter-css)
 
 CSS grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), forked from
@@ -14,8 +14,8 @@ to its authors and contributors. This is not an official release of that project
 
 This fork is based on upstream's version 0.23.2 grammar and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's own ABI
-number (`0x5742000e`) and requires that fork's runtime 23.1.0 or newer compatible `23.x` releases. Upstream's tree-sitter
-runtime and WillBooster runtimes prior to 23.1.0 reject the ABI, and newer fork runtimes with a different minimum grammar ABI require a regenerated grammar. This grammar accepts keyframe selectors with fractional percentages or comma-separated lists, which upstream 0.23.2
+number (`0x5742000e`) and requires that fork's runtime 26.0.1 or newer compatible `26.x` releases, which lex its large
+lex table on their fast paths. Upstream's tree-sitter runtime and WillBooster runtimes prior to 23.1.0 reject the ABI, and newer fork runtimes with a different minimum grammar ABI require a regenerated grammar. This grammar accepts keyframe selectors with fractional percentages or comma-separated lists, which upstream 0.23.2
 rejects. Attribute selectors accept the case-insensitive `i`/`I` and case-sensitive `s`/`S` flags.
 Imports expose optional layer assignment and support conditions before media queries.
 `@layer` statements expose their names as `layer_name` nodes, as imports do; a prelude that is not a list of layer names, such as `@layer initial;`, stays a generic `at_rule`.
@@ -59,7 +59,7 @@ supported.
 ## Usage
 
 The npm package ships `tree-sitter-css.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) (tested with version 23.1.1), which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) (tested with version 26.0.2), which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -101,11 +101,11 @@ parser.setLanguage(await Language.load(css));
 The package also ships `grammar.js` and the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-css) and upgrade
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) to `23.1.1` in the same change. Because the
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) to `26.0.2` in the same change. Because the
 grammar crate depends only on `tree-sitter-language`, Cargo does not constrain the runtime version automatically:
 
 ```sh
-cargo add willbooster-tree-sitter@=23.1.1 --rename tree-sitter
+cargo add willbooster-tree-sitter@=26.0.2 --rename tree-sitter
 cargo add willbooster-tree-sitter-css --rename tree-sitter-css
 ```
 

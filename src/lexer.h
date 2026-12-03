@@ -24,6 +24,7 @@ static bool scan_network_literal_authority(TSLexer *lexer);
 static bool scan_network_host_label(TSLexer *lexer);
 static bool is_network_host_character(int32_t character);
 static bool scan_comment_body(TSLexer *lexer);
+static void skip_line_comment(TSLexer *lexer);
 static bool is_selector_prefix(int32_t character);
 static bool is_html_marker_prefix(int32_t character);
 static bool is_name_character(int32_t character);
@@ -93,7 +94,7 @@ static void scan_probe_slash(TSLexer *lexer, ProbeContext *context, ProbeContext
         scan_plain_slash_tail(lexer);
         *context = PROBE_PLAIN;
     } else if (line_comment && *context != PROBE_PLAIN && *context != PROBE_HASH) {
-        while (lexer->lookahead != '\n' && !is_eof(lexer)) advance(lexer);
+        skip_line_comment(lexer);
         *context = PROBE_GAP;
         *memo_context = PROBE_GAP;
     } else {
@@ -280,9 +281,7 @@ static bool is_network_host_character(int32_t character) {
 
 static bool scan_comment_body(TSLexer *lexer) {
     if (lexer->lookahead == '/') {
-        while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !is_eof(lexer)) {
-            advance(lexer);
-        }
+        skip_line_comment(lexer);
         return true;
     }
     if (lexer->lookahead != '*') {
@@ -298,6 +297,10 @@ static bool scan_comment_body(TSLexer *lexer) {
         }
     }
     return false;
+}
+
+static void skip_line_comment(TSLexer *lexer) {
+    while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !is_eof(lexer)) advance(lexer);
 }
 
 static bool is_selector_prefix(int32_t character) {
@@ -406,10 +409,18 @@ static bool is_css_whitespace(int32_t character) {
     return character == ' ' || character == '\t' || character == '\n' || character == '\r' || character == '\f';
 }
 
-// The generated lexer matches the `\s` that grammar.js excludes from at_rule_url as ASCII whitespace only, which
-// includes the vertical tab that CSS does not treat as whitespace.
+// Match the ASCII `\s` used by the generated lexer for extras. It includes vertical tab, which CSS whitespace excludes.
 static bool is_regex_whitespace(int32_t character) {
     return (character >= '\t' && character <= '\r') || character == ' ';
+}
+
+static bool is_at_rule_url_character(int32_t character) {
+    switch (character) {
+        case '(': case ')': case '{': case '}': case '[': case ']': case ';': case ',': case '"': case '\'': case '\\':
+            return false;
+        default:
+            return !is_regex_whitespace(character);
+    }
 }
 
 static inline bool is_unicode_whitespace(int32_t character) {

@@ -257,7 +257,7 @@ test.each(
       { extra: '/**/', comments: ['/**/'] },
       { extra: '/**/ /**/', comments: ['/**/', '/**/'] },
       { extra: '<!--', comments: [] },
-      { extra: '// note\rbody\n', comments: ['// note\rbody'] },
+      { extra: '// note\r\n', comments: ['// note\r'] },
     ].flatMap(({ extra, comments }) => [false, true].map((block) => ({ property, extra, comments, block })))
   )
 )('empty final checkpoints retain extras: $property $extra block=$block', ({ property, extra, comments, block }) => {
@@ -285,31 +285,24 @@ test.each(
 
 test.each(
   ['x', '--x'].flatMap((property) =>
-    ['1', 'foo', '#abc', '1px, 2px'].flatMap((value) => [
-      ...['; ', '} ', '{ ', '@media screen {b{y:z}} ', '" ', '/* ', ''].map((payload) => ({
-        property,
-        value,
-        comment: `// comment\r${payload}`,
-      })),
-      { property, value, comment: '// comment' },
-    ])
+    ['1', 'foo', '#abc', '1px, 2px'].flatMap((value) =>
+      ['\r', '\r\n', '\n'].map((newline) => ({ property, value, newline }))
+    )
   )
-)('carriage returns remain inside standalone value comments: %j', ({ property, value, comment }) => {
-  const source = `a { ${property}: ${value} ${comment}\n 2; } .after {}`;
-  const index = source.indexOf('\n');
+)('standalone value comments end at a line break: %j', ({ property, value, newline }) => {
+  const source = `a { ${property}: ${value} // { }; ${newline} 2; } .after {}`;
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;
-  const split = parser.parse(`${source.slice(0, index)}} ; {${source.slice(index)}`)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const declaration = tree.rootNode.firstNamedChild!.descendantsOfType('declaration')[0]!;
-    expect(declaration.descendantsOfType('js_comment').map((node) => node.text)).toEqual([comment]);
+    expect(declaration.descendantsOfType('js_comment').map((node) => node.text)).toEqual([
+      newline.startsWith('\r') ? '// { }; \r' : '// { }; ',
+    ]);
     expect(declaration.descendantsOfType('integer_value').at(-1)?.text).toBe('2');
     expect(tree.rootNode.lastNamedChild?.text).toBe('.after {}');
-    expect(split.rootNode.hasError).toBe(false);
   } finally {
     tree.delete();
-    split.delete();
     parser.delete();
   }
 });
