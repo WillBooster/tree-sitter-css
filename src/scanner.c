@@ -1050,7 +1050,9 @@ static bool scan_hash_slash_tail(Scanner *scanner, TSLexer *lexer, const bool *v
         return scan_declaration_continuation_from(scanner, lexer, valid_symbols, start, true);
     }
     if (lexer->lookahead != '*' && valid_symbols[DECLARATION_OPERATOR_GAP]) {
-        lexer->result_symbol = scan_plain_slash_prefix(lexer) ? DECLARATION_CONTINUATION : DECLARATION_OPERATOR_GAP;
+        bool component = scan_plain_slash_prefix(lexer) ||
+            (valid_symbols[CUSTOM_PROPERTY_BLOCK_START] && is_priority_after_slash(lexer));
+        lexer->result_symbol = component ? DECLARATION_CONTINUATION : DECLARATION_OPERATOR_GAP;
         return valid_symbols[lexer->result_symbol];
     }
     bool comment = scan_comment_body(lexer);
