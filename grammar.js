@@ -432,11 +432,11 @@ module.exports = grammar({
 
     _scope_to: _ => cssKeyword('to'),
 
-    ...groupStatements('scope_statement', $ => prec.dynamic(1, seq(
+    ...groupStatements('scope_statement', ($, body) => prec.dynamic(1, seq(
       alias($._scope_keyword, '@scope'),
       optional(seq(queryOpeningParenthesis, optional($._descendant_combinator), field('start', $.selectors), optional($._descendant_combinator), ')')),
       optional(seq(alias($._scope_to, 'to'), queryOpeningParenthesis, optional($._descendant_combinator), field('end', $.selectors), optional($._descendant_combinator), ')')),
-      layerOrScopeTail($, 3),
+      layerOrScopeTail($, 3, choice(';', body)),
     ))),
 
     _function_at_rule: $ => seq(
@@ -464,7 +464,7 @@ module.exports = grammar({
           alias($._scope_selector_group, $.at_rule_parenthesized),
           alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
         )),
-        layerOrScopeTail($),
+        layerOrScopeTail($, 2, choice(';', body)),
       ),
     )),
 
@@ -538,7 +538,8 @@ module.exports = grammar({
     _custom_block_component: $ => choice(
       atRuleComponent($, $.url_value,
         alias($._custom_block_parenthesized, $.at_rule_parenthesized),
-        alias($._custom_block_bracketed, $.at_rule_bracketed)),
+        alias($._custom_block_bracketed, $.at_rule_bracketed),
+        true),
       alias($._custom_slash, $.at_rule_value),
       $._invalid_url,
       $._invalid_comment,
@@ -1174,11 +1175,13 @@ module.exports = grammar({
   },
 });
 
-function atRuleComponent($, url, parenthesized, bracketed) {
+function atRuleComponent($, url, parenthesized, bracketed, custom = false) {
+  // A custom value lexes each slash on its own, so its components take no glued slash pairs.
+  const atRuleValue = rule => custom ? alias(rule, $.at_rule_value) : aliasAtRuleValue($, rule);
   return choice(
-    $.at_rule_value,
-    aliasAtRuleValue($, choice('>', '~', '+', '|')),
-    aliasAtRuleValue($, queryKeyword($)),
+    custom ? alias($._at_rule_value, $.at_rule_value) : $.at_rule_value,
+    atRuleValue(choice('>', '~', '+', '|')),
+    atRuleValue(queryKeyword($)),
     alias($._at_rule_slash, $.at_rule_value),
     url,
     $.string_value,
