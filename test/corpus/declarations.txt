@@ -377,7 +377,8 @@ Important keyword whitespace and case
 
 a {
   color: red ! important;
-  margin: 0 !	IMPORTANT;
+  margin: 0 !	
+IMPORTANT;
   padding: 1px !
     ImPoRtAnT
 }
@@ -611,7 +612,9 @@ a {
       (declaration
         (property_name)
         (plain_value)
-        (plain_value))
+        (binary_expression
+          (plain_value)
+          (plain_value)))
       (declaration
         (property_name)
         (url_value))

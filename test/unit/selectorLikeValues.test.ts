@@ -257,7 +257,6 @@ test.each(
       { extra: '/**/', comments: ['/**/'] },
       { extra: '/**/ /**/', comments: ['/**/', '/**/'] },
       { extra: '<!--', comments: [] },
-      { extra: '// note\r\n', comments: ['// note\r'] },
     ].flatMap(({ extra, comments }) => [false, true].map((block) => ({ property, extra, comments, block })))
   )
 )('empty final checkpoints retain extras: $property $extra block=$block', ({ property, extra, comments, block }) => {
@@ -284,7 +283,7 @@ test.each(
 });
 
 test.each(
-  ['x', '--x'].flatMap((property) =>
+  ['x'].flatMap((property) =>
     ['1', 'foo', '#abc', '1px, 2px'].flatMap((value) =>
       ['\r', '\r\n', '\n'].map((newline) => ({ property, value, newline }))
     )

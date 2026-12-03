@@ -377,7 +377,8 @@ test.each(['*', '+', '/'])('attached scheme comments preserve the following %s a
     expect(tree.rootNode.hasError).toBe(false);
     const expressions = tree.rootNode.descendantsOfType('binary_expression');
     expect(expressions.map((node) => [node.text, node.startIndex])).toEqual([
-      [`x/**/\n${operator} 1`, source.indexOf('x/**/')],
+      [`//x/**/\n${operator} 1`, source.indexOf('//x')],
+      ['//x', source.indexOf('//x')],
     ]);
     expect(tree.rootNode.lastNamedChild!.text).toBe('.after { c: d }');
   } finally {

@@ -1,4 +1,3 @@
-// code-gauge-allow-file fileNcss -- Shared cursor and character rules keep comment, value and probe lexing consistent.
 #ifndef TREE_SITTER_CSS_LEXER_H_
 #define TREE_SITTER_CSS_LEXER_H_
 
@@ -15,14 +14,6 @@ static void scan_quoted_component(TSLexer *lexer);
 static bool is_probe_cursor(ProbeContext context, int32_t character);
 static ProbeContext probe_character_context(ProbeContext context, int32_t character);
 static bool scan_plain_slash_prefix(TSLexer *lexer);
-static bool scan_plain_slash_tail(TSLexer *lexer);
-static bool scan_network_authority(TSLexer *lexer);
-static bool scan_custom_network_url(TSLexer *lexer);
-static bool scan_custom_network_suffix(TSLexer *lexer);
-static bool scan_network_url_name(TSLexer *lexer);
-static bool scan_network_literal_authority(TSLexer *lexer);
-static bool scan_network_host_label(TSLexer *lexer);
-static bool is_network_host_character(int32_t character);
 static bool scan_comment_body(TSLexer *lexer);
 static void skip_line_comment(TSLexer *lexer);
 static bool is_selector_prefix(int32_t character);
@@ -33,6 +24,7 @@ static bool is_name_start(int32_t character);
 
 static bool scan_unquoted_url_tail(TSLexer *lexer);
 static bool scan_plain_value_tail(TSLexer *lexer);
+static bool scan_plain_slash_tail(TSLexer *lexer);
 static bool is_plain_value_character(int32_t character);
 static bool scan_escape(TSLexer *lexer);
 static bool scan_decoded_escape(TSLexer *lexer, int32_t *decoded);
@@ -157,128 +149,6 @@ static bool scan_plain_slash_prefix(TSLexer *lexer) {
         (lexer->lookahead >= 'A' && lexer->lookahead <= 'Z');
 }
 
-static bool scan_plain_slash_tail(TSLexer *lexer) {
-    while (!is_eof(lexer)) {
-        if (lexer->lookahead == '/') {
-            advance(lexer);
-            if (is_eof(lexer) || lexer->lookahead == '*' || !is_plain_value_character(lexer->lookahead)) return false;
-        } else if (!is_plain_value_character(lexer->lookahead)) {
-            return true;
-        }
-        advance(lexer);
-    }
-    return true;
-}
-
-// code-gauge-allow functionCognitiveComplexity -- Authority, port and path decisions share the last accepted cursor position.
-static bool scan_custom_network_url(TSLexer *lexer) {
-    bool recognized = lexer->lookahead == '[';
-    if (recognized) {
-        if (!scan_network_literal_authority(lexer)) return false;
-    } else {
-        if (!scan_network_host_label(lexer)) return false;
-        while (lexer->lookahead == '.') {
-            recognized = true;
-            advance(lexer);
-            lexer->mark_end(lexer);
-            if (scan_network_url_name(lexer)) return true;
-        }
-    }
-    lexer->mark_end(lexer);
-    if (lexer->lookahead == ':') {
-        advance(lexer);
-        if (!is_digit(lexer->lookahead)) return recognized;
-        recognized = true;
-        do { advance(lexer); } while (is_digit(lexer->lookahead));
-        lexer->mark_end(lexer);
-    }
-    if (lexer->lookahead != '/' && lexer->lookahead != '?' && lexer->lookahead != '#') return recognized;
-    scan_custom_network_suffix(lexer);
-    return true;
-}
-
-// code-gauge-allow functionCognitiveComplexity -- Path, comment and CSS token boundaries share the same cursor.
-static bool scan_custom_network_suffix(TSLexer *lexer) {
-    bool has_content = false;
-    for (;;) {
-        int32_t character = lexer->lookahead;
-        if (character == '/') {
-            advance(lexer);
-            if (lexer->lookahead == '*') return has_content;
-        } else if (is_network_host_character(character)) {
-            if (scan_network_url_name(lexer)) return has_content;
-        } else if (character == '#' || character == '@') {
-            advance(lexer);
-            lexer->mark_end(lexer);
-            while (is_name_character(lexer->lookahead) || lexer->lookahead == '\\') {
-                if (lexer->lookahead == '\\') {
-                    if (!scan_escape(lexer)) return true;
-                } else {
-                    advance(lexer);
-                }
-                lexer->mark_end(lexer);
-            }
-        } else if (character != 0 && character < 128 && strchr(".%~+:=$&?*,", character)) {
-            advance(lexer);
-        } else {
-            return has_content;
-        }
-        lexer->mark_end(lexer);
-        has_content = true;
-    }
-}
-
-static bool scan_network_url_name(TSLexer *lexer) {
-    unsigned length = 0;
-    bool url_name = true;
-    while (is_network_host_character(lexer->lookahead)) {
-        url_name = url_name && length < 3 && keyword_character(lexer->lookahead) == "url"[length];
-        length++;
-        advance(lexer);
-    }
-    return url_name && length == 3 && lexer->lookahead == '(';
-}
-
-static bool scan_network_authority(TSLexer *lexer) {
-    bool unambiguous = lexer->lookahead == '[';
-    if (unambiguous) {
-        if (!scan_network_literal_authority(lexer)) return false;
-    } else {
-        if (!scan_network_host_label(lexer)) return false;
-        while (lexer->lookahead == '.') {
-            unambiguous = true;
-            advance(lexer);
-            if (!scan_network_host_label(lexer)) break;
-        }
-    }
-    if (lexer->lookahead == ':') {
-        advance(lexer);
-        unambiguous |= is_digit(lexer->lookahead);
-        while (is_digit(lexer->lookahead)) advance(lexer);
-    }
-    return unambiguous || lexer->lookahead == '/' || lexer->lookahead == '?' || lexer->lookahead == '#';
-}
-
-static bool scan_network_literal_authority(TSLexer *lexer) {
-    advance(lexer);
-    if (!is_hex_digit(lexer->lookahead) && lexer->lookahead != ':' && lexer->lookahead != '.') return false;
-    while (is_hex_digit(lexer->lookahead) || lexer->lookahead == ':' || lexer->lookahead == '.') advance(lexer);
-    if (lexer->lookahead != ']') return false;
-    advance(lexer);
-    return true;
-}
-
-static bool scan_network_host_label(TSLexer *lexer) {
-    if (!is_network_host_character(lexer->lookahead)) return false;
-    do { advance(lexer); } while (is_network_host_character(lexer->lookahead));
-    return true;
-}
-
-static bool is_network_host_character(int32_t character) {
-    return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') ||
-        is_digit(character) || character == '_' || character == '-';
-}
-
 static bool scan_comment_body(TSLexer *lexer) {
     if (lexer->lookahead == '/') {
         skip_line_comment(lexer);
@@ -355,6 +225,19 @@ static bool scan_plain_value_tail(TSLexer *lexer) {
         return !is_eof(lexer) && lexer->lookahead != '*' && is_plain_value_character(lexer->lookahead);
     }
     return is_plain_value_character(lexer->lookahead);
+}
+
+static bool scan_plain_slash_tail(TSLexer *lexer) {
+    while (!is_eof(lexer)) {
+        if (lexer->lookahead == '/') {
+            advance(lexer);
+            if (is_eof(lexer) || lexer->lookahead == '*' || !is_plain_value_character(lexer->lookahead)) return false;
+        } else if (!is_plain_value_character(lexer->lookahead)) {
+            return true;
+        }
+        advance(lexer);
+    }
+    return true;
 }
 
 static bool is_plain_value_character(int32_t character) {

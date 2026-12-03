@@ -62,12 +62,12 @@ test.each([
 
 test('a separated line comment after a hash remains a comment', () => {
   const parser = new Parser().setLanguage(language);
-  const tree = parser.parse('a {\n  --x: #item // note\n  ;\n  color: red;\n}\n')!;
+  const tree = parser.parse('a {\n  x: #item // note\n  ;\n  color: red;\n}\n')!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     expect(tree.rootNode.descendantsOfType('js_comment').map((node) => node.text)).toEqual(['// note']);
     expect(tree.rootNode.descendantsOfType('declaration').map((node) => node.text)).toEqual([
-      '--x: #item // note\n  ;',
+      'x: #item // note\n  ;',
       'color: red;',
     ]);
   } finally {

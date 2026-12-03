@@ -149,8 +149,8 @@ a {
         (plain_value))
       (declaration
         (property_name)
-        (integer_value)
-        (plain_value)
+        (binary_expression
+          (integer_value))
         (block_value
           (at_rule_value)
           (at_rule_delimiter)

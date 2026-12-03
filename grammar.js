@@ -93,10 +93,6 @@ module.exports = grammar({
     $._recovery_name,
     $._custom_property_block_start,
     $._custom_property_name,
-    $._custom_network_url,
-    $._custom_network_group_start,
-    $._custom_network_separator,
-    $._custom_network_tail,
   ],
 
   inline: $ => [
@@ -539,15 +535,11 @@ module.exports = grammar({
 
     at_rule_url: $ => choice($._raw_at_rule_url, token(prec(2, unquotedUrl))),
 
-    _custom_block_url: $ => choice(
-      $.url_value,
-      customNetworkValue($, alias($._custom_block_parenthesized, $.at_rule_parenthesized)),
-    ),
-
     _custom_block_component: $ => choice(
-      atRuleComponent($, alias($._custom_block_url, $.at_rule_url),
+      atRuleComponent($, $.url_value,
         alias($._custom_block_parenthesized, $.at_rule_parenthesized),
         alias($._custom_block_bracketed, $.at_rule_bracketed)),
+      alias($._custom_slash, $.at_rule_value),
       $._invalid_url,
       $._invalid_comment,
       alias($._custom_value_braced, $.at_rule_braced),
@@ -1171,13 +1163,10 @@ module.exports = grammar({
 
     plain_value: _ => plainValue(),
 
-    _custom_plain_value: _ => token(choice(
-      seq(idName, optional('//')),
-      /[a-zA-Z][a-zA-Z0-9.+-]*:\/\//,
-      /<[a-zA-Z-]+>\+?/,
-    )),
+    // Outranks js_comment, which CSS lacks, so that `//` in a custom property value is two value tokens.
+    _custom_slash: _ => token('/'),
 
-    _custom_network_value: $ => customNetworkValue($, alias($._custom_parenthesized_value, $.parenthesized_value)),
+    _custom_plain_value: _ => token(choice(idName, /<[a-zA-Z-]+>\+?/)),
 
     // Plain values in generic pseudo arguments end at selector delimiters, so that compound and namespaced selectors
     // such as `a.b:hover` and `svg|a` keep their selector interpretation.
@@ -1197,14 +1186,6 @@ function atRuleComponent($, url, parenthesized, bracketed) {
     parenthesized,
     bracketed,
   );
-}
-
-function customNetworkValue($, parenthesized) {
-  return prec.right(2, seq($._custom_network_url, repeat(seq(
-    $._custom_network_group_start,
-    choice(parenthesized, $.string_value),
-    optional(seq($._custom_network_separator, optional($._custom_network_tail))),
-  ))));
 }
 
 function blockComment() {
@@ -1342,7 +1323,6 @@ function value($, binaryExpression, declaration = false, custom = false) {
   ];
   return choice(
     ...(custom ? [$._invalid_url, $._invalid_comment] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
-    ...(custom ? [prec.dynamic(4, alias($._custom_network_value, $.plain_value))] : []),
     prec(-1, choice(
       alias(valueIdentifier($), $.plain_value),
       custom ? alias($._custom_plain_value, $.plain_value) : $.plain_value,
@@ -1355,7 +1335,7 @@ function value($, binaryExpression, declaration = false, custom = false) {
       binaryExpression,
       declaration ? prec.dynamic(4, $.url_value) : $.url_value,
       ...(custom ? [alias(token(prec(-2, '-')), $.plain_value)] : declaration ? [] : [$.important]),
-      prec.dynamic(-1, alias(choice($._value_dot, $._value_ampersand, $._value_asterisk, '=', '?', valueAt, '|', '^', '$', '~', '<', '>', '+', valueSlash, '`', token(prec(-1, nonAsciiDelimiter))), $.plain_value)),
+      prec.dynamic(-1, alias(choice($._value_dot, $._value_ampersand, $._value_asterisk, '=', '?', valueAt, '|', '^', '$', '~', '<', '>', '+', custom ? $._custom_slash : valueSlash, '`', token(prec(-1, nonAsciiDelimiter))), $.plain_value)),
       alias(token(prec(-1, '%')), $.plain_value),
       alias(token(prec(-1, ':')), $.plain_value),
     )),

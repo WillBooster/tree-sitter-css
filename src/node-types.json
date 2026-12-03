@@ -263,6 +263,10 @@
         {
           "type": "string_value",
           "named": true
+        },
+        {
+          "type": "url_value",
+          "named": true
         }
       ]
     }
@@ -305,6 +309,10 @@
         },
         {
           "type": "string_value",
+          "named": true
+        },
+        {
+          "type": "url_value",
           "named": true
         }
       ]
@@ -354,25 +362,6 @@
         {
           "type": "string_value",
           "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "at_rule_url",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
         },
         {
           "type": "url_value",
@@ -380,6 +369,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "at_rule_url",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "at_rule_value",
@@ -766,15 +760,15 @@
           "named": true
         },
         {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
           "type": "at_rule_value",
           "named": true
         },
         {
           "type": "string_value",
+          "named": true
+        },
+        {
+          "type": "url_value",
           "named": true
         }
       ]
@@ -2087,21 +2081,7 @@
   {
     "type": "plain_value",
     "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "parenthesized_value",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        }
-      ]
-    }
+    "fields": {}
   },
   {
     "type": "property_name",
