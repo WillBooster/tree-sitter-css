@@ -8764,7 +8764,7 @@
               },
               {
                 "type": "PREC_DYNAMIC",
-                "value": -1000000,
+                "value": -32768,
                 "content": {
                   "type": "SEQ",
                   "members": [
@@ -9295,7 +9295,7 @@
           },
           {
             "type": "PREC_DYNAMIC",
-            "value": -1000000,
+            "value": -32768,
             "content": {
               "type": "SEQ",
               "members": [

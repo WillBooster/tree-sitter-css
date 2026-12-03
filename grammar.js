@@ -14,8 +14,9 @@ const valueSlash = token(prec(-2, '/'));
 const openingBracket = token(prec(1, '['));
 const gluedSlashPairs = token.immediate(/(?:\/\/)+/);
 // Dynamic precedence sums over a subtree, and calls and URLs in a value add to it, so a rule list's custom
-// declaration takes a penalty no realistic rule can match to lose to the rule_set its source also forms.
-const rootDeclarationPenalty = -1_000_000;
+// declaration takes the largest penalty a production can carry (parse tables store it as int16) to lose to the
+// rule_set its source also forms.
+const rootDeclarationPenalty = -32_768;
 const attributeMatchOperator = choice('=', '~=', '^=', '|=', '*=', '$=');
 const cssEscape = /\\(?:[0-9a-fA-F]{1,6}(?:[ \t\n\f]|\r\n?)?|[^0-9a-fA-F\n\r\f])/;
 const genericNameCharacter = choice(/[-\w\u0080-\u{10FFFF}]/u, cssEscape);
