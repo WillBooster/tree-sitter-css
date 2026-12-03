@@ -7,3 +7,9 @@ testCommand(
   ['script/tree-sitter', 'test', '--wasm'],
   900_000
 );
+
+testCommand(
+  'parses inline declaration corpus cases with the Wasm grammar',
+  ['script/tree-sitter', 'test', '--grammar-path', 'inline', '--wasm'],
+  300_000
+);

@@ -62,12 +62,12 @@ test.each([
 
 test('a separated line comment after a hash remains a comment', () => {
   const parser = new Parser().setLanguage(language);
-  const tree = parser.parse('a {\n  --x: #item // note\n  ;\n  color: red;\n}\n')!;
+  const tree = parser.parse('a {\n  x: #item // note\n  ;\n  color: red;\n}\n')!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     expect(tree.rootNode.descendantsOfType('js_comment').map((node) => node.text)).toEqual(['// note']);
     expect(tree.rootNode.descendantsOfType('declaration').map((node) => node.text)).toEqual([
-      '--x: #item // note\n  ;',
+      'x: #item // note\n  ;',
       'color: red;',
     ]);
   } finally {
@@ -77,7 +77,7 @@ test('a separated line comment after a hash remains a comment', () => {
 });
 
 test.each(['#abc', '#item', String.raw`#a\62 c`].flatMap((hash) => ['', '/**/'].map((gap) => [hash, gap])))(
-  'slash-prefixed words after %s%s retain plain component ownership',
+  'slashes and words after %s%s have separate component ranges',
   (hash, gap) => {
     const parser = new Parser().setLanguage(language);
     const source = `a { --x: ${hash}${gap}/foo; color: red; } .after {}`;
@@ -88,7 +88,10 @@ test.each(['#abc', '#item', String.raw`#a\62 c`].flatMap((hash) => ['', '/**/'].
       expect(declaration.descendantsOfType('binary_expression')).toHaveLength(0);
       expect(
         declaration.descendantsOfType('plain_value').map((node) => [node.text, node.startIndex, node.endIndex])
-      ).toEqual([['/foo', source.indexOf('/foo'), source.indexOf('/foo') + 4]]);
+      ).toEqual([
+        ['/', source.indexOf('/foo'), source.indexOf('foo')],
+        ['foo', source.indexOf('foo'), source.indexOf('foo') + 3],
+      ]);
       expect(tree.rootNode.lastNamedChild!.text).toBe('.after {}');
     } finally {
       tree.delete();
@@ -200,14 +203,19 @@ test.each(
     )
   )
 )(
-  'unfinished comments after hashes retain slash values: $property $hash $gap $payload $ending',
+  'unfinished comments after hashes report errors in custom properties: $property $hash $gap $payload $ending',
   ({ property, hash, kind, gap, comments, payload, ending }) => {
     const parser = new Parser().setLanguage(language);
     const declaration = `${property}: ${hash}${gap}/*${payload}${ending}`;
     const source = `a { ${declaration} } .after { color: red; }`;
     const tree = parser.parse(source)!;
     try {
-      expect(tree.rootNode.hasError).toBe(false);
+      const isCustom = property.startsWith('--');
+      expect(tree.rootNode.hasError).toBe(isCustom);
+      if (isCustom) {
+        expect(tree.rootNode.descendantsOfType('property_name').map((node) => node.text)).not.toContain('color');
+        return;
+      }
       const parsed = tree.rootNode.descendantsOfType('declaration')[0]!;
       expect(parsed.text).toBe(declaration);
       const binary = parsed.descendantsOfType('binary_expression')[0]!;

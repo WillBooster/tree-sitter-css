@@ -22,7 +22,9 @@ Imports expose optional layer assignment and support conditions before media que
 Declarations accept CSS whitespace between `!` and `important` and ASCII case variants of that keyword.
 Scope statements expose independently optional start and end selector fields.
 Custom properties accept empty and comment-only values, including important declarations.
-A custom property whose whole value is a `{}` block, as in `--mixin: { color: red; }`, exposes it as a `block_value`.
+Choose the declaration-list grammar for inputs such as HTML style attribute values. It is available as the `tree-sitter-css_inline.wasm` language file and through the Rust crate's `LANGUAGE_INLINE` constant. In rule lists (the top level and the blocks of group rules such as `@media` that sit in a rule list, at any depth), the stylesheet grammar gives selectors precedence where the same source is also a selector, so `--x:hover {}` is a rule there; inside a style rule's block and the group rules nested in it, as in `a { --x:hover {} }` or `a { @media all { --x:hover {} } }`, the same source is a custom property declaration.
+
+Braced components directly inside a custom property declaration appear as `block_value` nodes. Braces inside brackets, parentheses, or function arguments appear as `at_rule_braced` nodes.
 Escaped function values remain complete in arithmetic and nested parentheses.
 Class names accept digit- or hyphen-starting continuations after escape sequences.
 Nesting selectors may follow descendant combinators, as in `b &`.
@@ -134,7 +136,7 @@ well (e.g. `script/tree-sitter parse file.css`).
 `bun run generate` records a fresh generation profile from the applicable `test/corpus` cases and Git-tracked
 files in `examples/`, then generates compact parser tables. The parser also embeds metadata from `tree-sitter.json`. After changing a grammar,
 `tree-sitter.json`, a corpus case, or a tracked example,
-regenerate and commit `src/`. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
+regenerate and commit both `src/` and `inline/src/`. The inline parser uses its own `inline/test/corpus` profile. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
 Profiles in `.tmp/generation-profiles/` are temporary and must not be committed. `bun run build-wasm`, `bun run build/ci`,
 and the release build regenerate the parsers before compiling them.
 

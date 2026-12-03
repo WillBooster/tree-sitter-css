@@ -8,6 +8,13 @@
       "path": ".",
       "file-types": ["css"],
       "injection-regex": "^css$"
+    },
+    {
+      "name": "css_inline",
+      "camelcase": "CssInline",
+      "scope": "source.css.inline",
+      "path": "inline",
+      "file-types": []
     }
   ],
   "metadata": {

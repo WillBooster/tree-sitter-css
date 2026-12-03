@@ -61,16 +61,18 @@ enum TokenType {
     MISSING_DECLARATION_VALUE,
     KEYFRAMES_NAME,
     RECOVERY_NAME,
+    CUSTOM_PROPERTY_BLOCK_START,
+    CUSTOM_PROPERTY_NAME,
 };
 
-typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA } DeclarationGap;
+typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
 typedef enum { NO_HASH_GAP, HASH_GAP_START, HASH_GAP_TAIL } HashGapContext;
 // A truncated name ends before a malformed escape.
 #define RECOVERY_NAME_CAPACITY (sizeof("layer") + 1)
 typedef enum { NO_NAME, PLAIN_NAME, CUSTOM_NAME, KEYWORD_NAME, TRUNCATED_NAME } RecoveryName;
 
-static bool can_scan_recovery_identifier(TSLexer *lexer, const bool *valid_symbols);
-static bool scan_recovery_identifier(TSLexer *lexer, bool recovering);
+static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols);
+static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering);
 static RecoveryName scan_recovery_name(TSLexer *lexer);
 static unsigned scan_recovery_name_hyphens(TSLexer *lexer, char *name);
 static RecoveryName recovery_name_kind(const char *name, unsigned length, bool escaped);
@@ -104,6 +106,9 @@ static bool can_scan_value_join(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_value_join(TSLexer *lexer, const bool *valid_symbols);
 static bool can_scan_initial_declaration(const bool *valid_symbols);
 static bool scan_initial_declaration_component(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static TSSymbol declaration_prefix_token(DeclarationGap gap, const bool *valid_symbols, bool arithmetic, TSSymbol current);
+static bool can_continue_declaration(Scanner *scanner, TSLexer *lexer, uint32_t start, bool initial);
+static bool scan_custom_property_block_start(TSLexer *lexer, const bool *valid_symbols, DeclarationGap gap, bool consumed_prefix);
 static bool scan_declaration_continuation(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_declaration_continuation_from(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, TSLexerPosition start, bool after_slash);
 static HashGapContext declaration_hash_context(const bool *valid_symbols);
@@ -111,9 +116,10 @@ static TSSymbol declaration_delimiter_token(TSLexer *lexer);
 static Memo *find_probe(Scanner *scanner, uint32_t byte);
 static bool scan_arithmetic_prefix(TSLexer *lexer);
 static bool scan_unicode_value_gap(TSLexer *lexer, bool *newline);
-static DeclarationGap scan_declaration_gap(TSLexer *lexer, bool *newline, bool *arithmetic, bool *consumed_prefix, HashGapContext hash_context, bool after_slash);
+static DeclarationGap scan_declaration_gap(TSLexer *lexer, bool *newline, bool *arithmetic, bool *consumed_prefix, HashGapContext hash_context, bool after_slash, bool custom);
 static bool scan_declaration_marker(TSLexer *lexer, bool *arithmetic);
-static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmetic, HashGapContext context, bool defer_hash);
+static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmetic, HashGapContext context, bool defer_hash, bool custom);
+static bool is_priority_after_slash(TSLexer *lexer);
 static bool scan_value_dot(TSLexer *lexer, bool allow_invalid);
 static bool scan_value_selector_prefix(Scanner *scanner, TSLexer *lexer, TSSymbol symbol, const bool *valid_symbols);
 static bool probe_selector_boundary(Scanner *scanner, TSLexer *lexer, uint32_t byte, bool witness);
@@ -164,11 +170,11 @@ void tree_sitter_css_external_scanner_deserialize(void *payload, const char *buf
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Ordered token dispatch preserves precedence; splitting it only moves these conditions.
-// code-gauge-allow functionNcss -- The dispatcher keeps each token's precedence visible in one place.
+// code-gauge-allow functionNcss -- Each branch dispatches a token family in precedence order.
 bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = payload;
     if (valid_symbols[ERROR_RECOVERY]) {
-        return valid_symbols[RECOVERY_IDENTIFIER] && scan_recovery_identifier(lexer, true);
+        return valid_symbols[RECOVERY_IDENTIFIER] && scan_property_name(lexer, valid_symbols, true);
     }
     if (scan_implicit_at_rule_end(lexer, valid_symbols)) return true;
     if (valid_symbols[KEYFRAMES_NAME]) {
@@ -181,7 +187,7 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
     if (valid_symbols[LAYER_NAME_IDENTIFIER] || valid_symbols[LAYER_NAME_PREFIX]) {
         return scan_layer_name_or_slash(lexer, valid_symbols);
     }
-    if (can_scan_recovery_identifier(lexer, valid_symbols)) return scan_recovery_identifier(lexer, false);
+    if (can_scan_property_name(lexer, valid_symbols)) return scan_property_name(lexer, valid_symbols, false);
     if (can_scan_initial_declaration(valid_symbols)) return scan_initial_declaration_component(scanner, lexer, valid_symbols);
     if (can_scan_value_join(lexer, valid_symbols)) return scan_value_join(lexer, valid_symbols);
     if (valid_symbols[VALUE_AMPERSAND] && lexer->lookahead == '&') return scan_value_selector_prefix(scanner, lexer, VALUE_AMPERSAND, valid_symbols);
@@ -190,7 +196,7 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
     if (valid_symbols[HASH_SLASH_TAIL] && !valid_symbols[AT_RULE_SLASH] && lexer->lookahead == '/') {
         return scan_hash_slash_tail(scanner, lexer, valid_symbols);
     }
-    if (valid_symbols[DECLARATION_CONTINUATION] || valid_symbols[DECLARATION_OPERATOR_GAP] || valid_symbols[DECLARATION_BOUNDARY] || valid_symbols[DECLARATION_OPERAND_GAP] || valid_symbols[HASH_TAIL_GAP] || valid_symbols[DECLARATION_TERMINATOR_GAP] || valid_symbols[DECLARATION_COMMA_GAP]) {
+    if (valid_symbols[DECLARATION_CONTINUATION] || valid_symbols[DECLARATION_OPERATOR_GAP] || valid_symbols[DECLARATION_BOUNDARY] || valid_symbols[DECLARATION_OPERAND_GAP] || valid_symbols[HASH_TAIL_GAP] || valid_symbols[DECLARATION_TERMINATOR_GAP] || valid_symbols[DECLARATION_COMMA_GAP] || valid_symbols[CUSTOM_PROPERTY_BLOCK_START]) {
         return valid_symbols[VALUE_ASTERISK] ? scan_rule_gap(scanner, lexer, valid_symbols)
             : scan_declaration_continuation(scanner, lexer, valid_symbols);
     }
@@ -206,8 +212,8 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
     return false;
 }
 
-static bool can_scan_recovery_identifier(TSLexer *lexer, const bool *valid_symbols) {
-    return valid_symbols[RECOVERY_IDENTIFIER] &&
+static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols) {
+    return (valid_symbols[RECOVERY_IDENTIFIER] || valid_symbols[CUSTOM_PROPERTY_NAME]) &&
         (is_unicode_whitespace(lexer->lookahead) || is_name_start(lexer->lookahead) || lexer->lookahead == '-' || lexer->lookahead == '\\');
 }
 
@@ -223,7 +229,7 @@ static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols)
     return true;
 }
 
-static bool scan_recovery_identifier(TSLexer *lexer, bool recovering) {
+static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering) {
     while (is_unicode_whitespace(lexer->lookahead)) skip(lexer);
     RecoveryName name = scan_recovery_name(lexer);
     if (name == NO_NAME) return false;
@@ -234,12 +240,16 @@ static bool scan_recovery_identifier(TSLexer *lexer, bool recovering) {
     if (!scan_property_colon(lexer)) return recovering && name != KEYWORD_NAME;
     lexer->result_symbol = RECOVERY_IDENTIFIER;
     if (recovering) return true;
-    if (name == CUSTOM_NAME) return false;
+    if (name == CUSTOM_NAME) {
+        lexer->result_symbol = CUSTOM_PROPERTY_NAME;
+        return valid_symbols[CUSTOM_PROPERTY_NAME];
+    }
+    if (!valid_symbols[RECOVERY_IDENTIFIER]) return false;
     advance(lexer);
     bool newline = false;
     bool arithmetic = false;
     bool consumed_prefix = false;
-    DeclarationGap gap = scan_declaration_gap(lexer, &newline, &arithmetic, &consumed_prefix, NO_HASH_GAP, false);
+    DeclarationGap gap = scan_declaration_gap(lexer, &newline, &arithmetic, &consumed_prefix, NO_HASH_GAP, false, false);
     return gap == DECLARATION_COMPONENT && !consumed_prefix &&
         (lexer->lookahead == '}' || lexer->lookahead == ';' ||
          lexer->lookahead == '>' || lexer->lookahead == '@' || (lexer->lookahead == ':' && newline) || is_eof(lexer));
@@ -274,7 +284,7 @@ static unsigned scan_recovery_name_hyphens(TSLexer *lexer, char *name) {
 }
 
 static RecoveryName recovery_name_kind(const char *name, unsigned length, bool escaped) {
-    if (name[0] == '-' && name[1] == '-') return CUSTOM_NAME;
+    if (name[0] == '-' && name[1] == '-') return length > 2 ? CUSTOM_NAME : TRUNCATED_NAME;
     return !escaped && length < RECOVERY_NAME_CAPACITY && is_recovery_keyword(name) ? KEYWORD_NAME : PLAIN_NAME;
 }
 
@@ -594,9 +604,8 @@ static bool scan_component_gap(TSLexer *lexer, bool *whitespace) {
 static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     bool whitespace = skip_rule_whitespace(lexer, valid_symbols);
     lexer->mark_end(lexer);
-    if (lexer->lookahead == '.' && valid_symbols[VALUE_DOT] &&
-        !(whitespace && valid_symbols[DESCENDANT_OP])) return scan_value_dot(lexer, valid_symbols[INVALID_VALUE_DOT]);
     bool value_prefix = !(whitespace && valid_symbols[DESCENDANT_OP]);
+    if (value_prefix && lexer->lookahead == '.' && valid_symbols[VALUE_DOT]) return scan_value_dot(lexer, valid_symbols[INVALID_VALUE_DOT]);
     if (value_prefix && lexer->lookahead == '&' && valid_symbols[VALUE_AMPERSAND]) return scan_value_selector_prefix(scanner, lexer, VALUE_AMPERSAND, valid_symbols);
     if (value_prefix && lexer->lookahead == '*' && valid_symbols[VALUE_ASTERISK]) return scan_value_selector_prefix(scanner, lexer, VALUE_ASTERISK, valid_symbols);
     if (lexer->lookahead == '/' && valid_symbols[AT_RULE_SLASH]) {
@@ -621,7 +630,10 @@ static bool scan_value_join(TSLexer *lexer, const bool *valid_symbols) {
         lexer->result_symbol = VALUE_NUMBER_END;
         return valid_symbols[VALUE_NUMBER_END];
     }
-    bool plain = lexer->lookahead != '%';
+    if (lexer->lookahead == '%') {
+        lexer->result_symbol = VALUE_UNIT_START;
+        return valid_symbols[VALUE_UNIT_START];
+    }
     unsigned length = 0;
     bool url_name = true;
     while (is_unit_character(lexer->lookahead)) {
@@ -629,7 +641,7 @@ static bool scan_value_join(TSLexer *lexer, const bool *valid_symbols) {
         length++;
         advance(lexer);
     }
-    bool continuation = plain && scan_plain_value_tail(lexer);
+    bool continuation = scan_plain_value_tail(lexer);
     if (!continuation && url_name && length == 3 && lexer->lookahead == '(') continuation = scan_unquoted_url_tail(lexer);
     lexer->result_symbol = continuation
         ? VALUE_NUMBER_END : VALUE_UNIT_START;
@@ -653,12 +665,13 @@ static bool scan_initial_declaration_component(Scanner *scanner, TSLexer *lexer,
     bool newline = false;
     bool arithmetic = false;
     bool consumed_prefix = false;
-    DeclarationGap gap = scan_declaration_gap(lexer, &newline, &arithmetic, &consumed_prefix, NO_HASH_GAP, false);
+    DeclarationGap gap = scan_declaration_gap(lexer, &newline, &arithmetic, &consumed_prefix, NO_HASH_GAP, false, valid_symbols[CUSTOM_PROPERTY_BLOCK_START]);
+    if (scan_custom_property_block_start(lexer, valid_symbols, gap, consumed_prefix)) return true;
     bool component = gap == DECLARATION_COMPONENT && !consumed_prefix;
     bool boundary = false;
-    if (component && (lexer->lookahead == '>' || lexer->lookahead == '@' || (lexer->lookahead == ':' && newline))) {
-        Memo *memo = find_probe(scanner, start.bytes);
-        boundary = !(memo ? memo->result : probe_selector_boundary(scanner, lexer, start.bytes, true));
+    if (component && !valid_symbols[CUSTOM_PROPERTY_BLOCK_START] &&
+        (lexer->lookahead == '>' || lexer->lookahead == '@' || (lexer->lookahead == ':' && newline))) {
+        boundary = !can_continue_declaration(scanner, lexer, start.bytes, true);
     }
     lexer->result_symbol = boundary ? DECLARATION_BOUNDARY : DECLARATION_CONTINUATION;
     return true;
@@ -681,7 +694,8 @@ static bool scan_declaration_continuation_from(Scanner *scanner, TSLexer *lexer,
     bool arithmetic = false;
     bool consumed_prefix = false;
     HashGapContext hash_context = declaration_hash_context(valid_symbols);
-    DeclarationGap gap = scan_declaration_gap(lexer, &newline, &arithmetic, &consumed_prefix, hash_context, after_slash);
+    DeclarationGap gap = scan_declaration_gap(lexer, &newline, &arithmetic, &consumed_prefix, hash_context, after_slash, valid_symbols[CUSTOM_PROPERTY_BLOCK_START]);
+    if (scan_custom_property_block_start(lexer, valid_symbols, gap, consumed_prefix)) return true;
     if (terminator_only) {
         lexer->result_symbol = DECLARATION_TERMINATOR_GAP;
         return true;
@@ -690,10 +704,8 @@ static bool scan_declaration_continuation_from(Scanner *scanner, TSLexer *lexer,
         lexer->result_symbol = HASH_TAIL_GAP;
         return valid_symbols[HASH_TAIL_GAP];
     }
-    if (gap == DECLARATION_PREFIX) {
-        if (arithmetic && !valid_symbols[DECLARATION_OPERAND_GAP] && valid_symbols[DECLARATION_OPERATOR_GAP]) {
-            lexer->result_symbol = DECLARATION_OPERATOR_GAP;
-        }
+    if (gap == DECLARATION_PREFIX || gap == DECLARATION_UNTERMINATED_COMMENT) {
+        lexer->result_symbol = declaration_prefix_token(gap, valid_symbols, arithmetic, lexer->result_symbol);
         return valid_symbols[lexer->result_symbol];
     }
     TSSymbol delimiter = declaration_delimiter_token(lexer);
@@ -722,11 +734,26 @@ static bool scan_declaration_continuation_from(Scanner *scanner, TSLexer *lexer,
     } else if (!valid_symbols[DECLARATION_CONTINUATION] && !valid_symbols[DECLARATION_BOUNDARY] && !valid_symbols[DECLARATION_OPERAND_GAP]) {
         return false;
     }
-    if (!newline && !selector_prefix) return valid_symbols[lexer->result_symbol];
-    Memo *memo = find_probe(scanner, start.bytes);
-    bool continuation = memo ? memo->result : probe_selector_boundary(scanner, lexer, start.bytes, false);
-    if (!continuation) lexer->result_symbol = DECLARATION_BOUNDARY;
+    if (valid_symbols[CUSTOM_PROPERTY_BLOCK_START] || (!newline && !selector_prefix)) return valid_symbols[lexer->result_symbol];
+    if (!can_continue_declaration(scanner, lexer, start.bytes, false)) lexer->result_symbol = DECLARATION_BOUNDARY;
     return valid_symbols[lexer->result_symbol];
+}
+
+static TSSymbol declaration_prefix_token(DeclarationGap gap, const bool *valid_symbols, bool arithmetic, TSSymbol current) {
+    if (gap == DECLARATION_UNTERMINATED_COMMENT && valid_symbols[CUSTOM_PROPERTY_BLOCK_START]) return DECLARATION_CONTINUATION;
+    if (arithmetic && !valid_symbols[DECLARATION_OPERAND_GAP] && valid_symbols[DECLARATION_OPERATOR_GAP]) return DECLARATION_OPERATOR_GAP;
+    return current;
+}
+
+static bool can_continue_declaration(Scanner *scanner, TSLexer *lexer, uint32_t start, bool initial) {
+    Memo *memo = find_probe(scanner, start);
+    return memo ? memo->result : probe_selector_boundary(scanner, lexer, start, initial);
+}
+
+static bool scan_custom_property_block_start(TSLexer *lexer, const bool *valid_symbols, DeclarationGap gap, bool consumed_prefix) {
+    if (gap != DECLARATION_COMPONENT || consumed_prefix || lexer->lookahead != '{' || !valid_symbols[CUSTOM_PROPERTY_BLOCK_START]) return false;
+    lexer->result_symbol = CUSTOM_PROPERTY_BLOCK_START;
+    return true;
 }
 
 static TSSymbol declaration_delimiter_token(TSLexer *lexer) {
@@ -772,8 +799,9 @@ static bool scan_unicode_value_gap(TSLexer *lexer, bool *newline) {
 
 // code-gauge-allow functionCognitiveComplexity -- Gap transitions update coupled cursor and token context in one pass.
 // code-gauge-allow functionNcss -- The existing gap loop keeps its cursor transitions together.
-static DeclarationGap scan_declaration_gap(TSLexer *lexer, bool *newline, bool *arithmetic, bool *consumed_prefix, HashGapContext hash_context, bool after_slash) {
-    DeclarationGap initial = after_slash ? scan_declaration_slash_tail(lexer, arithmetic, hash_context, false) : DECLARATION_EXTRA;
+// code-gauge-allow functionParameterCount -- Gap detection reports independent cursor facts to callers with different token sets.
+static DeclarationGap scan_declaration_gap(TSLexer *lexer, bool *newline, bool *arithmetic, bool *consumed_prefix, HashGapContext hash_context, bool after_slash, bool custom) {
+    DeclarationGap initial = after_slash ? scan_declaration_slash_tail(lexer, arithmetic, hash_context, false, custom) : DECLARATION_EXTRA;
     if (initial != DECLARATION_EXTRA) return initial;
     bool extra = after_slash;
     bool defer_hash = false;
@@ -789,7 +817,7 @@ static DeclarationGap scan_declaration_gap(TSLexer *lexer, bool *newline, bool *
         if (lexer->lookahead == '/') {
             if (extra && hash_context == HASH_GAP_START && hash_tail_adjacent) defer_hash = true;
             advance(lexer);
-            DeclarationGap slash = scan_declaration_slash_tail(lexer, arithmetic, hash_context, defer_hash);
+            DeclarationGap slash = scan_declaration_slash_tail(lexer, arithmetic, hash_context, defer_hash, custom);
             if (slash != DECLARATION_EXTRA) return slash;
             extra = true;
             hash_tail_adjacent = hash_context != NO_HASH_GAP;
@@ -820,17 +848,21 @@ static bool scan_declaration_marker(TSLexer *lexer, bool *arithmetic) {
     return true;
 }
 
-static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmetic, HashGapContext context, bool defer_hash) {
+static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmetic, HashGapContext context, bool defer_hash, bool custom) {
     if ((context == HASH_GAP_TAIL && lexer->lookahead == '*') || (defer_hash && lexer->lookahead != '*')) {
         return DECLARATION_HASH_TAIL;
     }
     if (lexer->lookahead == '*') {
         bool comment = scan_comment_body(lexer);
         *arithmetic = !comment;
-        if (comment) return DECLARATION_EXTRA;
-        return DECLARATION_PREFIX;
+        return comment ? DECLARATION_EXTRA : DECLARATION_UNTERMINATED_COMMENT;
     }
     bool line_comment = lexer->lookahead == '/';
+    if (custom) {
+        // CSS has no line comments: a custom property value keeps every `/` as a value token.
+        *arithmetic = !line_comment && !is_priority_after_slash(lexer);
+        return DECLARATION_PREFIX;
+    }
     if (scan_plain_slash_prefix(lexer) && (!line_comment || scan_plain_slash_tail(lexer))) return DECLARATION_PREFIX;
     if (!line_comment) {
         *arithmetic = true;
@@ -838,6 +870,16 @@ static DeclarationGap scan_declaration_slash_tail(TSLexer *lexer, bool *arithmet
     }
     skip_line_comment(lexer);
     return DECLARATION_EXTRA;
+}
+
+// A slash before the priority has no right operand, so it stays a value component.
+static bool is_priority_after_slash(TSLexer *lexer) {
+    for (;;) {
+        while (is_css_whitespace(lexer->lookahead)) advance(lexer);
+        if (lexer->lookahead != '/') return lexer->lookahead == '!';
+        advance(lexer);
+        if (lexer->lookahead != '*' || !scan_comment_body(lexer)) return false;
+    }
 }
 
 static bool scan_value_dot(TSLexer *lexer, bool allow_invalid) {
@@ -1008,7 +1050,11 @@ static bool scan_hash_slash_tail(Scanner *scanner, TSLexer *lexer, const bool *v
         return scan_declaration_continuation_from(scanner, lexer, valid_symbols, start, true);
     }
     if (lexer->lookahead != '*' && valid_symbols[DECLARATION_OPERATOR_GAP]) {
-        lexer->result_symbol = scan_plain_slash_prefix(lexer) ? DECLARATION_CONTINUATION : DECLARATION_OPERATOR_GAP;
+        // Both checks advance the lexer, so the character after the slash picks the one that can match.
+        bool priority_start = is_css_whitespace(lexer->lookahead) || lexer->lookahead == '!';
+        bool component = valid_symbols[CUSTOM_PROPERTY_BLOCK_START] && priority_start
+            ? is_priority_after_slash(lexer) : scan_plain_slash_prefix(lexer);
+        lexer->result_symbol = component ? DECLARATION_CONTINUATION : DECLARATION_OPERATOR_GAP;
         return valid_symbols[lexer->result_symbol];
     }
     bool comment = scan_comment_body(lexer);

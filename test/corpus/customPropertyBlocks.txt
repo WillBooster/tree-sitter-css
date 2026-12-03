@@ -45,3 +45,123 @@ Custom properties accept block values
         (class_name
           (identifier))))
     (block)))
+
+==============================
+Custom property blocks beside other values
+==============================
+
+a {
+  --mixed: .start /* before the block */
+    {} &;
+  --more: {} middle { inner } !important;
+  --last: outer { nested {} }
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)
+        (plain_value)
+        (comment)
+        (block_value)
+        (plain_value))
+      (declaration
+        (property_name)
+        (block_value)
+        (plain_value)
+        (block_value
+          (at_rule_value))
+        (important))
+      (declaration
+        (property_name)
+        (plain_value)
+        (block_value
+          (at_rule_value)
+          (at_rule_braced))))))
+
+==============================
+Custom component delimiters and nested blocks
+==============================
+
+a {
+  --tokens: , a,, foo([{}], { color: red; }), - {} -;
+  --inner: [a (b { c })];
+  --mix: hover { color: red; right: 0 };
+  --escaped: a#b\{suffix {} tail;
+  --adjacent: 1/{ color: red; };
+  --boundary: first
+    @media screen { c: d }
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)
+        (call_expression
+          (function_name)
+          (arguments
+            (grid_value
+              (at_rule_braced))
+            (at_rule_braced
+              (at_rule_value)
+              (at_rule_delimiter)
+              (at_rule_value)
+              (at_rule_delimiter))))
+        (plain_value)
+        (block_value)
+        (plain_value))
+      (declaration
+        (property_name)
+        (grid_value
+          (plain_value)
+          (parenthesized_value
+            (plain_value)
+            (at_rule_braced
+              (at_rule_value)))))
+      (declaration
+        (property_name)
+        (plain_value)
+        (block_value
+          (at_rule_value)
+          (at_rule_delimiter)
+          (at_rule_value)
+          (at_rule_delimiter)
+          (at_rule_value)
+          (at_rule_delimiter)
+          (at_rule_value)))
+      (declaration
+        (property_name)
+        (plain_value)
+        (hash_value)
+        (block_value)
+        (plain_value))
+      (declaration
+        (property_name)
+        (binary_expression
+          (integer_value))
+        (block_value
+          (at_rule_value)
+          (at_rule_delimiter)
+          (at_rule_value)
+          (at_rule_delimiter)))
+      (declaration
+        (property_name)
+        (plain_value)
+        (plain_value)
+        (plain_value)
+        (block_value
+          (at_rule_value)
+          (at_rule_delimiter)
+          (at_rule_value))))))

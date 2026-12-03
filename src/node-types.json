@@ -79,6 +79,10 @@
           "named": true
         },
         {
+          "type": "at_rule_braced",
+          "named": true
+        },
+        {
           "type": "attribute_selector",
           "named": true
         },
@@ -259,6 +263,10 @@
         {
           "type": "string_value",
           "named": true
+        },
+        {
+          "type": "url_value",
+          "named": true
         }
       ]
     }
@@ -301,6 +309,10 @@
         },
         {
           "type": "string_value",
+          "named": true
+        },
+        {
+          "type": "url_value",
           "named": true
         }
       ]
@@ -349,6 +361,10 @@
         },
         {
           "type": "string_value",
+          "named": true
+        },
+        {
+          "type": "url_value",
           "named": true
         }
       ]
@@ -744,15 +760,15 @@
           "named": true
         },
         {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
           "type": "at_rule_value",
           "named": true
         },
         {
           "type": "string_value",
+          "named": true
+        },
+        {
+          "type": "url_value",
           "named": true
         }
       ]
@@ -1314,6 +1330,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "at_rule_braced",
+          "named": true
+        },
         {
           "type": "binary_expression",
           "named": true
@@ -2003,6 +2023,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "at_rule_braced",
+          "named": true
+        },
         {
           "type": "binary_expression",
           "named": true
@@ -2819,6 +2843,10 @@
     "type": "url_value",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "!",
+    "named": false
   },
   {
     "type": "\"",

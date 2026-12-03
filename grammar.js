@@ -13,6 +13,10 @@ const selectorFunctionName = choice('has', 'not', 'is', 'where', 'host', 'host-c
 const valueSlash = token(prec(-2, '/'));
 const openingBracket = token(prec(1, '['));
 const gluedSlashPairs = token.immediate(/(?:\/\/)+/);
+// Dynamic precedence sums over a subtree, and calls and URLs in a value add to it, so a rule list's custom
+// declaration takes the largest penalty a production can carry (parse tables store it as int16) to lose to the
+// rule_set its source also forms.
+const rootDeclarationPenalty = -32_768;
 const attributeMatchOperator = choice('=', '~=', '^=', '|=', '*=', '$=');
 const cssEscape = /\\(?:[0-9a-fA-F]{1,6}(?:[ \t\n\f]|\r\n?)?|[^0-9a-fA-F\n\r\f])/;
 const genericNameCharacter = choice(/[-\w\u0080-\u{10FFFF}]/u, cssEscape);
@@ -23,26 +27,26 @@ const nameStart = choice(/[a-zA-Z_]/, nonAsciiNameStart);
 // The non-ASCII code points that `nonAsciiNameStart` excludes, which CSS tokenizes as delimiters.
 const nonAsciiDelimiter = /[\u0080-\u00B6\u00B8-\u00BF\u00D7\u00F7\u037E\u2000-\u200B\u200E-\u203E\u2041-\u206F\u2190-\u2BFF\u2FF0-\u3000\uE000-\uF8FF\uFDD0-\uFDEF\uFFFE\uFFFF]/u;
 const nameContinue = choice(nameStart, /[0-9-]/);
-const idName = seq(
-  choice('--', seq(optional('-'), choice(nameStart, cssEscape))),
-  repeat(choice(nameContinue, cssEscape)),
-);
+const idNameStart = choice('--', seq(optional('-'), choice(nameStart, cssEscape)));
+const idName = seq(idNameStart, repeat(choice(nameContinue, cssEscape)));
 
 // A lone `@` token would be the only conflict-free `@` token, which drops at-keywords from the error-recovery lexer
 // so that an at-rule after an error is swallowed; spanning the at-keyword name and losing to it keeps them there.
 const valueAt = token(prec(-1, seq('@', optional(idName))));
 
-const unquotedUrl = seq(
-  /[uU][rR][lL]/,
-  '(',
-  /[ \t\n\r\f]*/,
-  repeat(choice(
-    /[^\x00-\x20\x7F"'()\\]/,
-    cssEscape,
-  )),
-  /[ \t\n\r\f]*/,
+const urlOpening = seq(/[uU][rR][lL]/, '(', /[ \t\n\r\f]*/);
+const urlCharacter = choice(/[^\x01-\x20\x7F"'()\\]/, cssEscape);
+const unquotedUrl = seq(urlOpening, repeat(urlCharacter), /[ \t\n\r\f]*/, ')');
+const invalidUrlCharacter = /[\x01-\x08\x0B\x0E-\x1F\x7F(]|\\[\n\r\f]/;
+const badUrl = token(prec(1, seq(
+  urlOpening,
+  choice(
+    invalidUrlCharacter,
+    seq(repeat1(urlCharacter), choice(invalidUrlCharacter, /["']/, /[ \t\n\r\f]+[^ \t\n\r\f)]/)),
+  ),
+  repeat(choice(/[^)\\]/, cssEscape, '\\')),
   ')',
-);
+)));
 
 module.exports = grammar({
   name: 'css',
@@ -89,6 +93,8 @@ module.exports = grammar({
     $._missing_declaration_value,
     $._keyframes_name,
     $._recovery_name,
+    $._custom_property_block_start,
+    $._custom_property_name,
   ],
 
   inline: $ => [
@@ -98,7 +104,7 @@ module.exports = grammar({
     $._binary_combinator_gap,
   ],
 
-  conflicts: $ => [
+  conflicts: $ => groupRuleConflicts($, [
     [$.namespace_selector, $._pseudo_operand],
     [$.adjacent_sibling_selector, $._pseudo_operand],
     [$.sibling_selector, $._pseudo_operand],
@@ -171,7 +177,7 @@ module.exports = grammar({
     [$._at_rule_nested_component, $._style_range_operand],
     [$.container_statement, $._at_rule_component],
     [$.layer_statement, $.at_rule],
-    [$.layer_name, $.at_rule],
+    [$.layer_name, $._root_at_rule],
     [$.container_statement, $._style_range_value],
     [$._container_feature_query, $._style_range_value],
     [$.style_feature, $._style_range_value],
@@ -183,30 +189,35 @@ module.exports = grammar({
     [$.range_query, $._range_start_value],
     [$._selector, $._missing_declaration, $.declaration],
     [$._selector, $._missing_declaration, $.declaration, $.last_declaration],
-  ],
+    [$._selector, $._missing_declaration, $._root_declaration],
+    [$._selector, $._missing_declaration, $._root_declaration, $._root_last_declaration],
+    [$._selector, $._root_declaration],
+    [$._selector, $._root_declaration, $._root_last_declaration],
+  ]),
 
   rules: {
     stylesheet: $ => seq(
       repeat(choice(';', $._top_level_item)),
-      optional(alias($.last_declaration, $.declaration)),
+      optional(alias($._root_last_declaration, $.declaration)),
     ),
 
     _html_comment_marker: _ => token(choice('<!--', '-->')),
 
     _top_level_item: $ => choice(
-      $.declaration,
+      alias($._root_declaration, $.declaration),
       alias($._missing_declaration, $.declaration),
       $.rule_set,
       $.import_statement,
-      $.media_statement,
+      alias($._root_media_statement, $.media_statement),
       $.charset_statement,
       $.namespace_statement,
       $.keyframes_statement,
-      $.supports_statement,
-      $.container_statement,
-      $.scope_statement,
-      $.layer_statement,
-      $.at_rule,
+      alias($._root_supports_statement, $.supports_statement),
+      alias($._root_container_statement, $.container_statement),
+      alias($._root_scope_statement, $.scope_statement),
+      alias($._root_layer_statement, $.layer_statement),
+      alias($._root_at_rule, $.at_rule),
+      alias($._function_at_rule, $.at_rule),
     ),
 
     _at_rule_end: $ => choice(';', $._implicit_at_rule_end),
@@ -329,7 +340,7 @@ module.exports = grammar({
           $.string_value,
           importUrlModifiers($),
         ),
-        alias(token(repeat1(choice(/[^\x00-\x20\x7F"'()\\]/, cssEscape))), $.plain_value),
+        alias(token(repeat1(choice(/[^\x01-\x20\x7F"'()\\]/, cssEscape))), $.plain_value),
       ),
       ')',
     ),
@@ -339,11 +350,11 @@ module.exports = grammar({
       $.arguments,
     ),
 
-    media_statement: $ => seq(
+    ...groupStatements('media_statement', ($, body) => seq(
       '@media',
       sep1(',', $._media_query),
-      $.block,
-    ),
+      body,
+    )),
 
     charset_statement: $ => seq(
       '@charset',
@@ -384,11 +395,11 @@ module.exports = grammar({
     from: _ => cssKeyword('from'),
     to: _ => cssKeyword('to'),
 
-    supports_statement: $ => seq(
+    ...groupStatements('supports_statement', ($, body) => seq(
       '@supports',
       $._query,
-      $.block,
-    ),
+      body,
+    )),
 
     _container_keyword: _ => cssKeyword('@container'),
 
@@ -400,43 +411,51 @@ module.exports = grammar({
 
     _query_not: _ => cssKeyword('not'),
 
-    container_statement: $ => prec.dynamic(1, seq(
+    ...groupStatements('container_statement', ($, body) => prec.dynamic(1, seq(
       alias($._container_keyword, '@container'),
       sep1(',', choice(
         seq(alias(choice($._query_identifier, $._style_keyword), $.container_name), optional($._container_query)),
         $._container_query,
       )),
-      $.block,
-    )),
+      body,
+    ))),
 
     _layer_keyword: _ => cssKeyword('@layer'),
 
-    layer_statement: $ => prec.dynamic(1, seq(
+    ...groupStatements('layer_statement', ($, body) => prec.dynamic(1, seq(
       alias($._layer_keyword, '@layer'),
       choice(
         seq(sep1(',', $.layer_name), layerOrScopeTail($, 3, ';')),
-        seq(optional($.layer_name), prec.dynamic(3, $.block)),
+        seq(optional($.layer_name), prec.dynamic(3, body)),
       ),
-    )),
+    ))),
 
     _scope_keyword: _ => cssKeyword('@scope'),
 
     _scope_to: _ => cssKeyword('to'),
 
-    scope_statement: $ => prec.dynamic(1, seq(
+    ...groupStatements('scope_statement', ($, body) => prec.dynamic(1, seq(
       alias($._scope_keyword, '@scope'),
       optional(seq(queryOpeningParenthesis, optional($._descendant_combinator), field('start', $.selectors), optional($._descendant_combinator), ')')),
       optional(seq(alias($._scope_to, 'to'), queryOpeningParenthesis, optional($._descendant_combinator), field('end', $.selectors), optional($._descendant_combinator), ')')),
-      layerOrScopeTail($, 3),
-    )),
+      layerOrScopeTail($, 3, choice(';', body)),
+    ))),
 
-    at_rule: $ => choice(
-      seq(choice($.at_keyword, alias($._container_keyword, $.at_keyword)), repeat($._at_rule_component), choice($._at_rule_end, $.block)),
+    _function_at_rule: $ => seq(
+      alias($._function_keyword, $.at_keyword),
+      repeat($._at_rule_component),
+      choice($._at_rule_end, $.block),
+    ),
+
+    _function_keyword: _ => cssKeyword('@function'),
+
+    ...groupStatements('at_rule', ($, body) => choice(
+      seq(choice($.at_keyword, alias($._container_keyword, $.at_keyword)), repeat($._at_rule_component), choice($._at_rule_end, body)),
       // The layer-name tokens that layer_statement scans after `@layer` keep an invalid layer prelude a generic at-rule.
       seq(
         alias($._layer_keyword, $.at_keyword),
         repeat(choice($._at_rule_component, aliasAtRuleValue($, choice($._layer_name_identifier, $._layer_name_prefix, '.')))),
-        layerOrScopeTail($),
+        layerOrScopeTail($, 2, choice(';', body)),
       ),
       seq(
         alias($._scope_keyword, $.at_keyword),
@@ -447,9 +466,9 @@ module.exports = grammar({
           alias($._scope_selector_group, $.at_rule_parenthesized),
           alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
         )),
-        layerOrScopeTail($),
+        layerOrScopeTail($, 2, choice(';', body)),
       ),
-    ),
+    )),
 
     _scope_selector_group: $ => seq(
       queryOpeningParenthesis,
@@ -474,20 +493,12 @@ module.exports = grammar({
       alias($._scope_generic_parenthesized, $.at_rule_parenthesized),
     ),
 
-    _at_rule_component: $ => choice(
-      $.at_rule_value,
-      aliasAtRuleValue($, choice('>', '~', '+', '|')),
-      aliasAtRuleValue($, queryKeyword($)),
-      alias($._at_rule_slash, $.at_rule_value),
-      $.at_rule_url,
-      $.string_value,
-      $.at_rule_delimiter,
-      $.at_rule_parenthesized,
-      $.at_rule_bracketed,
-    ),
+    _at_rule_component: $ => atRuleComponent($, $.at_rule_url, $.at_rule_parenthesized, $.at_rule_bracketed),
 
     _at_rule_nested_component: $ => choice(
       $._at_rule_component,
+      $._invalid_url,
+      $._invalid_comment,
       $.at_rule_braced,
       alias(';', $.at_rule_delimiter),
     ),
@@ -524,7 +535,25 @@ module.exports = grammar({
       /[<>=]/,
     ),
 
-    at_rule_url: $ => choice($._raw_at_rule_url, token(unquotedUrl)),
+    at_rule_url: $ => choice($._raw_at_rule_url, token(prec(2, unquotedUrl))),
+
+    _custom_block_component: $ => choice(
+      atRuleComponent($, $.url_value,
+        alias($._custom_block_parenthesized, $.at_rule_parenthesized),
+        alias($._custom_block_bracketed, $.at_rule_bracketed),
+        true),
+      alias($._custom_slash, $.at_rule_value),
+      $._invalid_url,
+      $._invalid_comment,
+      alias($._custom_value_braced, $.at_rule_braced),
+      alias(';', $.at_rule_delimiter),
+    ),
+
+    _custom_value_braced: $ => seq('{', repeat($._custom_block_component), '}'),
+
+    _custom_block_parenthesized: $ => seq(queryOpeningParenthesis, repeat($._custom_block_component), ')'),
+
+    _custom_block_bracketed: $ => seq(openingBracket, repeat($._custom_block_component), ']'),
 
     rule_set: $ => seq(
       $.selectors,
@@ -538,6 +567,13 @@ module.exports = grammar({
       '{',
       repeat(choice(';', $._block_item)),
       optional(alias($.last_declaration, $.declaration)),
+      '}',
+    ),
+
+    _group_rule_block: $ => seq(
+      '{',
+      repeat(choice(';', $._top_level_item)),
+      optional(alias($._root_last_declaration, $.declaration)),
       '}',
     ),
 
@@ -555,6 +591,7 @@ module.exports = grammar({
       $.scope_statement,
       $.layer_statement,
       $.at_rule,
+      alias($._function_at_rule, $.at_rule),
     ),
 
     _selector: $ => choice(
@@ -753,6 +790,10 @@ module.exports = grammar({
 
     last_declaration: $ => prec.dynamic(1, declarationValue($, true)),
 
+    _root_declaration: $ => prec.dynamic(1, seq(declarationValue($, false, true), optional($._declaration_terminator_gap), ';')),
+
+    _root_last_declaration: $ => prec.dynamic(1, declarationValue($, true, true)),
+
     _star_property_name: _ => token(seq('*', choice('--', seq(optional('-'), nameStart)), repeat(nameContinue))),
 
     _escaped_identifier: _ => escapedIdentifier(optional(choice(
@@ -761,7 +802,11 @@ module.exports = grammar({
       seq(optional('-'), nameStart, repeat(nameContinue)),
     ))),
 
-    important: _ => /![ \t\n\r\f]*[iI][mM][pP][oO][rR][tT][aA][nN][tT]/,
+    important: _ => token(seq(
+      '!',
+      repeat(choice(/[ \t\n\r\f]+/, blockComment())),
+      /[iI][mM][pP][oO][rR][tT][aA][nN][tT]/,
+    )),
 
     _query: $ => choice(
       alias(featureIdentifier($), $.keyword_query),
@@ -981,10 +1026,35 @@ module.exports = grammar({
 
     _declaration_value: $ => value($, alias($._declaration_binary_expression, $.binary_expression), true),
 
-    _declaration_binary_expression: $ => choice(
-      prec.left(2, seq($._declaration_value, $._declaration_operator_gap, arithmeticOperator($), $._declaration_operand_gap, $._declaration_value)),
-      prec.left(1, seq($._declaration_value, $._declaration_operator_gap, arithmeticOperator($))),
+    _declaration_binary_expression: $ => declarationBinaryExpression($, $._declaration_value),
+
+    _custom_declaration_value: $ => value($, alias($._custom_declaration_binary_expression, $.binary_expression), true, true),
+
+    _custom_declaration_binary_expression: $ => declarationBinaryExpression($, $._custom_declaration_value),
+
+    _custom_nested_value: $ => value($, alias($._custom_nested_binary_expression, $.binary_expression), false, true),
+
+    _custom_nested_binary_expression: $ => choice(
+      prec.left(2, seq($._custom_nested_value, arithmeticOperator($), $._custom_nested_value)),
+      prec.left(1, seq($._custom_nested_value, arithmeticOperator($))),
     ),
+
+    _custom_parenthesized_value: $ => seq('(', customNestedValues($), ')'),
+
+    _custom_grid_value: $ => seq('[', customNestedValues($), ']'),
+
+    _custom_arguments: $ => seq(token.immediate('('), customNestedValues($), ')'),
+
+    _custom_call_expression: $ => seq(
+      alias(valueIdentifier($), $.function_name),
+      alias($._custom_arguments, $.arguments),
+    ),
+
+    _custom_declaration_call_expression: $ => prec.dynamic(4, seq(
+      alias(valueIdentifier($), $.function_name),
+      optional($._value_call_start),
+      alias($._custom_arguments, $.arguments),
+    )),
 
     parenthesized_value: $ => seq(
       '(',
@@ -1000,32 +1070,26 @@ module.exports = grammar({
       seq(
         '\'',
         repeat(choice(
-          alias(token(prec(1, /[^\\'\n\r\f]+/)), $.string_content),
+          alias(token.immediate(prec(1, /[^\\'\n\r\f]+/)), $.string_content),
           $.escape_sequence,
           alias($._string_continuation, $.escape_sequence),
         )),
-        '\'',
+        token.immediate('\''),
       ),
       seq(
         '"',
         repeat(choice(
-          alias(token(prec(1, /[^\\"\n\r\f]+/)), $.string_content),
+          alias(token.immediate(prec(1, /[^\\"\n\r\f]+/)), $.string_content),
           $.escape_sequence,
           alias($._string_continuation, $.escape_sequence),
         )),
-        '"',
+        token.immediate('"'),
       ),
     ),
 
-    _string_continuation: _ => token(seq('\\', /\r\n?|[\n\f]/)),
+    _string_continuation: _ => token.immediate(seq('\\', /\r\n?|[\n\f]/)),
 
-    escape_sequence: _ => token(seq(
-      '\\',
-      choice(
-        /[0-9a-fA-F]{1,6}\s?/,
-        /[^0-9a-fA-F\n\r\f]/,
-      ),
-    )),
+    escape_sequence: _ => token.immediate(cssEscape),
 
     integer_value: $ => seq($._integer, optional(valueUnit($))),
 
@@ -1056,7 +1120,7 @@ module.exports = grammar({
       ),
     )),
 
-    unit: _ => token.immediate(/[a-zA-Z%]+/),
+    unit: _ => token.immediate(choice(/[a-zA-Z]+/, '%')),
 
     grid_value: $ => seq(
       '[',
@@ -1064,7 +1128,11 @@ module.exports = grammar({
       ']',
     ),
 
-    url_value: _ => token(unquotedUrl),
+    url_value: _ => token(prec(2, unquotedUrl)),
+
+    _invalid_url: $ => seq(badUrl, $.__error_recovery),
+
+    _invalid_comment: $ => seq(token(seq('/*', /[^*]*(\*+[^/*][^*]*)*\**/)), $.__error_recovery),
 
     call_expression: $ => seq(alias(valueIdentifier($), $.function_name), $.arguments),
 
@@ -1094,19 +1162,45 @@ module.exports = grammar({
 
     js_comment: _ => token(prec(-1, seq('//', /[^\r\n]*/, optional('\r')))),
 
-    comment: _ => token(seq(
-      '/*',
-      /[^*]*\*+([^/*][^*]*\*+)*/,
-      '/',
-    )),
+    comment: _ => token(blockComment()),
 
     plain_value: _ => plainValue(),
+
+    // Outranks js_comment, which CSS lacks, so that `//` in a custom property value is two value tokens.
+    _custom_slash: _ => token('/'),
+
+    // CSS preprocessing turns a raw NUL into U+FFFD, a name code point.
+    _custom_plain_value: _ => token(choice(seq(idNameStart, repeat(choice(nameContinue, cssEscape, '\0'))), /<[a-zA-Z-]+>\+?/)),
 
     // Plain values in generic pseudo arguments end at selector delimiters, so that compound and namespaced selectors
     // such as `a.b:hover` and `svg|a` keep their selector interpretation.
     _pseudo_plain_value: _ => plainValue('.#|>+~'),
   },
 });
+
+function atRuleComponent($, url, parenthesized, bracketed, custom = false) {
+  // A custom value lexes each slash on its own, so its components take no glued slash pairs.
+  const atRuleValue = rule => custom ? alias(rule, $.at_rule_value) : aliasAtRuleValue($, rule);
+  return choice(
+    custom ? alias($._at_rule_value, $.at_rule_value) : $.at_rule_value,
+    atRuleValue(choice('>', '~', '+', '|')),
+    atRuleValue(queryKeyword($)),
+    alias($._at_rule_slash, $.at_rule_value),
+    url,
+    $.string_value,
+    $.at_rule_delimiter,
+    parenthesized,
+    bracketed,
+  );
+}
+
+function blockComment() {
+  return seq(
+    '/*',
+    /[^*]*\*+([^/*][^*]*\*+)*/,
+    '/',
+  );
+}
 
 function aliasAtRuleValue($, rule) {
   return seq(alias(rule, $.at_rule_value), optional(gluedSlashPairs));
@@ -1123,42 +1217,59 @@ function importUrlModifiers($) {
   ));
 }
 
-function declarationValue($, final = false) {
-  const ending = seq(
-    optional($.important),
+function declarationValue($, final = false, root = false) {
+  const value = seq($._declaration_continuation, $._declaration_value);
+  const customValue = choice(
+    seq($._declaration_continuation, $._custom_declaration_value),
+    seq($._custom_property_block_start, alias($._custom_value_braced, $.block_value)),
+  );
+  const components = component => seq(
+    component,
+    repeat(seq(optional(seq(optional($._declaration_comma_gap), ',')), component)),
+  );
+  const endOfValue = seq(
     optional($._declaration_boundary),
     ...(final ? [$._declaration_terminator_gap] : []),
   );
+  const priority = seq(optional($._declaration_continuation), $.important);
   return choice(
     seq(
       alias(propertyIdentifier($), $.property_name),
       optional($._descendant_combinator),
       ':',
       $._declaration_value_start,
-      $._declaration_continuation,
-      $._declaration_value,
-      repeat(seq(optional(seq(optional($._declaration_comma_gap), ',')), $._declaration_continuation, $._declaration_value)),
-      ending,
+      choice(seq(components(value), optional(priority)), priority),
+      endOfValue,
     ),
-    seq(
-      alias($._custom_property_component, $.property_name),
+    prec.dynamic(root ? rootDeclarationPenalty : 0, seq(
+      alias(root ? $._custom_property_component : $._custom_property_name, $.property_name),
       optional($._descendant_combinator),
       ':',
       $._declaration_value_start,
-      choice($._declaration_continuation, $._declaration_boundary),
       choice(
-        seq(alias($.at_rule_braced, $.block_value), ending),
-        optional($._declaration_boundary),
+        seq(repeat1(choice(
+          customValue,
+          seq(choice($._declaration_continuation, $._declaration_comma_gap), ','),
+        )), optional(priority), endOfValue),
+        seq($._declaration_continuation, $.important, endOfValue),
+        seq(choice($._declaration_continuation, $._declaration_boundary), optional($._declaration_boundary)),
       ),
-    ),
+    )),
+  );
+}
+
+function declarationBinaryExpression($, value) {
+  return choice(
+    prec.left(2, seq(value, $._declaration_operator_gap, arithmeticOperator($), $._declaration_operand_gap, value)),
+    prec.left(1, seq(value, $._declaration_operator_gap, arithmeticOperator($))),
   );
 }
 
 function propertyIdentifier($) {
-  return choice(selectorIdentifier($), $._recovery_identifier, $._star_property_name);
+  return choice(selectorIdentifier($, false), $._recovery_identifier, $._star_property_name);
 }
 
-function selectorIdentifier($) {
+function selectorIdentifier($, allowCustomProperty = true) {
   return choice(
     valueIdentifier($),
     'and',
@@ -1166,7 +1277,7 @@ function selectorIdentifier($) {
     $._escaped_identifier,
     selectorFunctionName,
     queryKeyword($),
-    $._custom_property_component,
+    ...(allowCustomProperty ? [$._custom_property_component] : []),
   );
 }
 
@@ -1175,6 +1286,23 @@ function valueUnit($) {
     $.unit,
     ...['from', 'to', 'only', 'selector'].map(name => alias(token.immediate(name), $.unit)),
   );
+}
+
+function groupRuleConflicts($, conflicts) {
+  return conflicts.flatMap(group => {
+    const withRuleList = group.map(symbol => {
+      const rootName = `_root_${symbol.name}`;
+      return /^(?:(?:media|supports|scope|container|layer)_statement|at_rule)$/.test(symbol.name) ? $[rootName] : symbol;
+    });
+    return group.some((symbol, index) => symbol !== withRuleList[index]) ? [group, withRuleList] : [group];
+  });
+}
+
+function groupStatements(name, build) {
+  return {
+    [name]: $ => build($, $.block),
+    [`_root_${name}`]: $ => build($, alias($._group_rule_block, $.block)),
+  };
 }
 
 function valueIdentifier($) {
@@ -1189,24 +1317,31 @@ function queryKeyword($) {
   return choice($._style_keyword, $._query_not, $._query_and, $._query_or);
 }
 
-function value($, binaryExpression, declaration = false) {
+function value($, binaryExpression, declaration = false, custom = false) {
+  const containers = custom ? [
+    alias($._custom_grid_value, $.grid_value),
+    alias($._custom_parenthesized_value, $.parenthesized_value),
+    alias(declaration ? $._custom_declaration_call_expression : $._custom_call_expression, $.call_expression),
+  ] : [
+    $.grid_value,
+    $.parenthesized_value,
+    declaration ? alias($._declaration_call_expression, $.call_expression) : $.call_expression,
+  ];
   return choice(
-    seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery),
+    ...(custom ? [$._invalid_url, $._invalid_comment] : [seq(alias($._invalid_value_dot, $.plain_value), $.__error_recovery)]),
     prec(-1, choice(
       alias(valueIdentifier($), $.plain_value),
-      $.plain_value,
+      custom ? alias($._custom_plain_value, $.plain_value) : $.plain_value,
       hashValue($, declaration),
       '#',
       declaration ? alias($._declaration_integer_value, $.integer_value) : $.integer_value,
       declaration ? alias($._declaration_float_value, $.float_value) : $.float_value,
       $.string_value,
-      $.grid_value,
+      ...containers,
       binaryExpression,
-      $.parenthesized_value,
-      declaration ? alias($._declaration_call_expression, $.call_expression) : $.call_expression,
       declaration ? prec.dynamic(4, $.url_value) : $.url_value,
-      $.important,
-      prec.dynamic(-1, alias(choice($._value_dot, $._value_ampersand, $._value_asterisk, '=', '?', valueAt, '|', '^', '$', '~', '<', '>', '+', valueSlash, '`', token(prec(-1, nonAsciiDelimiter))), $.plain_value)),
+      ...(custom ? [alias(token(prec(-2, '-')), $.plain_value)] : declaration ? [] : [$.important]),
+      prec.dynamic(-1, alias(choice($._value_dot, $._value_ampersand, $._value_asterisk, '=', '?', valueAt, '|', '^', '$', '~', '<', '>', '+', custom ? $._custom_slash : valueSlash, '`', token(prec(-1, nonAsciiDelimiter))), $.plain_value)),
       alias(token(prec(-1, '%')), $.plain_value),
       alias(token(prec(-1, ':')), $.plain_value),
     )),
@@ -1230,6 +1365,10 @@ function arithmeticOperator($) {
 
 function valueSequence($) {
   return repeat(choice(',', ';', $._value));
+}
+
+function customNestedValues($) {
+  return repeat(choice(',', ';', '!', $.important, alias($._custom_value_braced, $.at_rule_braced), $._custom_nested_value));
 }
 
 function pseudoArgument($) {

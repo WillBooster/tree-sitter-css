@@ -518,6 +518,7 @@ a { --x: attr(foo type(< number>), 0); }
               (function_name)
               (arguments
                 (plain_value)
+                (plain_value)
                 (plain_value)))
             (integer_value)))))))
 
@@ -609,7 +610,10 @@ a {
     (block
       (declaration
         (property_name)
-        (plain_value))
+        (plain_value)
+        (binary_expression
+          (plain_value)
+          (plain_value)))
       (declaration
         (property_name)
         (url_value))
@@ -623,11 +627,11 @@ Multiline strings preserve following declarations and rules
 =========================
 
 a {
-  content: "x
+  content: "x\
 ";
-  --single: 'x
+  --single: 'x\
 ';
-  --parts: "x
+  --parts: "x\
 y";
   color: red;
 }
@@ -636,26 +640,49 @@ d:hover {}
 ---
 
 (stylesheet
-  (rule_set (selectors (tag_name))
+  (rule_set
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (string_value (string_content)))
-      (declaration (property_name) (string_value (string_content)))
-      (declaration (property_name) (string_value (string_content) (string_content)))
-      (declaration (property_name) (plain_value))))
-  (rule_set (selectors (pseudo_class_selector (tag_name) (class_name (identifier)))) (block)))
+      (declaration
+        (property_name)
+        (string_value
+          (string_content)
+          (escape_sequence)))
+      (declaration
+        (property_name)
+        (string_value
+          (string_content)
+          (escape_sequence)))
+      (declaration
+        (property_name)
+        (string_value
+          (string_content)
+          (escape_sequence)
+          (string_content)))
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name
+          (identifier))))
+    (block)))
 
 =========================
 Quotes and backslashes embedded in plain values preserve token boundaries
 =========================
 
 a {
-  --quoted: foo";
-  --single: foo';
-  --equal: foo=";
-  --slash: /"foo;
-  --numeric: 1px";
+  --quoted: foo\";
+  --single: foo\';
+  --equal: foo=\";
+  --slash: /\"foo;
+  --numeric: 1px\";
   --identifier: _2foo"/*";
-  --backslash: foo\;
+  --backslash: foo\\;
 }
 b {}
 c { value: foo\}; } d {}
@@ -667,8 +694,8 @@ c { value: foo\}; } d {}
     (block
       (declaration (property_name) (plain_value))
       (declaration (property_name) (plain_value))
-      (declaration (property_name) (plain_value))
-      (declaration (property_name) (plain_value))
+      (declaration (property_name) (plain_value) (plain_value) (plain_value))
+      (declaration (property_name) (plain_value) (plain_value))
       (declaration (property_name) (integer_value) (plain_value))
       (declaration (property_name) (plain_value) (string_value (string_content)))
       (declaration (property_name) (plain_value))))
@@ -681,9 +708,9 @@ Slash-containing plain values preserve following multiline strings
 =========================
 
 a {
-  x: foo//bar "x
+  x: foo//bar "x\
 /*"; color: red;
-  y: foo//bar 'x
+  y: foo//bar 'x\
 /*'; color: blue;
 }
 
@@ -691,12 +718,29 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value) (string_value (string_content) (string_content)))
-      (declaration (property_name) (plain_value))
-      (declaration (property_name) (plain_value) (string_value (string_content) (string_content)))
-      (declaration (property_name) (plain_value)))))
+      (declaration
+        (property_name)
+        (plain_value)
+        (string_value
+          (string_content)
+          (escape_sequence)
+          (string_content)))
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (plain_value)
+        (string_value
+          (string_content)
+          (escape_sequence)
+          (string_content)))
+      (declaration
+        (property_name)
+        (plain_value)))))
 
 =========================
 Escaped backslashes preserve following block comments
@@ -903,3 +947,29 @@ a {
 --------------------------------------------------------------------------------
 
 (ERROR)
+
+=========================
+Function bodies contain local custom declarations
+=========================
+
+@function --sample() {
+  --value:red { color: red };
+  @media screen { --value:blue {}; }
+  result: var(--value);
+}
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (at_rule_value)
+    (at_rule_parenthesized)
+    (block
+      (declaration (property_name) (plain_value)
+        (block_value (at_rule_value) (at_rule_delimiter) (at_rule_value)))
+      (media_statement (keyword_query)
+        (block
+          (declaration (property_name) (plain_value) (block_value))))
+      (declaration (property_name)
+        (call_expression (function_name) (arguments (plain_value)))))))

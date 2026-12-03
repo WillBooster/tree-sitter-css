@@ -61,7 +61,11 @@ while IFS= read -r grammar; do
   script/tree-sitter generate "$grammar/grammar.js"
   name=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).name)' "$grammar/src/grammar.json")
   profile="$workspace/$name.json"
-  script/tree-sitter profile --grammar-path "$grammar" --output "$profile" "${training[@]}"
+  grammar_training=("${training[@]}")
+  if [[ $grammar != . ]]; then
+    grammar_training=(--corpus "$root/$grammar/test/corpus")
+  fi
+  script/tree-sitter profile --grammar-path "$grammar" --output "$profile" "${grammar_training[@]}"
   script/tree-sitter generate "$grammar/grammar.js" --profile "$profile"
   if [[ ${1:-} == --build-wasm ]]; then
     script/tree-sitter build --wasm --optimization z "$grammar"
