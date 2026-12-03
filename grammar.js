@@ -13,6 +13,9 @@ const selectorFunctionName = choice('has', 'not', 'is', 'where', 'host', 'host-c
 const valueSlash = token(prec(-2, '/'));
 const openingBracket = token(prec(1, '['));
 const gluedSlashPairs = token.immediate(/(?:\/\/)+/);
+// Dynamic precedence sums over a subtree, and calls and URLs in a value add to it, so a rule list's custom
+// declaration takes a penalty no realistic rule can match to lose to the rule_set its source also forms.
+const rootDeclarationPenalty = -1_000_000;
 const attributeMatchOperator = choice('=', '~=', '^=', '|=', '*=', '$=');
 const cssEscape = /\\(?:[0-9a-fA-F]{1,6}(?:[ \t\n\f]|\r\n?)?|[^0-9a-fA-F\n\r\f])/;
 const genericNameCharacter = choice(/[-\w\u0080-\u{10FFFF}]/u, cssEscape);
@@ -1238,7 +1241,7 @@ function declarationValue($, final = false, root = false) {
       choice(seq(components(value), optional(priority)), priority),
       endOfValue,
     ),
-    prec.dynamic(root ? -2 : 0, seq(
+    prec.dynamic(root ? rootDeclarationPenalty : 0, seq(
       alias(root ? $._custom_property_component : $._custom_property_name, $.property_name),
       optional($._descendant_combinator),
       ':',

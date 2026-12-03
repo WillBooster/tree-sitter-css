@@ -417,6 +417,7 @@ Double-hyphen type selectors
 a { --foo { color: red } & --foo:hover { color: red } }
 @scope (.root) { --foo:hover { color: red } }
 @scope foo { --foo:hover { color: red } }
+--foo:lang(en):dir(rtl) { color: red }
 
 ---
 
@@ -491,7 +492,24 @@ a { --foo { color: red } & --foo:hover { color: red } }
         (block
           (declaration
             (property_name)
-            (plain_value)))))))
+            (plain_value))))))
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (pseudo_class_selector
+          (tag_name)
+          (class_name
+            (identifier))
+          (arguments
+            (tag_name)))
+        (class_name
+          (identifier))
+        (arguments
+          (tag_name))))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)))))
 
 =========================
 Digits after class-name escapes
