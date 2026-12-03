@@ -26,10 +26,8 @@ const nameStart = choice(/[a-zA-Z_]/, nonAsciiNameStart);
 // The non-ASCII code points that `nonAsciiNameStart` excludes, which CSS tokenizes as delimiters.
 const nonAsciiDelimiter = /[\u0080-\u00B6\u00B8-\u00BF\u00D7\u00F7\u037E\u2000-\u200B\u200E-\u203E\u2041-\u206F\u2190-\u2BFF\u2FF0-\u3000\uE000-\uF8FF\uFDD0-\uFDEF\uFFFE\uFFFF]/u;
 const nameContinue = choice(nameStart, /[0-9-]/);
-const idName = seq(
-  choice('--', seq(optional('-'), choice(nameStart, cssEscape))),
-  repeat(choice(nameContinue, cssEscape)),
-);
+const idNameStart = choice('--', seq(optional('-'), choice(nameStart, cssEscape)));
+const idName = seq(idNameStart, repeat(choice(nameContinue, cssEscape)));
 
 // A lone `@` token would be the only conflict-free `@` token, which drops at-keywords from the error-recovery lexer
 // so that an at-rule after an error is swallowed; spanning the at-keyword name and losing to it keeps them there.
@@ -1170,7 +1168,8 @@ module.exports = grammar({
     // Outranks js_comment, which CSS lacks, so that `//` in a custom property value is two value tokens.
     _custom_slash: _ => token('/'),
 
-    _custom_plain_value: _ => token(choice(idName, /<[a-zA-Z-]+>\+?/)),
+    // CSS preprocessing turns a raw NUL into U+FFFD, a name code point.
+    _custom_plain_value: _ => token(choice(seq(idNameStart, repeat(choice(nameContinue, cssEscape, '\0'))), /<[a-zA-Z-]+>\+?/)),
 
     // Plain values in generic pseudo arguments end at selector delimiters, so that compound and namespaced selectors
     // such as `a.b:hover` and `svg|a` keep their selector interpretation.
