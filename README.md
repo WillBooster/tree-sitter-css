@@ -14,8 +14,7 @@ to its authors and contributors. This is not an official release of that project
 
 This fork is based on upstream's version 0.23.2 grammar and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's own ABI
-number (`0x5742000e`) and requires that fork's runtime 26.3.0 or newer compatible `26.x` releases, which lex its large
-lex table on their fast paths. Upstream's tree-sitter runtime and WillBooster runtimes prior to 23.1.0 reject the ABI, and newer fork runtimes with a different minimum grammar ABI require a regenerated grammar. This grammar accepts keyframe selectors with fractional percentages or comma-separated lists, which upstream 0.23.2
+number (`0x5742000e`) and is generated and tested with that fork's 26.3.0 release. Upstream's tree-sitter runtime and WillBooster runtimes prior to 23.1.0 reject the ABI, and newer fork runtimes with a different minimum grammar ABI require a regenerated grammar. This grammar accepts keyframe selectors with fractional percentages or comma-separated lists, which upstream 0.23.2
 rejects. Attribute selectors accept the case-insensitive `i`/`I` and case-sensitive `s`/`S` flags.
 Imports expose optional layer assignment and support conditions before media queries.
 `@layer` statements expose their names as `layer_name` nodes, as imports do; a prelude that is not a list of layer names, such as `@layer initial;`, stays a generic `at_rule`.
@@ -101,8 +100,8 @@ parser.setLanguage(await Language.load(css));
 
 The package also ships `grammar.js` and the node types in `src/node-types.json`.
 
-In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-css) and upgrade
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) to `26.3.0` in the same change. Because the
+In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-css) and the tested
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime, version `26.3.0`. Because the
 grammar crate depends only on `tree-sitter-language`, Cargo does not constrain the runtime version automatically:
 
 ```sh
