@@ -34,7 +34,7 @@ const idName = seq(idNameStart, repeat(choice(nameContinue, cssEscape)));
 // so that an at-rule after an error is swallowed; spanning the at-keyword name and losing to it keeps them there.
 const valueAt = token(prec(-1, seq('@', optional(idName))));
 
-const urlOpening = seq(/[uU][rR][lL]/, '(', /[ \t\n\r\f]*/);
+const urlOpening = seq(/url/i, '(', /[ \t\n\r\f]*/);
 const urlCharacter = choice(/[^\x01-\x20\x7F"'()\\]/, cssEscape);
 const unquotedUrl = seq(urlOpening, repeat(urlCharacter), /[ \t\n\r\f]*/, ')');
 const invalidUrlCharacter = /[\x01-\x08\x0B\x0E-\x1F\x7F(]|\\[\n\r\f]/;
@@ -374,7 +374,7 @@ module.exports = grammar({
         alias(cssKeyword('@keyframes'), '@keyframes'),
         alias(choice(
           cssKeyword('@-webkit-keyframes'),
-          /@[-a-zA-Z]+[kK][eE][yY][fF][rR][aA][mM][eE][sS]/,
+          /@[-a-z]+keyframes/i,
         ), $.at_keyword),
       ),
       alias($._keyframes_name, $.keyframes_name),
@@ -761,8 +761,8 @@ module.exports = grammar({
 
 
     _nth_functional_notation: $ => choice(
-      /[+-]?\d*[nN][\t\n\f\r ]*[+-][\t\n\f\r ]*\d+/,
-      seq(/[+-]?\d*[nN]/, optional(seq(
+      /[+-]?\d*n[\t\n\f\r ]*[+-][\t\n\f\r ]*\d+/i,
+      seq(/[+-]?\d*n/i, optional(seq(
         optional($._descendant_combinator),
         choice(/[+-]\d+/, seq(choice('+', '-'), optional($._descendant_combinator), /\d+/)),
       ))),
@@ -805,7 +805,7 @@ module.exports = grammar({
     important: _ => token(seq(
       '!',
       repeat(choice(/[ \t\n\r\f]+/, blockComment())),
-      /[iI][mM][pP][oO][rR][tT][aA][nN][tT]/,
+      /important/i,
     )),
 
     _query: $ => choice(
@@ -1417,7 +1417,7 @@ function plainValue(selectorDelimiters = '') {
 }
 
 function cssKeyword(word) {
-  return token(new RegExp(word.replace(/[a-z]/g, letter => `[${letter}${letter.toUpperCase()}]`)));
+  return token(new RegExp(word, 'i'));
 }
 
 /** @param {RuleOrLiteral} prefix */

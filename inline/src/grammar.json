@@ -358,7 +358,8 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[lL][aA][yY][eE][rR]"
+        "value": "layer",
+        "flags": "i"
       }
     },
     "layer_name": {
@@ -857,7 +858,8 @@
             "type": "TOKEN",
             "content": {
               "type": "PATTERN",
-              "value": "[sS][rR][cC]"
+              "value": "src",
+              "flags": "i"
             }
           },
           "named": true,
@@ -952,7 +954,8 @@
             "type": "TOKEN",
             "content": {
               "type": "PATTERN",
-              "value": "[uU][rR][lL]"
+              "value": "url",
+              "flags": "i"
             }
           },
           "named": true,
@@ -1263,7 +1266,8 @@
                 "type": "TOKEN",
                 "content": {
                   "type": "PATTERN",
-                  "value": "@[kK][eE][yY][fF][rR][aA][mM][eE][sS]"
+                  "value": "@keyframes",
+                  "flags": "i"
                 }
               },
               "named": false,
@@ -1278,12 +1282,14 @@
                     "type": "TOKEN",
                     "content": {
                       "type": "PATTERN",
-                      "value": "@-[wW][eE][bB][kK][iI][tT]-[kK][eE][yY][fF][rR][aA][mM][eE][sS]"
+                      "value": "@-webkit-keyframes",
+                      "flags": "i"
                     }
                   },
                   {
                     "type": "PATTERN",
-                    "value": "@[-a-zA-Z]+[kK][eE][yY][fF][rR][aA][mM][eE][sS]"
+                    "value": "@[-a-z]+keyframes",
+                    "flags": "i"
                   }
                 ]
               },
@@ -1399,14 +1405,16 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[fF][rR][oO][mM]"
+        "value": "from",
+        "flags": "i"
       }
     },
     "to": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[tT][oO]"
+        "value": "to",
+        "flags": "i"
       }
     },
     "supports_statement": {
@@ -1452,35 +1460,40 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "@[cC][oO][nN][tT][aA][iI][nN][eE][rR]"
+        "value": "@container",
+        "flags": "i"
       }
     },
     "_style_keyword": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[sS][tT][yY][lL][eE]"
+        "value": "style",
+        "flags": "i"
       }
     },
     "_query_and": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[aA][nN][dD]"
+        "value": "and",
+        "flags": "i"
       }
     },
     "_query_or": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[oO][rR]"
+        "value": "or",
+        "flags": "i"
       }
     },
     "_query_not": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[nN][oO][tT]"
+        "value": "not",
+        "flags": "i"
       }
     },
     "container_statement": {
@@ -1746,7 +1759,8 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "@[lL][aA][yY][eE][rR]"
+        "value": "@layer",
+        "flags": "i"
       }
     },
     "layer_statement": {
@@ -1948,14 +1962,16 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "@[sS][cC][oO][pP][eE]"
+        "value": "@scope",
+        "flags": "i"
       }
     },
     "_scope_to": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[tT][oO]"
+        "value": "to",
+        "flags": "i"
       }
     },
     "scope_statement": {
@@ -2367,7 +2383,8 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "@[fF][uU][nN][cC][tT][iI][oO][nN]"
+        "value": "@function",
+        "flags": "i"
       }
     },
     "at_rule": {
@@ -3722,7 +3739,8 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[uU][rR][lL]"
+                      "value": "url",
+                      "flags": "i"
                     },
                     {
                       "type": "STRING",
@@ -6120,7 +6138,8 @@
                   "type": "TOKEN",
                   "content": {
                     "type": "PATTERN",
-                    "value": "[eE][vV][eE][nN]"
+                    "value": "even",
+                    "flags": "i"
                   }
                 },
                 "named": true,
@@ -6132,7 +6151,8 @@
                   "type": "TOKEN",
                   "content": {
                     "type": "PATTERN",
-                    "value": "[oO][dD][dD]"
+                    "value": "odd",
+                    "flags": "i"
                   }
                 },
                 "named": true,
@@ -6177,7 +6197,8 @@
                       "type": "TOKEN",
                       "content": {
                         "type": "PATTERN",
-                        "value": "[oO][fF]"
+                        "value": "of",
+                        "flags": "i"
                       }
                     },
                     "named": false,
@@ -6728,14 +6749,16 @@
       "members": [
         {
           "type": "PATTERN",
-          "value": "[+-]?\\d*[nN][\\t\\n\\f\\r ]*[+-][\\t\\n\\f\\r ]*\\d+"
+          "value": "[+-]?\\d*n[\\t\\n\\f\\r ]*[+-][\\t\\n\\f\\r ]*\\d+",
+          "flags": "i"
         },
         {
           "type": "SEQ",
           "members": [
             {
               "type": "PATTERN",
-              "value": "[+-]?\\d*[nN]"
+              "value": "[+-]?\\d*n",
+              "flags": "i"
             },
             {
               "type": "CHOICE",
@@ -9820,7 +9843,8 @@
           },
           {
             "type": "PATTERN",
-            "value": "[iI][mM][pP][oO][rR][tT][aA][nN][tT]"
+            "value": "important",
+            "flags": "i"
           }
         ]
       }
@@ -14803,7 +14827,8 @@
               "members": [
                 {
                   "type": "PATTERN",
-                  "value": "[uU][rR][lL]"
+                  "value": "url",
+                  "flags": "i"
                 },
                 {
                   "type": "STRING",
@@ -14859,7 +14884,8 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[uU][rR][lL]"
+                      "value": "url",
+                      "flags": "i"
                     },
                     {
                       "type": "STRING",
