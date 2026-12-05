@@ -14,16 +14,28 @@ fi
 # Moving a pin requires running this script without --check to update the list. The checkouts under
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
 # The hosts occasionally answer with a server error, so each fetch is retried in place.
+# Optional paths limit blob downloads and the checkout to the selected sources.
 clone() {
-  local dir=examples/$1
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
+  local dir=examples/$1 url=$2 commit=$3
+  shift 3
+  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ||
+    $(git -C "$dir" sparse-checkout list 2> /dev/null) != "$(printf '%s\n' "$@")" ]]; then
     if [[ ! -d $dir/.git ]]; then
       rm -rf "$dir"
       git init -q "$dir"
     fi
+    if [[ $# -gt 0 ]]; then
+      git -C "$dir" config remote.origin.url "$url"
+    fi
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "$2" "$3"; then
+      if [[ $# -eq 0 ]]; then
+        git -C "$dir" sparse-checkout disable &&
+          git -C "$dir" fetch -q --depth=1 "$url" "$commit" &&
+          git -C "$dir" checkout -q -f --detach "$commit" && break
+      elif git -C "$dir" sparse-checkout set --no-cone -- "$@" &&
+        git -C "$dir" fetch -q --depth=1 --filter=blob:none origin "$commit" &&
+        git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -31,7 +43,6 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$3"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -45,6 +56,12 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 clone wordpress https://github.com/WordPress/WordPress ba9e7f97f08a7fbb88fbfa35641bcc230500b37a
 clone bootstrap https://github.com/twbs/bootstrap 25aa8cc0b32f0d1a54be575347e6d84b70b1acd7
 clone bulma https://github.com/jgthms/bulma e133d45b7a829b278d2613cd0591b793f2f69f13
+clone open-props https://github.com/argyleink/open-props f39ab7c377a0e047f930982e3611bbc95254a260 \
+  /src/extra/ # MIT
+clone vscode https://github.com/microsoft/vscode 104de4e6660324b91ba796d486f0bbf3bd984d16 \
+  '/src/vs/workbench/browser/parts/**/*.css' # MIT
+clone scalar https://github.com/scalar/scalar d03d759260c804ec290729d2c72b75db0481b96c \
+  /packages/themes/src/style.css /packages/themes/src/base/ /packages/themes/src/presets/ # MIT
 
 files=$(mktemp)
 output=$(mktemp)
