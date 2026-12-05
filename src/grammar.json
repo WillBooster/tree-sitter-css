@@ -1278,7 +1278,8 @@
                   },
                   {
                     "type": "PATTERN",
-                    "value": "@[-a-zA-Z]+[kK][eE][yY][fF][rR][aA][mM][eE][sS]"
+                    "value": "@[-a-z]+keyframes",
+                    "flags": "i"
                   }
                 ]
               },
@@ -3728,7 +3729,8 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[uU][rR][lL]"
+                      "value": "url",
+                      "flags": "i"
                     },
                     {
                       "type": "STRING",
@@ -6737,14 +6739,16 @@
       "members": [
         {
           "type": "PATTERN",
-          "value": "[+-]?\\d*[nN][\\t\\n\\f\\r ]*[+-][\\t\\n\\f\\r ]*\\d+"
+          "value": "[+-]?\\d*n[\\t\\n\\f\\r ]*[+-][\\t\\n\\f\\r ]*\\d+",
+          "flags": "i"
         },
         {
           "type": "SEQ",
           "members": [
             {
               "type": "PATTERN",
-              "value": "[+-]?\\d*[nN]"
+              "value": "[+-]?\\d*n",
+              "flags": "i"
             },
             {
               "type": "CHOICE",
@@ -9829,7 +9833,8 @@
           },
           {
             "type": "PATTERN",
-            "value": "[iI][mM][pP][oO][rR][tT][aA][nN][tT]"
+            "value": "important",
+            "flags": "i"
           }
         ]
       }
@@ -14812,7 +14817,8 @@
               "members": [
                 {
                   "type": "PATTERN",
-                  "value": "[uU][rR][lL]"
+                  "value": "url",
+                  "flags": "i"
                 },
                 {
                   "type": "STRING",
@@ -14868,7 +14874,8 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[uU][rR][lL]"
+                      "value": "url",
+                      "flags": "i"
                     },
                     {
                       "type": "STRING",
