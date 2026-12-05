@@ -60,6 +60,8 @@ clone open-props https://github.com/argyleink/open-props f39ab7c377a0e047f930982
   /src/extra/ # MIT
 clone vscode https://github.com/microsoft/vscode 104de4e6660324b91ba796d486f0bbf3bd984d16 \
   '/src/vs/workbench/browser/parts/**/*.css' # MIT
+clone scalar https://github.com/scalar/scalar d03d759260c804ec290729d2c72b75db0481b96c \
+  /packages/themes/src/style.css /packages/themes/src/base/ /packages/themes/src/presets/ # MIT
 
 files=$(mktemp)
 output=$(mktemp)
