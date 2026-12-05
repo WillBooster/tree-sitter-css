@@ -1417,7 +1417,7 @@ function plainValue(selectorDelimiters = '') {
 }
 
 function cssKeyword(word) {
-  return token(new RegExp(word.replace(/[a-z]/g, letter => `[${letter}${letter.toUpperCase()}]`)));
+  return token(new RegExp(word, 'i'));
 }
 
 /** @param {RuleOrLiteral} prefix */
