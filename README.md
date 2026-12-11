@@ -115,6 +115,18 @@ parser.set_language(&tree_sitter_css::LANGUAGE.into())?;
 let tree = parser.parse(".foo {\n  color: red;\n}\n").unwrap();
 ```
 
+### Native release optimization
+
+Native Rust release builds (optimization level 2 or 3) on macOS and Linux use Clang with the bundled profile to optimize
+the stylesheet and inline declaration grammars with `-Os` when the matching `llvm-profdata` tool is available. Set
+`TREE_SITTER_NATIVE_PGO=1` to require the optimization, or `TREE_SITTER_NATIVE_PGO=0` to disable it. Debug builds,
+cross-compilation, Wasm targets, custom CFLAGS, and explicitly selected non-Clang compilers retain the standard build.
+`LLVM_PROFDATA` can specify the matching profile converter.
+
+To refresh the profile, run `script/train-native-pgo <runtime-checkout> <language> <input-file>...` with a
+WillBooster/tree-sitter checkout containing the native PGO trainer. Use language symbol suffixes `css`, `css_inline`.
+Train on representative input and evaluate performance on separate files.
+
 ## Development
 
 ```sh

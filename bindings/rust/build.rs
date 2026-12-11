@@ -1,3 +1,5 @@
+mod native_pgo;
+
 fn main() {
     let mut c_config = cc::Build::new();
     c_config
@@ -18,12 +20,16 @@ fn main() {
     }
 
     for directory in ["src", "inline/src"] {
-        let src = std::path::Path::new(directory);
+        c_config.include(directory);
         println!("cargo:rerun-if-changed={directory}");
-        c_config.include(src);
-        for name in ["parser.c", "scanner.c"] {
-            let path = src.join(name);
-            c_config.file(path);
+    }
+    for (directory, language) in [("src", "css"), ("inline/src", "css_inline")] {
+        let src = std::path::Path::new(directory);
+        let sources = [src.join("parser.c"), src.join("scanner.c")];
+        let profile =
+            std::path::PathBuf::from(format!("bindings/rust/native-pgo-{language}.proftext"));
+        if !native_pgo::add_objects(&mut c_config, &sources, "s", &profile) {
+            c_config.files(&sources);
         }
     }
 
