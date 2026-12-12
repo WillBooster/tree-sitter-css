@@ -14,7 +14,7 @@ to its authors and contributors. This is not an official release of that project
 
 This fork is based on upstream's version 0.23.2 grammar and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's own ABI
-number (`0x57420015`) and is generated and tested with that fork's 33.4.0 release. Upstream's tree-sitter runtime and WillBooster runtimes prior to 33.4.0 reject the ABI, and newer fork runtimes with a different minimum grammar ABI require a regenerated grammar. This grammar accepts keyframe selectors with fractional percentages or comma-separated lists, which upstream 0.23.2
+number (`0x57420015`) and is generated and tested with that fork's 34.0.0 release. Upstream's tree-sitter runtime and WillBooster runtimes prior to 33.4.0 reject the ABI, and newer fork runtimes with a different minimum grammar ABI require a regenerated grammar. This grammar accepts keyframe selectors with fractional percentages or comma-separated lists, which upstream 0.23.2
 rejects. Attribute selectors accept the case-insensitive `i`/`I` and case-sensitive `s`/`S` flags.
 Imports expose optional layer assignment and support conditions before media queries.
 `@layer` statements expose their names as `layer_name` nodes, as imports do; a prelude that is not a list of layer names, such as `@layer initial;`, stays a generic `at_rule`.
@@ -51,7 +51,8 @@ projects yields a correct tree, other valid code yields a correct tree or one wi
 input parses without crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or
 `MISSING` nodes. No queries (highlights, locals, injections, tags) are shipped. Node types, field names, and the trees
 that error recovery produces may change; such changes are released as new major versions.
-Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, `odd`, `url`, and the names of
+Unquoted URL values in declarations accept CSS escapes in both the function name and the address.
+Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, `odd`, and the names of
 `@keyframes`, `@container`, `@layer`, and `@scope`, are recognized only when spelled without CSS escapes; an escaped
 spelling such as `\61nd` may produce an error. Escapes in identifiers, selectors, strings, and other values are
 supported.
@@ -59,7 +60,7 @@ supported.
 ## Usage
 
 The npm package ships `tree-sitter-css.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) (tested with version 33.4.0), which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) (tested with version 34.0.0), which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -101,11 +102,11 @@ parser.setLanguage(await Language.load(css));
 The package also ships `grammar.js` and the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-css) and the tested
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime, version `33.4.0`. Because the
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime, version `34.0.0`. Because the
 grammar crate depends only on `tree-sitter-language`, Cargo does not constrain the runtime version automatically:
 
 ```sh
-cargo add willbooster-tree-sitter@=33.4.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@=34.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-css --rename tree-sitter-css
 ```
 

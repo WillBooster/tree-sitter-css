@@ -2,6 +2,7 @@
 #define TREE_SITTER_CSS_LEXER_H_
 
 #include "tree_sitter/parser.h"
+#include "tokenTypes.h"
 #include <wctype.h>
 
 typedef enum { PROBE_GAP, PROBE_PREFIX, PROBE_PLAIN, PROBE_HASH, PROBE_NAME } ProbeContext;
@@ -14,6 +15,8 @@ static void scan_quoted_component(TSLexer *lexer);
 static bool is_probe_cursor(ProbeContext context, int32_t character);
 static ProbeContext probe_character_context(ProbeContext context, int32_t character);
 static bool scan_plain_slash_prefix(TSLexer *lexer);
+static bool scan_block_extra(TSLexer *lexer);
+static bool finish_block_extra(TSLexer *lexer);
 static bool scan_comment_body(TSLexer *lexer);
 static void skip_line_comment(TSLexer *lexer);
 static bool is_selector_prefix(int32_t character);
@@ -22,7 +25,7 @@ static bool is_name_character(int32_t character);
 static bool is_name_start(int32_t character);
 
 
-static bool scan_unquoted_url_tail(TSLexer *lexer);
+static bool scan_unquoted_url_tail(TSLexer *lexer, bool require_double_slash);
 static bool scan_plain_value_tail(TSLexer *lexer);
 static bool scan_plain_slash_tail(TSLexer *lexer);
 static bool is_plain_value_character(int32_t character);
@@ -76,7 +79,8 @@ static bool scan_probe_component(TSLexer *lexer, bool *stop, ProbeContext *conte
 static void scan_probe_slash(TSLexer *lexer, ProbeContext *context, ProbeContext *memo_context) {
     advance(lexer);
     if (lexer->lookahead == '*') {
-        scan_comment_body(lexer);
+        advance(lexer);
+        lexer->scan_block_comment(lexer, 0);
         if (*context != PROBE_HASH) *context = PROBE_GAP;
         *memo_context = *context;
         return;
@@ -149,6 +153,36 @@ static bool scan_plain_slash_prefix(TSLexer *lexer) {
         (lexer->lookahead >= 'A' && lexer->lookahead <= 'Z');
 }
 
+static bool scan_name_character(TSLexer *lexer, int32_t *character) {
+    *character = lexer->lookahead;
+    if (*character == '\\') return scan_decoded_escape(lexer, character);
+    advance(lexer);
+    return true;
+}
+
+static bool scan_block_extra(TSLexer *lexer) {
+    if (lexer->lookahead != '/') return false;
+    advance(lexer);
+    if (lexer->lookahead != '*') return false;
+    if (!scan_comment_body(lexer) && is_eof(lexer)) return false;
+    return finish_block_extra(lexer);
+}
+
+static bool recover_block_extra(TSLexer *lexer, const bool *valid_symbols) {
+    return valid_symbols[COMMENT] && !is_eof(lexer) && finish_block_extra(lexer);
+}
+
+static bool finish_block_extra(TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    lexer->result_symbol = COMMENT;
+    return true;
+}
+
+static bool scan_separator_comment(TSLexer *lexer) {
+    advance(lexer);
+    return scan_comment_body(lexer);
+}
+
 static bool scan_comment_body(TSLexer *lexer) {
     if (lexer->lookahead == '/') {
         skip_line_comment(lexer);
@@ -158,7 +192,8 @@ static bool scan_comment_body(TSLexer *lexer) {
         return false;
     }
     advance(lexer);
-    return lexer->scan_block_comment(lexer, 0) != TSBlockCommentUnterminated;
+    return lexer->scan_block_comment(lexer, TSCommentStopLF | TSCommentStopCR | TSCommentStopFF) !=
+           TSBlockCommentUnterminated;
 }
 
 static void skip_line_comment(TSLexer *lexer) {
@@ -194,12 +229,24 @@ static bool is_name_start(int32_t character) {
     return set_contains(ranges, sizeof(ranges) / sizeof(ranges[0]), character);
 }
 
-static bool scan_unquoted_url_tail(TSLexer *lexer) {
+static bool scan_unquoted_url(TSLexer *lexer, bool require_double_slash) {
+    for (const char *p = "url"; *p; p++) {
+        int32_t character;
+        if (is_eof(lexer) || !scan_name_character(lexer, &character) || keyword_character(character) != *p) return false;
+    }
+    return lexer->lookahead == '(' && scan_unquoted_url_tail(lexer, require_double_slash);
+}
+
+static bool scan_unquoted_url_tail(TSLexer *lexer, bool require_double_slash) {
+    bool slash = false;
+    bool double_slash = false;
     advance(lexer);
     while (is_css_whitespace(lexer->lookahead)) advance(lexer);
     while (lexer->lookahead != ')' && !is_css_whitespace(lexer->lookahead) && !is_eof(lexer)) {
         if ((lexer->lookahead > 0 && lexer->lookahead <= 0x20) || lexer->lookahead == 0x7F || lexer->lookahead == '\'' ||
             lexer->lookahead == '"' || lexer->lookahead == '(') return false;
+        double_slash |= slash && lexer->lookahead == '/';
+        slash = lexer->lookahead == '/';
         if (lexer->lookahead != '\\') {
             advance(lexer);
             continue;
@@ -207,7 +254,7 @@ static bool scan_unquoted_url_tail(TSLexer *lexer) {
         if (!scan_escape(lexer)) return false;
     }
     while (is_css_whitespace(lexer->lookahead)) advance(lexer);
-    return lexer->lookahead == ')';
+    return lexer->lookahead == ')' && (!require_double_slash || double_slash);
 }
 
 static bool scan_plain_value_tail(TSLexer *lexer) {
@@ -280,8 +327,12 @@ static bool is_unit_character(int32_t character) {
     return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || character == '%';
 }
 
+static bool is_css_line_break(int32_t character) {
+    return character == '\n' || character == '\r' || character == '\f';
+}
+
 static bool is_css_whitespace(int32_t character) {
-    return character == ' ' || character == '\t' || character == '\n' || character == '\r' || character == '\f';
+    return character == ' ' || character == '\t' || is_css_line_break(character);
 }
 
 // Match the ASCII `\s` used by the generated lexer for extras. It includes vertical tab, which CSS whitespace excludes.

@@ -5,7 +5,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "adjacent_sibling_selector",
@@ -858,7 +858,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "adjacent_sibling_selector",
@@ -1843,7 +1843,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "adjacent_sibling_selector",
@@ -2483,7 +2483,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "adjacent_sibling_selector",
@@ -2840,11 +2840,6 @@
     "fields": {}
   },
   {
-    "type": "url_value",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "!",
     "named": false
   },
@@ -3080,6 +3075,10 @@
   },
   {
     "type": "unit",
+    "named": true
+  },
+  {
+    "type": "url_value",
     "named": true
   },
   {

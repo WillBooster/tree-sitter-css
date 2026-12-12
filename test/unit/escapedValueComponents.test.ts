@@ -13,6 +13,7 @@ test.each(
     ['background', String.raw`url(x) no-repeat \9`, String.raw`\9`],
     ['b', String.raw`c(d) e \9`, String.raw`\9`],
     ['color', String.raw`r\65 d`, String.raw`r\65 d`],
+    ['--x', '\u3000 u\\72l(icon.svg)', '\u3000'],
     ['--x', String.raw`foo\;`, String.raw`foo\;`],
     ['--x', String.raw`foo\}`, String.raw`foo\}`],
     ['--x', String.raw`foo\{`, String.raw`foo\{`],
