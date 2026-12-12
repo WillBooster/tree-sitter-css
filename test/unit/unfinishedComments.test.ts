@@ -93,3 +93,16 @@ for (const [name, language, prefix, suffix] of [
     }
   );
 }
+
+test('keeps a URL and the next property when the comment after the URL is unfinished', () => {
+  const parser = new Parser().setLanguage(stylesheet);
+  const tree = parser.parse('a { background: url(https://x/a.svg) /* u\n display: block; }')!;
+  try {
+    expect(tree.rootNode.hasError).toBe(true);
+    expect(tree.rootNode.descendantsOfType('url_value').map((node) => node.text)).toEqual(['url(https://x/a.svg)']);
+    expect(tree.rootNode.descendantsOfType('declaration').at(-1)?.text).toBe('display: block;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

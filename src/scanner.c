@@ -75,6 +75,7 @@ static bool scan_block_extra(TSLexer *lexer);
 static bool finish_block_extra(TSLexer *lexer);
 static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering);
+static bool needs_property_recovery(TSLexer *lexer);
 static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_import_condition_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
@@ -267,15 +268,19 @@ static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool r
         lexer->result_symbol = CUSTOM_PROPERTY_NAME;
         return valid_symbols[CUSTOM_PROPERTY_NAME];
     }
-    if (!valid_symbols[RECOVERY_IDENTIFIER]) return false;
+    return valid_symbols[RECOVERY_IDENTIFIER] && needs_property_recovery(lexer);
+}
+
+static bool needs_property_recovery(TSLexer *lexer) {
     advance(lexer);
     bool newline = false;
     bool arithmetic = false;
     bool consumed_prefix = false;
     DeclarationGap gap = scan_declaration_gap(lexer, &newline, &arithmetic, &consumed_prefix, NO_HASH_GAP, false, false);
-    return gap == DECLARATION_COMPONENT && !consumed_prefix &&
-        (lexer->lookahead == '}' || lexer->lookahead == ';' ||
-         lexer->lookahead == '>' || lexer->lookahead == '@' || (lexer->lookahead == ':' && newline) || is_eof(lexer));
+    if (gap != DECLARATION_COMPONENT || consumed_prefix) return false;
+    return lexer->lookahead == '}' || lexer->lookahead == ';' || lexer->lookahead == '>' ||
+        lexer->lookahead == '@' || (lexer->lookahead == ':' && newline) || is_eof(lexer) ||
+        url_before_unfinished_comment(lexer);
 }
 
 static bool scan_import_condition_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -727,11 +732,9 @@ static bool can_continue_declaration(Scanner *scanner, TSLexer *lexer, uint32_t 
 }
 
 static bool scan_declaration_gap_token(TSLexer *lexer, const bool *valid_symbols, DeclarationGap gap, bool consumed_prefix) {
-    if (gap == DECLARATION_UNTERMINATED_COMMENT && !is_eof(lexer)) {
-        if (valid_symbols[UNFINISHED_COMMENT_BOUNDARY]) {
-            lexer->result_symbol = UNFINISHED_COMMENT_BOUNDARY;
-            return true;
-        }
+    if (gap == DECLARATION_UNTERMINATED_COMMENT && !is_eof(lexer) && valid_symbols[UNFINISHED_COMMENT_BOUNDARY]) {
+        lexer->result_symbol = UNFINISHED_COMMENT_BOUNDARY;
+        return true;
     }
     if (gap != DECLARATION_COMPONENT || consumed_prefix || lexer->lookahead != '{' || !valid_symbols[CUSTOM_PROPERTY_BLOCK_START]) return false;
     lexer->result_symbol = CUSTOM_PROPERTY_BLOCK_START;
