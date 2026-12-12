@@ -158,15 +158,8 @@ static bool scan_comment_body(TSLexer *lexer) {
         return false;
     }
     advance(lexer);
-    while (!is_eof(lexer)) {
-        bool star = lexer->lookahead == '*';
-        advance(lexer);
-        if (star && lexer->lookahead == '/') {
-            advance(lexer);
-            return true;
-        }
-    }
-    return false;
+    return lexer->scan_block_comment(lexer, TSCommentStopLF | TSCommentStopCR | TSCommentStopFF) !=
+           TSBlockCommentUnterminated;
 }
 
 static void skip_line_comment(TSLexer *lexer) {
