@@ -47,6 +47,10 @@ test.each([
   expect(parseGrowth(small, large, hasError)).toBeLessThan(18);
 });
 
+test.each(['>)/* x\n', '>) /* x\n'])('bounds repeated selector recovery for %j', { timeout: 60_000 }, (line) => {
+  expect(parseGrowth(line.repeat(128), line.repeat(512), true)).toBeLessThan(8);
+});
+
 test.each([
   ['descendant', '@scope (a ', '.b) {} .after {}'],
   ['trailing', '@scope (a ', ') {} .after {}'],
