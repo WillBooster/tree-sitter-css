@@ -27,10 +27,11 @@ test.each([
 
 test.each([
   ['a /* x\nb {}', 'descendant_selector'],
+  ['a /* x\n* > b {}', 'child_selector'],
   ['a, /* x\nb {}', 'selectors'],
   ['a > /* x\nb {}', 'child_selector'],
   ['p { a /* x\nb:hover {} }', 'descendant_selector'],
-])('keeps both type selectors in %s', (source, kind) => {
+])('keeps the complete selector in %s', (source, kind) => {
   const parser = new Parser().setLanguage(stylesheet);
   const tree = parser.parse(source)!;
   try {

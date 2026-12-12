@@ -46,13 +46,13 @@ static bool resume_selector_gap(TSLexer *lexer, const bool *valid_symbols, const
     while (is_unicode_whitespace(lexer->lookahead)) advance(lexer);
     int32_t first = lexer->lookahead;
     if (!select_gap_token(lexer, valid_symbols, true, true)) return false;
-    if (lexer->result_symbol != DESCENDANT_OP || !valid_symbols[UNFINISHED_SELECTOR_GAP]) return true;
+    if (lexer->result_symbol == COMBINATOR_GAP || !valid_symbols[UNFINISHED_SELECTOR_GAP]) return true;
     // A declaration can also look like a pseudo-class. Stop at the next comment so repeated openers cannot rescan a suffix.
     if (first != ']' && first != '{' && resumes_rule(lexer)) {
         lexer->result_symbol = UNFINISHED_SELECTOR_GAP;
         return true;
     }
-    if (!opener) return true;
+    if (!opener || lexer->result_symbol == OPERATOR_GAP) return true;
     lexer->mark_start(lexer, opener);
     lexer->mark_end_at(lexer, &end);
     lexer->result_symbol = COMMENT;
