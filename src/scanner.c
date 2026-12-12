@@ -446,7 +446,7 @@ static bool scan_layer_name_or_slash(TSLexer *lexer, const bool *valid_symbols) 
 
 static bool skip_rule_whitespace(TSLexer *lexer, const bool *valid_symbols) {
     bool any = false;
-    while (valid_symbols[RAW_AT_RULE_URL] ? is_regex_whitespace(lexer->lookahead) : is_unicode_whitespace(lexer->lookahead)) {
+    while ((valid_symbols[RAW_AT_RULE_URL] || valid_symbols[URL_VALUE]) ? is_regex_whitespace(lexer->lookahead) : is_unicode_whitespace(lexer->lookahead)) {
         any = true;
         skip(lexer);
     }
