@@ -95,7 +95,6 @@ module.exports = grammar({
     $._recovery_name,
     $._custom_property_block_start,
     $._custom_property_name,
-    $.comment,
   ],
 
   inline: $ => [

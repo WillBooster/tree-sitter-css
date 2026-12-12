@@ -13,7 +13,7 @@
 #define SYMBOL_COUNT 165
 #define ALIAS_COUNT 2
 #define TOKEN_COUNT 118
-#define EXTERNAL_TOKEN_COUNT 37
+#define EXTERNAL_TOKEN_COUNT 36
 #define FIELD_COUNT 0
 #define MAX_ALIAS_SEQUENCE_LENGTH 12
 #define MAX_RESERVED_WORD_SET_SIZE 0
@@ -5550,14 +5550,14 @@ static const TSLexerMode ts_lex_modes[] = {
   [0] = {.lex_state = 0, .lex_state_after_extra = 96, .external_lex_state = 1, .external_lex_state_after_extra = 1, .reserved_word_set_id = 0},
   [1] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 2, .external_lex_state_after_extra = 2, .reserved_word_set_id = 0},
   [2] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 22, .external_lex_state_after_extra = 22, .reserved_word_set_id = 0},
-  [3] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 30, .external_lex_state_after_extra = 30, .reserved_word_set_id = 0},
+  [3] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
   [4] = {.lex_state = 3, .lex_state_after_extra = 3, .external_lex_state = 5, .external_lex_state_after_extra = 5, .reserved_word_set_id = 0},
   [5] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 13, .external_lex_state_after_extra = 13, .reserved_word_set_id = 0},
   [6] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 21, .external_lex_state_after_extra = 21, .reserved_word_set_id = 0},
   [7] = {.lex_state = 2, .lex_state_after_extra = 33, .external_lex_state = 11, .external_lex_state_after_extra = 11, .reserved_word_set_id = 0},
   [8] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 25, .external_lex_state_after_extra = 25, .reserved_word_set_id = 0},
   [9] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 27, .external_lex_state_after_extra = 27, .reserved_word_set_id = 0},
-  [10] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 33, .external_lex_state_after_extra = 33, .reserved_word_set_id = 0},
+  [10] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 32, .external_lex_state_after_extra = 32, .reserved_word_set_id = 0},
   [11] = {.lex_state = 4, .lex_state_after_extra = 4, .external_lex_state = 9, .external_lex_state_after_extra = 9, .reserved_word_set_id = 0},
   [12] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 12, .external_lex_state_after_extra = 12, .reserved_word_set_id = 0},
   [13] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 17, .external_lex_state_after_extra = 17, .reserved_word_set_id = 0},
@@ -5584,10 +5584,10 @@ static const TSLexerMode ts_lex_modes[] = {
   [34] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 29, .external_lex_state_after_extra = 29, .reserved_word_set_id = 0},
   [35] = {.lex_state = 35, .lex_state_after_extra = 5, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
   [36] = {.lex_state = 32, .lex_state_after_extra = 5, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
-  [37] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 31, .external_lex_state_after_extra = 31, .reserved_word_set_id = 0},
-  [38] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 32, .external_lex_state_after_extra = 32, .reserved_word_set_id = 0},
-  [39] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 34, .external_lex_state_after_extra = 34, .reserved_word_set_id = 0},
-  [40] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 35, .external_lex_state_after_extra = 35, .reserved_word_set_id = 0},
+  [37] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 30, .external_lex_state_after_extra = 30, .reserved_word_set_id = 0},
+  [38] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 31, .external_lex_state_after_extra = 31, .reserved_word_set_id = 0},
+  [39] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 33, .external_lex_state_after_extra = 33, .reserved_word_set_id = 0},
+  [40] = {.lex_state = 1, .lex_state_after_extra = 97, .external_lex_state = 34, .external_lex_state_after_extra = 34, .reserved_word_set_id = 0},
   [41] = {.lex_state = 0, .lex_state_after_extra = 96, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
   [42] = {.lex_state = 34, .lex_state_after_extra = 57, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
 };
@@ -6144,7 +6144,6 @@ enum ts_external_scanner_symbol_identifiers {
   ts_external_token__recovery_name = 33,
   ts_external_token__custom_property_block_start = 34,
   ts_external_token__custom_property_name = 35,
-  ts_external_token_comment = 36,
 };
 
 static const TSSymbol ts_external_scanner_symbol_map[EXTERNAL_TOKEN_COUNT] = {
@@ -6184,10 +6183,9 @@ static const TSSymbol ts_external_scanner_symbol_map[EXTERNAL_TOKEN_COUNT] = {
   [ts_external_token__recovery_name] = sym__recovery_name,
   [ts_external_token__custom_property_block_start] = sym__custom_property_block_start,
   [ts_external_token__custom_property_name] = sym__custom_property_name,
-  [ts_external_token_comment] = sym_comment,
 };
 
-static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
+static const bool ts_external_scanner_states[35][EXTERNAL_TOKEN_COUNT] = {
   [1] = {
     [ts_external_token__descendant_operator] = true,
     [ts_external_token___error_recovery] = true,
@@ -6225,25 +6223,21 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__recovery_name] = true,
     [ts_external_token__custom_property_block_start] = true,
     [ts_external_token__custom_property_name] = true,
-    [ts_external_token_comment] = true,
   },
   [2] = {
     [ts_external_token__recovery_identifier] = true,
     [ts_external_token__custom_property_name] = true,
-    [ts_external_token_comment] = true,
   },
   [3] = {
     [ts_external_token__value_dot] = true,
     [ts_external_token__value_ampersand] = true,
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__binary_asterisk] = true,
-    [ts_external_token_comment] = true,
   },
   [4] = {
     [ts_external_token__value_dot] = true,
     [ts_external_token__value_ampersand] = true,
     [ts_external_token__value_asterisk] = true,
-    [ts_external_token_comment] = true,
   },
   [5] = {
     [ts_external_token__value_dot] = true,
@@ -6251,7 +6245,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__declaration_boundary] = true,
     [ts_external_token__declaration_terminator_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [6] = {
     [ts_external_token__value_dot] = true,
@@ -6259,7 +6252,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__value_ampersand] = true,
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__binary_asterisk] = true,
-    [ts_external_token_comment] = true,
   },
   [7] = {
     [ts_external_token__value_dot] = true,
@@ -6267,14 +6259,12 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__hash_slash_tail] = true,
     [ts_external_token__binary_asterisk] = true,
-    [ts_external_token_comment] = true,
   },
   [8] = {
     [ts_external_token__value_dot] = true,
     [ts_external_token__invalid_value_dot] = true,
     [ts_external_token__value_ampersand] = true,
     [ts_external_token__value_asterisk] = true,
-    [ts_external_token_comment] = true,
   },
   [9] = {
     [ts_external_token__value_dot] = true,
@@ -6282,7 +6272,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__value_ampersand] = true,
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__missing_declaration_value] = true,
-    [ts_external_token_comment] = true,
   },
   [10] = {
     [ts_external_token__value_dot] = true,
@@ -6291,11 +6280,9 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__hash_slash_tail] = true,
     [ts_external_token__binary_asterisk] = true,
-    [ts_external_token_comment] = true,
   },
   [11] = {
     [ts_external_token__at_rule_slash] = true,
-    [ts_external_token_comment] = true,
   },
   [12] = {
     [ts_external_token__declaration_continuation] = true,
@@ -6304,7 +6291,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_boundary] = true,
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [13] = {
     [ts_external_token__declaration_continuation] = true,
@@ -6314,7 +6300,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
     [ts_external_token__custom_property_block_start] = true,
-    [ts_external_token_comment] = true,
   },
   [14] = {
     [ts_external_token__hash_slash_tail] = true,
@@ -6324,7 +6309,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__hash_tail_gap] = true,
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [15] = {
     [ts_external_token__hash_slash_tail] = true,
@@ -6335,7 +6319,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
     [ts_external_token__custom_property_block_start] = true,
-    [ts_external_token_comment] = true,
   },
   [16] = {
     [ts_external_token__declaration_continuation] = true,
@@ -6345,7 +6328,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
     [ts_external_token__custom_property_block_start] = true,
-    [ts_external_token_comment] = true,
   },
   [17] = {
     [ts_external_token__declaration_continuation] = true,
@@ -6353,7 +6335,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_boundary] = true,
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [18] = {
     [ts_external_token__hash_slash_tail] = true,
@@ -6362,7 +6343,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_boundary] = true,
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [19] = {
     [ts_external_token__hash_slash_tail] = true,
@@ -6372,7 +6352,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
     [ts_external_token__custom_property_block_start] = true,
-    [ts_external_token_comment] = true,
   },
   [20] = {
     [ts_external_token__declaration_continuation] = true,
@@ -6381,7 +6360,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_operand_gap] = true,
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [21] = {
     [ts_external_token__declaration_continuation] = true,
@@ -6390,7 +6368,6 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
     [ts_external_token__custom_property_block_start] = true,
-    [ts_external_token_comment] = true,
   },
   [22] = {
     [ts_external_token__declaration_continuation] = true,
@@ -6398,69 +6375,53 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
     [ts_external_token__custom_property_block_start] = true,
-    [ts_external_token_comment] = true,
   },
   [23] = {
     [ts_external_token__declaration_continuation] = true,
     [ts_external_token__declaration_boundary] = true,
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token__declaration_comma_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [24] = {
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__binary_asterisk] = true,
-    [ts_external_token_comment] = true,
   },
   [25] = {
     [ts_external_token__declaration_continuation] = true,
     [ts_external_token__declaration_boundary] = true,
     [ts_external_token__declaration_comma_gap] = true,
     [ts_external_token__custom_property_block_start] = true,
-    [ts_external_token_comment] = true,
   },
   [26] = {
     [ts_external_token__declaration_boundary] = true,
     [ts_external_token__declaration_terminator_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [27] = {
     [ts_external_token__descendant_operator] = true,
     [ts_external_token__operator_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [28] = {
     [ts_external_token__declaration_continuation] = true,
     [ts_external_token__declaration_boundary] = true,
-    [ts_external_token_comment] = true,
   },
   [29] = {
     [ts_external_token__declaration_terminator_gap] = true,
-    [ts_external_token_comment] = true,
   },
   [30] = {
-    [ts_external_token_comment] = true,
-  },
-  [31] = {
     [ts_external_token__value_unit_start] = true,
     [ts_external_token__value_number_end] = true,
-    [ts_external_token_comment] = true,
+  },
+  [31] = {
+    [ts_external_token___error_recovery] = true,
   },
   [32] = {
-    [ts_external_token___error_recovery] = true,
-    [ts_external_token_comment] = true,
+    [ts_external_token__declaration_value_start] = true,
   },
   [33] = {
-    [ts_external_token__declaration_value_start] = true,
-    [ts_external_token_comment] = true,
+    [ts_external_token__missing_declaration_value] = true,
   },
   [34] = {
-    [ts_external_token__missing_declaration_value] = true,
-    [ts_external_token_comment] = true,
-  },
-  [35] = {
     [ts_external_token__declaration_continuation] = true,
-    [ts_external_token_comment] = true,
   },
 };
 
