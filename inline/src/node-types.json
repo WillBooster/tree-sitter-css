@@ -570,6 +570,11 @@
     }
   },
   {
+    "type": "url_value",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "!",
     "named": false
   },
@@ -669,10 +674,6 @@
   },
   {
     "type": "unit",
-    "named": true
-  },
-  {
-    "type": "url_value",
     "named": true
   },
   {

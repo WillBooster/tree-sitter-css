@@ -98,6 +98,7 @@ module.exports = grammar({
     $.comment,
     $._unfinished_comment_boundary,
     $._integer,
+    $._scanned_url,
   ],
 
   inline: $ => [
@@ -1131,7 +1132,7 @@ module.exports = grammar({
       ']',
     ),
 
-    url_value: _ => token(prec(2, unquotedUrl)),
+    url_value: $ => choice(token(prec(2, unquotedUrl)), $._scanned_url),
 
     _invalid_url: $ => seq(badUrl, $.__error_recovery),
 

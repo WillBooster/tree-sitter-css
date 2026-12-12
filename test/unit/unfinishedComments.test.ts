@@ -98,27 +98,27 @@ for (const [name, language, prefix, suffix] of [
       }
     }
   );
-}
 
-test.each(['url', String.raw`u\72l`, String.raw`\75 rl`])(
-  'keeps the property after an unfinished comment following %s()',
-  (name) => {
-    const parser = new Parser().setLanguage(stylesheet);
-    const background = `background: ${name}(https://x/a.svg) no-repeat`;
-    const tree = parser.parse(`a { ${background} /* u\n display: block; }`)!;
-    try {
-      expect(tree.rootNode.hasError).toBe(true);
-      expect(tree.rootNode.descendantsOfType('declaration').map((node) => node.text)).toEqual([
-        background,
-        'display: block;',
-      ]);
-      if (name === 'url') expect(tree.rootNode.descendantsOfType('url_value')[0]?.text).toBe('url(https://x/a.svg)');
-    } finally {
-      tree.delete();
-      parser.delete();
+  test.each(['url(https://x/a.svg)', String.raw`u\72l(https://x/a\)b.svg)`, String.raw`\75 rl(https://x/a.svg)`])(
+    `${name} keeps the property after an unfinished comment following %s`,
+    (url) => {
+      const parser = new Parser().setLanguage(language);
+      const background = `background: ${url} no-repeat`;
+      const tree = parser.parse(`${prefix}${background} /* u\n display: block;${suffix}`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(true);
+        expect(tree.rootNode.descendantsOfType('declaration').map((node) => node.text)).toEqual([
+          background,
+          'display: block;',
+        ]);
+        expect(tree.rootNode.descendantsOfType('url_value')[0]?.text).toBe(url);
+      } finally {
+        tree.delete();
+        parser.delete();
+      }
     }
-  }
-);
+  );
+}
 
 test.each([
   ['a', '> b {}', 'child_selector'],

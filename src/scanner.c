@@ -162,7 +162,7 @@ static bool scan_gap_or_comment(Scanner *scanner, TSLexer *lexer, const bool *va
         (is_unicode_whitespace(lexer->lookahead) || lexer->lookahead == '/')) {
         return scan_selector_gap(lexer, valid_symbols);
     }
-    if (valid_symbols[AT_RULE_SLASH] || (is_unicode_whitespace(lexer->lookahead) &&
+    if (valid_symbols[URL_VALUE] || valid_symbols[AT_RULE_SLASH] || (is_unicode_whitespace(lexer->lookahead) &&
         (valid_symbols[DESCENDANT_OP] || valid_symbols[OPERATOR_GAP] || valid_symbols[VALUE_DOT] ||
             valid_symbols[VALUE_AMPERSAND] || valid_symbols[VALUE_ASTERISK]))) {
         return scan_rule_gap(scanner, lexer, valid_symbols);
@@ -213,9 +213,10 @@ static bool needs_property_recovery(TSLexer *lexer) {
     bool consumed_prefix = false;
     DeclarationGap gap = scan_declaration_gap(lexer, &newline, &arithmetic, &consumed_prefix, NO_HASH_GAP, false, false);
     if (gap != DECLARATION_COMPONENT || consumed_prefix) return false;
+    // A competing pseudo-class parse can consume the rest of the line as a // comment inside an unquoted URL.
     return lexer->lookahead == '}' || lexer->lookahead == ';' || lexer->lookahead == '>' ||
         lexer->lookahead == '@' || (lexer->lookahead == ':' && newline) || is_eof(lexer) ||
-        starts_with_double_slash_url(lexer);
+        scan_unquoted_url(lexer, true);
 }
 
 static bool scan_import_condition_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -520,6 +521,13 @@ static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_sy
     bool whitespace = skip_rule_whitespace(lexer, valid_symbols);
     lexer->mark_end(lexer);
     bool value_prefix = !(whitespace && valid_symbols[DESCENDANT_OP]);
+    if (value_prefix && valid_symbols[URL_VALUE] && (lexer->lookahead == '\\' || keyword_character(lexer->lookahead) == 'u')) {
+        if (!scan_unquoted_url(lexer, false)) return false;
+        advance(lexer);
+        lexer->mark_end(lexer);
+        lexer->result_symbol = URL_VALUE;
+        return true;
+    }
     if (value_prefix && lexer->lookahead == '.' && valid_symbols[VALUE_DOT]) return scan_value_dot(lexer, valid_symbols[INVALID_VALUE_DOT]);
     if (value_prefix && lexer->lookahead == '&' && valid_symbols[VALUE_AMPERSAND]) return scan_value_selector_prefix(scanner, lexer, VALUE_AMPERSAND, valid_symbols);
     if (value_prefix && lexer->lookahead == '*' && valid_symbols[VALUE_ASTERISK]) return scan_value_selector_prefix(scanner, lexer, VALUE_ASTERISK, valid_symbols);

@@ -229,6 +229,14 @@ static bool is_name_start(int32_t character) {
     return set_contains(ranges, sizeof(ranges) / sizeof(ranges[0]), character);
 }
 
+static bool scan_unquoted_url(TSLexer *lexer, bool require_double_slash) {
+    for (const char *p = "url"; *p; p++) {
+        int32_t character;
+        if (is_eof(lexer) || !scan_name_character(lexer, &character) || keyword_character(character) != *p) return false;
+    }
+    return lexer->lookahead == '(' && scan_unquoted_url_tail(lexer, require_double_slash);
+}
+
 static bool scan_unquoted_url_tail(TSLexer *lexer, bool require_double_slash) {
     bool slash = false;
     bool double_slash = false;

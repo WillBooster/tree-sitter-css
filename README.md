@@ -51,7 +51,8 @@ projects yields a correct tree, other valid code yields a correct tree or one wi
 input parses without crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or
 `MISSING` nodes. No queries (highlights, locals, injections, tags) are shipped. Node types, field names, and the trees
 that error recovery produces may change; such changes are released as new major versions.
-Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, `odd`, `url`, and the names of
+Unquoted URL values in declarations accept CSS escapes in both the function name and the address.
+Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, `odd`, and the names of
 `@keyframes`, `@container`, `@layer`, and `@scope`, are recognized only when spelled without CSS escapes; an escaped
 spelling such as `\61nd` may produce an error. Escapes in identifiers, selectors, strings, and other values are
 supported.

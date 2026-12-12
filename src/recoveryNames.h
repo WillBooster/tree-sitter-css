@@ -89,13 +89,4 @@ static bool scan_property_colon(TSLexer *lexer) {
     return lexer->lookahead == ':';
 }
 
-// A competing pseudo-class parse can consume the rest of the line as a // comment inside an unquoted URL.
-static bool starts_with_double_slash_url(TSLexer *lexer) {
-    for (const char *p = "url"; *p; p++) {
-        int32_t character;
-        if (is_eof(lexer) || !scan_name_character(lexer, &character) || keyword_character(character) != *p) return false;
-    }
-    return lexer->lookahead == '(' && scan_unquoted_url_tail(lexer, true);
-}
-
 #endif
