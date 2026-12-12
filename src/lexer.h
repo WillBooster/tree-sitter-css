@@ -2,6 +2,7 @@
 #define TREE_SITTER_CSS_LEXER_H_
 
 #include "tree_sitter/parser.h"
+#include "tokenTypes.h"
 #include <wctype.h>
 
 typedef enum { PROBE_GAP, PROBE_PREFIX, PROBE_PLAIN, PROBE_HASH, PROBE_NAME } ProbeContext;
@@ -14,6 +15,8 @@ static void scan_quoted_component(TSLexer *lexer);
 static bool is_probe_cursor(ProbeContext context, int32_t character);
 static ProbeContext probe_character_context(ProbeContext context, int32_t character);
 static bool scan_plain_slash_prefix(TSLexer *lexer);
+static bool scan_block_extra(TSLexer *lexer);
+static bool finish_block_extra(TSLexer *lexer);
 static bool scan_comment_body(TSLexer *lexer);
 static void skip_line_comment(TSLexer *lexer);
 static bool is_selector_prefix(int32_t character);
@@ -154,6 +157,24 @@ static bool scan_name_character(TSLexer *lexer, int32_t *character) {
     *character = lexer->lookahead;
     if (*character == '\\') return scan_decoded_escape(lexer, character);
     advance(lexer);
+    return true;
+}
+
+static bool scan_block_extra(TSLexer *lexer) {
+    if (lexer->lookahead != '/') return false;
+    advance(lexer);
+    if (lexer->lookahead != '*') return false;
+    if (!scan_comment_body(lexer) && is_eof(lexer)) return false;
+    return finish_block_extra(lexer);
+}
+
+static bool recover_block_extra(TSLexer *lexer, const bool *valid_symbols) {
+    return valid_symbols[COMMENT] && !is_eof(lexer) && finish_block_extra(lexer);
+}
+
+static bool finish_block_extra(TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    lexer->result_symbol = COMMENT;
     return true;
 }
 

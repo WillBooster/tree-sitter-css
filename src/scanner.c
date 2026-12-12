@@ -31,8 +31,6 @@ typedef struct {
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
 typedef enum { NO_HASH_GAP, HASH_GAP_START, HASH_GAP_TAIL } HashGapContext;
 static bool scan_gap_or_comment(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
-static bool scan_block_extra(TSLexer *lexer);
-static bool finish_block_extra(TSLexer *lexer);
 static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering);
 static bool needs_property_recovery(TSLexer *lexer);
 static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
@@ -90,6 +88,7 @@ static bool scan_hash_slash_tail(Scanner *scanner, TSLexer *lexer, const bool *v
 static bool scan_hash_slash_component(TSLexer *lexer, bool custom);
 static bool scan_selector_gap(TSLexer *lexer, const bool *valid_symbols);
 static bool finish_selector_gap(TSLexer *lexer, const bool *valid_symbols, bool comment);
+static bool select_gap_token(TSLexer *lexer, const bool *valid_symbols, bool comment, bool whitespace);
 static bool scan_explicit_combinator(TSLexer *lexer);
 static bool scan_gap_operator(TSLexer *lexer, int32_t first, bool allow_gap, bool comment);
 static bool scan_at_rule_slash(TSLexer *lexer, const bool *valid_symbols, bool allow_descendant);
@@ -171,24 +170,6 @@ static bool scan_gap_or_comment(Scanner *scanner, TSLexer *lexer, const bool *va
     if (!valid_symbols[COMMENT]) return false;
     while (is_unicode_whitespace(lexer->lookahead)) skip(lexer);
     return scan_block_extra(lexer);
-}
-
-static bool scan_block_extra(TSLexer *lexer) {
-    if (lexer->lookahead != '/') return false;
-    advance(lexer);
-    if (lexer->lookahead != '*') return false;
-    if (!scan_comment_body(lexer) && is_eof(lexer)) return false;
-    return finish_block_extra(lexer);
-}
-
-static bool recover_block_extra(TSLexer *lexer, const bool *valid_symbols) {
-    return valid_symbols[COMMENT] && !is_eof(lexer) && finish_block_extra(lexer);
-}
-
-static bool finish_block_extra(TSLexer *lexer) {
-    lexer->mark_end(lexer);
-    lexer->result_symbol = COMMENT;
-    return true;
 }
 
 static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols) {
@@ -1016,22 +997,37 @@ static bool scan_selector_gap(TSLexer *lexer, const bool *valid_symbols) {
 }
 
 static bool finish_selector_gap(TSLexer *lexer, const bool *valid_symbols, bool comment) {
-    bool allow_descendant = valid_symbols[DESCENDANT_OP];
-    bool allow_gap = valid_symbols[OPERATOR_GAP];
     bool whitespace = false;
     for (;;) {
-        if (is_unicode_whitespace(lexer->lookahead)) {
+        while (is_unicode_whitespace(lexer->lookahead)) {
             whitespace = true;
             advance(lexer);
-        } else if (lexer->lookahead == '/') {
-            advance(lexer);
-            bool block = lexer->lookahead == '*';
-            if (!scan_comment_body(lexer)) return block && recover_block_extra(lexer, valid_symbols);
-            comment = true;
-        } else {
-            break;
         }
+        if (lexer->lookahead != '/') break;
+        TSLexerCheckpoint opener;
+        lexer->get_checkpoint(lexer, &opener);
+        advance(lexer);
+        bool block = lexer->lookahead == '*';
+        if (scan_comment_body(lexer)) {
+            comment = true;
+            continue;
+        }
+        if (!block || is_eof(lexer)) return false;
+        if (!comment) {
+            lexer->mark_start(lexer, &opener);
+            return valid_symbols[COMMENT] && finish_block_extra(lexer);
+        }
+        // Keep the zero-width gap so the lexer can emit all preceding comments without reprobing each suffix.
+        while (is_unicode_whitespace(lexer->lookahead)) advance(lexer);
+        whitespace = true;
+        break;
     }
+    return select_gap_token(lexer, valid_symbols, comment, whitespace);
+}
+
+static bool select_gap_token(TSLexer *lexer, const bool *valid_symbols, bool comment, bool whitespace) {
+    bool allow_descendant = valid_symbols[DESCENDANT_OP];
+    bool allow_gap = valid_symbols[OPERATOR_GAP];
     int32_t first = lexer->lookahead;
     // A descendant gap here would let the combinator start a relative selector nested in a descendant selector.
     if (comment && whitespace && valid_symbols[COMBINATOR_GAP] && scan_explicit_combinator(lexer)) {

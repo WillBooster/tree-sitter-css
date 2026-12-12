@@ -106,3 +106,19 @@ test('keeps a URL and the next property when the comment after the URL is unfini
     parser.delete();
   }
 });
+
+test.each([
+  ['a', '> b {}', 'child_selector'],
+  ['a[foo', '] {}', 'attribute_selector'],
+])('keeps closed comments before an unfinished one in %s', (prefix, suffix, kind) => {
+  const parser = new Parser().setLanguage(stylesheet);
+  const tree = parser.parse(`${prefix} /* closed */ /* unfinished\n${suffix}`)!;
+  try {
+    const selector = tree.rootNode.descendantsOfType(kind)[0]!;
+    expect(selector.descendantsOfType('comment').map((node) => node.text)).toEqual(['/* closed */']);
+    expect(selector.descendantsOfType('ERROR')[0]?.text).toBe('/* unfinished');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
