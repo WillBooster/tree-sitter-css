@@ -25,6 +25,24 @@ test.each([
   }
 });
 
+test.each([
+  ['a /* x\nb {}', 'descendant_selector'],
+  ['a, /* x\nb {}', 'selectors'],
+  ['a > /* x\nb {}', 'child_selector'],
+  ['p { a /* x\nb:hover {} }', 'descendant_selector'],
+])('keeps both type selectors in %s', (source, kind) => {
+  const parser = new Parser().setLanguage(stylesheet);
+  const tree = parser.parse(source)!;
+  try {
+    const selector = tree.rootNode.descendantsOfType(kind)[0]!;
+    expect(selector.descendantsOfType('tag_name').map((node) => node.text)).toEqual(['a', 'b']);
+    expect(selector.descendantsOfType('ERROR')[0]?.text).toBe('/* x');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test.each(['from', '50%', '100%', '50.5%', 'to'])('keeps the %s keyframe after an unfinished comment', (selector) => {
   const parser = new Parser().setLanguage(stylesheet);
   const tree = parser.parse(`@keyframes x { 0% { opacity: 1 } /* unfinished\n${selector} { opacity: 0 } } b {}`)!;

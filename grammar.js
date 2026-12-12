@@ -99,6 +99,7 @@ module.exports = grammar({
     $._unfinished_comment_boundary,
     $._integer,
     $.url_value,
+    $._unfinished_selector_gap,
   ],
 
   inline: $ => [
@@ -565,7 +566,10 @@ module.exports = grammar({
       $.block,
     ),
 
-    selectors: $ => sep1(seq(optional($._descendant_combinator), ','), $._selector),
+    selectors: $ => seq(
+      $._selector,
+      repeat(seq(optional($._descendant_combinator), ',', selectorOperand($))),
+    ),
 
     block: $ => seq(
       '{',
@@ -686,25 +690,31 @@ module.exports = grammar({
     attribute_flag: _ => /[iIsS]/,
 
     child_selector: $ => choice(
-      prec.left(seq($._selector, optional($._binary_combinator_gap), '>', $._selector)),
-      prec.left(seq('>', optional($._descendant_combinator), $._selector, optional($._descendant_combinator))),
+      prec.left(seq($._selector, optional($._binary_combinator_gap), '>', selectorOperand($))),
+      prec.left(seq('>', optional($._descendant_combinator), selectorOperand($), optional($._descendant_combinator))),
     ),
 
     _binary_combinator_gap: $ => choice($._descendant_combinator, $._combinator_gap),
 
-    descendant_selector: $ => prec.left(seq($._selector, $._descendant_combinator, $._selector)),
+    descendant_selector: $ => prec.left(seq(
+      $._selector,
+      choice(
+        seq($._descendant_combinator, $._selector),
+        seq($._unfinished_selector_gap, selectorOperand($)),
+      ),
+    )),
 
     sibling_selector: $ => choice(
-      prec.left(seq($._selector, optional($._binary_combinator_gap), '~', $._selector)),
-      prec.left(seq('~', optional($._descendant_combinator), $._selector, optional($._descendant_combinator))),
+      prec.left(seq($._selector, optional($._binary_combinator_gap), '~', selectorOperand($))),
+      prec.left(seq('~', optional($._descendant_combinator), selectorOperand($), optional($._descendant_combinator))),
     ),
 
     adjacent_sibling_selector: $ => choice(
-      prec.left(seq($._selector, optional($._binary_combinator_gap), '+', $._selector)),
-      prec.left(seq('+', optional($._descendant_combinator), $._selector, optional($._descendant_combinator))),
+      prec.left(seq($._selector, optional($._binary_combinator_gap), '+', selectorOperand($))),
+      prec.left(seq('+', optional($._descendant_combinator), selectorOperand($), optional($._descendant_combinator))),
     ),
 
-    namespace_selector: $ => prec.left(seq(optional($._selector), '|', $._selector)),
+    namespace_selector: $ => prec.left(seq(optional($._selector), '|', selectorOperand($))),
 
     pseudo_class_arguments: $ => seq(
       token.immediate('('),
@@ -1272,6 +1282,10 @@ function declarationBinaryExpression($, value) {
     prec.left(2, seq(value, $._declaration_operator_gap, arithmeticOperator($), $._declaration_operand_gap, value)),
     prec.left(1, seq(value, $._declaration_operator_gap, arithmeticOperator($))),
   );
+}
+
+function selectorOperand($) {
+  return choice($._selector, $._recovery_identifier);
 }
 
 function propertyIdentifier($) {

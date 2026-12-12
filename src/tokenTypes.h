@@ -42,6 +42,7 @@ enum TokenType {
     UNFINISHED_COMMENT_BOUNDARY,
     INTEGER,
     URL_VALUE,
+    UNFINISHED_SELECTOR_GAP,
 };
 
 #endif
