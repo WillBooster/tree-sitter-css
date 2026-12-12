@@ -70,7 +70,6 @@ enum TokenType {
 
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
 typedef enum { NO_HASH_GAP, HASH_GAP_START, HASH_GAP_TAIL } HashGapContext;
-// A truncated name ends before a malformed escape.
 static bool scan_gap_or_comment(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_block_extra(TSLexer *lexer);
 static bool finish_block_extra(TSLexer *lexer);
