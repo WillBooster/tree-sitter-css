@@ -81,3 +81,18 @@ test.each([`${'future('.repeat(512)}token${')'.repeat(512)}`, Array.from({ lengt
     }
   }
 );
+
+test.each(['layer(x)', 'supports(display: grid)'])(
+  'keeps a rule after an unfinished comment following %s',
+  (condition) => {
+    const parser = new Parser().setLanguage(language);
+    const tree = parser.parse(`@import "a" ${condition} /* unfinished\n;\nb { c: d }`)!;
+    try {
+      expect(tree.rootNode.hasError).toBe(true);
+      expect(tree.rootNode.descendantsOfType('rule_set').map((node) => node.text)).toEqual(['b { c: d }']);
+    } finally {
+      tree.delete();
+      parser.delete();
+    }
+  }
+);

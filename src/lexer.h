@@ -294,8 +294,12 @@ static bool is_unit_character(int32_t character) {
     return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || character == '%';
 }
 
+static bool is_css_line_break(int32_t character) {
+    return character == '\n' || character == '\r' || character == '\f';
+}
+
 static bool is_css_whitespace(int32_t character) {
-    return character == ' ' || character == '\t' || character == '\n' || character == '\r' || character == '\f';
+    return character == ' ' || character == '\t' || is_css_line_break(character);
 }
 
 // Match the ASCII `\s` used by the generated lexer for extras. It includes vertical tab, which CSS whitespace excludes.

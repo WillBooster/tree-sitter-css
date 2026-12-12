@@ -300,7 +300,7 @@ static bool scan_import_condition_start(Scanner *scanner, TSLexer *lexer, const 
 static void scan_invalid_import_end(TSLexer *lexer) {
     if (lexer->lookahead == '\'' || lexer->lookahead == '"') scan_supports_string(lexer);
     lexer->mark_end(lexer);
-    for (;;) {
+    while (!is_css_line_break(lexer->lookahead)) {
         bool whitespace = false;
         if (!scan_component_gap(lexer, &whitespace)) {
             lexer->mark_end(lexer);
@@ -772,7 +772,7 @@ static bool scan_arithmetic_prefix(TSLexer *lexer) {
 static bool scan_unicode_value_gap(TSLexer *lexer, bool *newline) {
     bool line_break = false;
     do {
-        line_break |= lexer->lookahead == '\n' || lexer->lookahead == '\r' || lexer->lookahead == '\f';
+        line_break |= is_css_line_break(lexer->lookahead);
         advance(lexer);
     } while (is_unicode_whitespace(lexer->lookahead));
     bool arithmetic = lexer->lookahead == '*';
@@ -793,7 +793,7 @@ static DeclarationGap scan_declaration_gap(TSLexer *lexer, bool *newline, bool *
         if (is_regex_whitespace(lexer->lookahead)) {
             hash_tail_adjacent = false;
             defer_hash = false;
-            *newline |= lexer->lookahead == '\n' || lexer->lookahead == '\r' || lexer->lookahead == '\f';
+            *newline |= is_css_line_break(lexer->lookahead);
             advance(lexer);
             continue;
         }

@@ -14,7 +14,7 @@ static bool is_recovery_keyword(const char *name);
 static bool skip_property_whitespace(TSLexer *lexer) {
     bool new_line = false;
     while (is_unicode_whitespace(lexer->lookahead)) {
-        new_line |= lexer->lookahead == '\n' || lexer->lookahead == '\r' || lexer->lookahead == '\f';
+        new_line |= is_css_line_break(lexer->lookahead);
         skip(lexer);
     }
     return new_line;
