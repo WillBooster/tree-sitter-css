@@ -18,5 +18,14 @@
       "matchPackageNames": ["@willbooster/web-tree-sitter"],
       "minimumReleaseAge": "7 days",
     },
+    // 8.0.0: Version 8 removes the default export and _parse API used by execa 8 and 9 in semantic-release, so the forced override breaks release tooling and requires patching or replacing dependencies: https://github.com/moxystudio/node-cross-spawn/blob/v8.0.0/CHANGELOG.md#800-2026-11-29
+    {
+      "enabled": false,
+      "matchDepNames": ["cross-spawn"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(8[.]0[.]0)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(8[.]0[.]0)$/')",
+      ],
+    },
   ],
 }
