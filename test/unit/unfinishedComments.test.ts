@@ -7,9 +7,15 @@ await Parser.init();
 const stylesheet = await Language.load(path.join(import.meta.dirname, '../../tree-sitter-css.wasm'));
 const inline = await Language.load(path.join(import.meta.dirname, '../../tree-sitter-css_inline.wasm'));
 
-test.each(['layer.b', 'a > b', 'layer > b'])('keeps the full selector %s after an unfinished comment', (selector) => {
+test.each([
+  ['.before {}\n', 'layer.b'],
+  ['.before {}\n', 'a > b'],
+  ['.before {}\n', 'layer > b'],
+  ['@import "a"', 'from.b'],
+  ['@import "a" layer(x)', 'to > b'],
+])('keeps the full selector after %s and an unfinished comment: %s', (prefix, selector) => {
   const parser = new Parser().setLanguage(stylesheet);
-  const tree = parser.parse(`.before {}\n/* unfinished\n${selector} {}`)!;
+  const tree = parser.parse(`${prefix} /* unfinished;\n${selector} {}`)!;
   try {
     expect(tree.rootNode.hasError).toBe(true);
     expect(tree.rootNode.lastNamedChild?.firstNamedChild?.text).toBe(selector);

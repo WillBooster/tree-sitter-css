@@ -391,7 +391,7 @@ module.exports = grammar({
     ),
 
     keyframe_block: $ => seq(
-      sep1(',', choice($.from, $.to, $.integer_value, $.float_value)),
+      sep1(',', choice($.from, $.to, $.integer_value, $.float_value, $._recovery_identifier)),
       $.block,
     ),
 

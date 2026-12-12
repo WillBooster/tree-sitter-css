@@ -6,7 +6,7 @@
 #include <string.h>
 
 #define RECOVERY_NAME_CAPACITY (sizeof("layer") + 1)
-typedef enum { NO_NAME, PLAIN_NAME, CUSTOM_NAME, KEYWORD_NAME, KEYFRAME_KEYWORD, TRUNCATED_NAME } RecoveryName;
+typedef enum { NO_NAME, PLAIN_NAME, CUSTOM_NAME, KEYWORD_NAME, TRUNCATED_NAME } RecoveryName;
 
 static unsigned scan_recovery_name_hyphens(TSLexer *lexer, char *name);
 static RecoveryName recovery_name_kind(const char *name, unsigned length, bool escaped);
@@ -63,12 +63,11 @@ static unsigned scan_recovery_name_hyphens(TSLexer *lexer, char *name) {
 static RecoveryName recovery_name_kind(const char *name, unsigned length, bool escaped) {
     if (name[0] == '-' && name[1] == '-') return length > 2 ? CUSTOM_NAME : TRUNCATED_NAME;
     if (escaped || length >= RECOVERY_NAME_CAPACITY) return PLAIN_NAME;
-    if (!strcmp(name, "from") || !strcmp(name, "to")) return KEYFRAME_KEYWORD;
     return is_recovery_keyword(name) ? KEYWORD_NAME : PLAIN_NAME;
 }
 
-// The words of the cssKeyword tokens in grammar.js excluding at-rule names and the separately handled keyframe keywords.
-static const char *const RECOVERY_KEYWORDS[] = {"and", "even", "layer", "not", "odd", "of", "or", "src", "style", "url"};
+// The words of the cssKeyword tokens in grammar.js excluding at-rule names.
+static const char *const RECOVERY_KEYWORDS[] = {"and", "even", "from", "layer", "not", "odd", "of", "or", "src", "style", "to", "url"};
 
 static bool is_recovery_keyword(const char *name) {
     for (unsigned i = 0; i < sizeof(RECOVERY_KEYWORDS) / sizeof(RECOVERY_KEYWORDS[0]); i++) {

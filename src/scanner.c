@@ -194,9 +194,8 @@ static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool r
     // whole here; skipping it a character at a time would rescan the rest of it each time.
     lexer->result_symbol = RECOVERY_NAME;
     if (name == TRUNCATED_NAME) return recovering;
-    bool resume_name = recovering && new_line && name != KEYFRAME_KEYWORD;
-    if (!resume_name && !scan_property_colon(lexer)) {
-        return recovering && (name == PLAIN_NAME || name == CUSTOM_NAME);
+    if (!(recovering && new_line) && !scan_property_colon(lexer)) {
+        return recovering && name != KEYWORD_NAME;
     }
     lexer->result_symbol = RECOVERY_IDENTIFIER;
     if (recovering) return true;

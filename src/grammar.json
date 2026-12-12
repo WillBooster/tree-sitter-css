@@ -1347,6 +1347,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "float_value"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_recovery_identifier"
                 }
               ]
             },
@@ -1377,6 +1381,10 @@
                       {
                         "type": "SYMBOL",
                         "name": "float_value"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_recovery_identifier"
                       }
                     ]
                   }
