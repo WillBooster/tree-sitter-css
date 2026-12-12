@@ -13,7 +13,7 @@
 #define SYMBOL_COUNT 166
 #define ALIAS_COUNT 2
 #define TOKEN_COUNT 119
-#define EXTERNAL_TOKEN_COUNT 38
+#define EXTERNAL_TOKEN_COUNT 39
 #define FIELD_COUNT 0
 #define MAX_ALIAS_SEQUENCE_LENGTH 12
 #define MAX_RESERVED_WORD_SET_SIZE 0
@@ -6197,6 +6197,7 @@ enum ts_external_scanner_symbol_identifiers {
   ts_external_token__custom_property_name = 35,
   ts_external_token_comment = 36,
   ts_external_token__unfinished_comment_boundary = 37,
+  ts_external_token__integer = 38,
 };
 
 static const TSSymbol ts_external_scanner_symbol_map[EXTERNAL_TOKEN_COUNT] = {
@@ -6238,6 +6239,7 @@ static const TSSymbol ts_external_scanner_symbol_map[EXTERNAL_TOKEN_COUNT] = {
   [ts_external_token__custom_property_name] = sym__custom_property_name,
   [ts_external_token_comment] = sym_comment,
   [ts_external_token__unfinished_comment_boundary] = sym__unfinished_comment_boundary,
+  [ts_external_token__integer] = sym__integer,
 };
 
 static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
@@ -6280,6 +6282,7 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__custom_property_name] = true,
     [ts_external_token_comment] = true,
     [ts_external_token__unfinished_comment_boundary] = true,
+    [ts_external_token__integer] = true,
   },
   [2] = {
     [ts_external_token__recovery_identifier] = true,
@@ -6292,12 +6295,14 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__binary_asterisk] = true,
     [ts_external_token_comment] = true,
+    [ts_external_token__integer] = true,
   },
   [4] = {
     [ts_external_token__value_dot] = true,
     [ts_external_token__value_ampersand] = true,
     [ts_external_token__value_asterisk] = true,
     [ts_external_token_comment] = true,
+    [ts_external_token__integer] = true,
   },
   [5] = {
     [ts_external_token__value_dot] = true,
@@ -6307,6 +6312,7 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__declaration_terminator_gap] = true,
     [ts_external_token_comment] = true,
     [ts_external_token__unfinished_comment_boundary] = true,
+    [ts_external_token__integer] = true,
   },
   [6] = {
     [ts_external_token__value_dot] = true,
@@ -6315,6 +6321,7 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__binary_asterisk] = true,
     [ts_external_token_comment] = true,
+    [ts_external_token__integer] = true,
   },
   [7] = {
     [ts_external_token__value_dot] = true,
@@ -6323,6 +6330,7 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__hash_slash_tail] = true,
     [ts_external_token__binary_asterisk] = true,
     [ts_external_token_comment] = true,
+    [ts_external_token__integer] = true,
   },
   [8] = {
     [ts_external_token__value_dot] = true,
@@ -6330,6 +6338,7 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__value_ampersand] = true,
     [ts_external_token__value_asterisk] = true,
     [ts_external_token_comment] = true,
+    [ts_external_token__integer] = true,
   },
   [9] = {
     [ts_external_token__value_dot] = true,
@@ -6338,6 +6347,7 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__value_asterisk] = true,
     [ts_external_token__missing_declaration_value] = true,
     [ts_external_token_comment] = true,
+    [ts_external_token__integer] = true,
   },
   [10] = {
     [ts_external_token__value_dot] = true,
@@ -6347,6 +6357,7 @@ static const bool ts_external_scanner_states[36][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__hash_slash_tail] = true,
     [ts_external_token__binary_asterisk] = true,
     [ts_external_token_comment] = true,
+    [ts_external_token__integer] = true,
   },
   [11] = {
     [ts_external_token__at_rule_slash] = true,

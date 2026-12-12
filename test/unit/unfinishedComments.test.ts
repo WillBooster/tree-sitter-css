@@ -19,13 +19,13 @@ test.each(['layer.b', 'a > b', 'layer > b'])('keeps the full selector %s after a
   }
 });
 
-test('keeps keyframe keywords after an unfinished comment', () => {
+test.each(['from', '50%', '100%', '50.5%', 'to'])('keeps the %s keyframe after an unfinished comment', (selector) => {
   const parser = new Parser().setLanguage(stylesheet);
-  const tree = parser.parse('@keyframes x { /* unfinished\nfrom { opacity: 0 } to { opacity: 1 } }')!;
+  const tree = parser.parse(`@keyframes x { 0% { opacity: 1 } /* unfinished\n${selector} { opacity: 0 } } b {}`)!;
   try {
     expect(tree.rootNode.descendantsOfType('keyframe_block').map((node) => node.text)).toEqual([
-      'from { opacity: 0 }',
-      'to { opacity: 1 }',
+      '0% { opacity: 1 }',
+      `${selector} { opacity: 0 }`,
     ]);
   } finally {
     tree.delete();

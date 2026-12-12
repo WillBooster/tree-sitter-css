@@ -97,6 +97,7 @@ module.exports = grammar({
     $._custom_property_name,
     $.comment,
     $._unfinished_comment_boundary,
+    $._integer,
   ],
 
   inline: $ => [

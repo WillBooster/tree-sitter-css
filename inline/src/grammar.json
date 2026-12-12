@@ -16289,6 +16289,10 @@
     {
       "type": "SYMBOL",
       "name": "_unfinished_comment_boundary"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_integer"
     }
   ],
   "inline": [

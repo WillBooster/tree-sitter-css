@@ -5,6 +5,7 @@
 #include "lexer.h"
 #include "keyframeNames.h"
 #include "recoveryNames.h"
+#include "tokenTypes.h"
 
 #include <string.h>
 #include <limits.h>
@@ -27,53 +28,11 @@ typedef struct {
     SupportsDelimiters delimiters;
 } Scanner;
 
-enum TokenType {
-    DESCENDANT_OP,
-    ERROR_RECOVERY,
-    AT_RULE_SLASH,
-    IMPLICIT_AT_RULE_END,
-    RAW_AT_RULE_URL,
-    VALUE_DOT,
-    INVALID_VALUE_DOT,
-    VALUE_AMPERSAND,
-    VALUE_ASTERISK,
-    LAYER_NAME_IDENTIFIER,
-    LAYER_NAME_PREFIX,
-    IMPORT_SUPPORTS_START,
-    IMPORT_LAYER_START,
-    INVALID_IMPORT_SUPPORTS,
-    INVALID_IMPORT_LAYER,
-    HASH_SLASH_TAIL,
-    OPERATOR_GAP,
-    COMBINATOR_GAP,
-    BINARY_ASTERISK,
-    DECLARATION_CONTINUATION,
-    DECLARATION_OPERATOR_GAP,
-    VALUE_CALL_START,
-    VALUE_UNIT_START,
-    RECOVERY_IDENTIFIER,
-    DECLARATION_BOUNDARY,
-    DECLARATION_OPERAND_GAP,
-    HASH_TAIL_GAP,
-    VALUE_NUMBER_END,
-    DECLARATION_TERMINATOR_GAP,
-    DECLARATION_COMMA_GAP,
-    DECLARATION_VALUE_START,
-    MISSING_DECLARATION_VALUE,
-    KEYFRAMES_NAME,
-    RECOVERY_NAME,
-    CUSTOM_PROPERTY_BLOCK_START,
-    CUSTOM_PROPERTY_NAME,
-    COMMENT,
-    UNFINISHED_COMMENT_BOUNDARY,
-};
-
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
 typedef enum { NO_HASH_GAP, HASH_GAP_START, HASH_GAP_TAIL } HashGapContext;
 static bool scan_gap_or_comment(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_block_extra(TSLexer *lexer);
 static bool finish_block_extra(TSLexer *lexer);
-static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering);
 static bool needs_property_recovery(TSLexer *lexer);
 static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
@@ -232,11 +191,6 @@ static bool finish_block_extra(TSLexer *lexer) {
     return true;
 }
 
-static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols) {
-    return (valid_symbols[RECOVERY_IDENTIFIER] || valid_symbols[CUSTOM_PROPERTY_NAME]) &&
-        (is_unicode_whitespace(lexer->lookahead) || is_name_start(lexer->lookahead) || lexer->lookahead == '-' || lexer->lookahead == '\\');
-}
-
 static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols) {
     if (!valid_symbols[IMPLICIT_AT_RULE_END]) return false;
     lexer->mark_end(lexer);
@@ -251,6 +205,7 @@ static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols)
 
 static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering) {
     bool new_line = skip_property_whitespace(lexer);
+    if (recovering && new_line && is_digit(lexer->lookahead)) return scan_percentage_integer(lexer);
     if (lexer->lookahead == '/' && valid_symbols[COMMENT]) return scan_block_extra(lexer);
     RecoveryName name = scan_recovery_name(lexer);
     if (name == NO_NAME) return false;

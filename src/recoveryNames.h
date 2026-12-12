@@ -2,6 +2,7 @@
 #define TREE_SITTER_CSS_RECOVERY_NAMES_H_
 
 #include "lexer.h"
+#include "tokenTypes.h"
 #include <string.h>
 
 #define RECOVERY_NAME_CAPACITY (sizeof("layer") + 1)
@@ -11,6 +12,11 @@ static unsigned scan_recovery_name_hyphens(TSLexer *lexer, char *name);
 static RecoveryName recovery_name_kind(const char *name, unsigned length, bool escaped);
 static bool is_recovery_keyword(const char *name);
 
+static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols) {
+    return (valid_symbols[RECOVERY_IDENTIFIER] || valid_symbols[CUSTOM_PROPERTY_NAME]) &&
+        (is_unicode_whitespace(lexer->lookahead) || is_name_start(lexer->lookahead) || lexer->lookahead == '-' || lexer->lookahead == '\\');
+}
+
 static bool skip_property_whitespace(TSLexer *lexer) {
     bool new_line = false;
     while (is_unicode_whitespace(lexer->lookahead)) {
@@ -18,6 +24,12 @@ static bool skip_property_whitespace(TSLexer *lexer) {
         skip(lexer);
     }
     return new_line;
+}
+
+static bool scan_percentage_integer(TSLexer *lexer) {
+    while (is_digit(lexer->lookahead)) advance(lexer);
+    lexer->result_symbol = INTEGER;
+    return lexer->lookahead == '%';
 }
 
 static RecoveryName scan_recovery_name(TSLexer *lexer) {
