@@ -63,6 +63,7 @@ enum TokenType {
     RECOVERY_NAME,
     CUSTOM_PROPERTY_BLOCK_START,
     CUSTOM_PROPERTY_NAME,
+    COMMENT,
 };
 
 typedef enum { DECLARATION_COMPONENT, DECLARATION_PREFIX, DECLARATION_HASH_TAIL, DECLARATION_EXTRA, DECLARATION_UNTERMINATED_COMMENT } DeclarationGap;
@@ -71,6 +72,8 @@ typedef enum { NO_HASH_GAP, HASH_GAP_START, HASH_GAP_TAIL } HashGapContext;
 #define RECOVERY_NAME_CAPACITY (sizeof("layer") + 1)
 typedef enum { NO_NAME, PLAIN_NAME, CUSTOM_NAME, KEYWORD_NAME, TRUNCATED_NAME } RecoveryName;
 
+static bool scan_gap_or_comment(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_block_extra(TSLexer *lexer);
 static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering);
 static RecoveryName scan_recovery_name(TSLexer *lexer);
@@ -170,7 +173,6 @@ void tree_sitter_css_external_scanner_deserialize(void *payload, const char *buf
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Ordered token dispatch preserves precedence; splitting it only moves these conditions.
-// code-gauge-allow functionNcss -- Each branch dispatches a token family in precedence order.
 bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = payload;
     if (valid_symbols[ERROR_RECOVERY]) {
@@ -193,6 +195,10 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
     if (valid_symbols[VALUE_AMPERSAND] && lexer->lookahead == '&') return scan_value_selector_prefix(scanner, lexer, VALUE_AMPERSAND, valid_symbols);
     if (valid_symbols[VALUE_ASTERISK] && lexer->lookahead == '*') return scan_value_selector_prefix(scanner, lexer, VALUE_ASTERISK, valid_symbols);
     if (valid_symbols[VALUE_DOT] && lexer->lookahead == '.') return scan_value_dot(lexer, valid_symbols[INVALID_VALUE_DOT]);
+    return scan_gap_or_comment(scanner, lexer, valid_symbols);
+}
+
+static bool scan_gap_or_comment(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     if (valid_symbols[HASH_SLASH_TAIL] && !valid_symbols[AT_RULE_SLASH] && lexer->lookahead == '/') {
         return scan_hash_slash_tail(scanner, lexer, valid_symbols);
     }
@@ -209,7 +215,19 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
             valid_symbols[VALUE_AMPERSAND] || valid_symbols[VALUE_ASTERISK]))) {
         return scan_rule_gap(scanner, lexer, valid_symbols);
     }
-    return false;
+    if (!valid_symbols[COMMENT]) return false;
+    while (is_unicode_whitespace(lexer->lookahead)) skip(lexer);
+    return scan_block_extra(lexer);
+}
+
+static bool scan_block_extra(TSLexer *lexer) {
+    if (lexer->lookahead != '/') return false;
+    advance(lexer);
+    if (lexer->lookahead != '*') return false;
+    scan_comment_body(lexer);
+    lexer->mark_end(lexer);
+    lexer->result_symbol = COMMENT;
+    return true;
 }
 
 static bool can_scan_property_name(TSLexer *lexer, const bool *valid_symbols) {
@@ -231,13 +249,14 @@ static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols)
 
 static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering) {
     while (is_unicode_whitespace(lexer->lookahead)) skip(lexer);
+    if (lexer->lookahead == '/' && valid_symbols[COMMENT]) return scan_block_extra(lexer);
     RecoveryName name = scan_recovery_name(lexer);
     if (name == NO_NAME) return false;
     // The keyword tokens leave name tokens out of the error-recovery lexer, so a name that is no keyword is skipped
     // whole here; skipping it a character at a time would rescan the rest of it each time.
     lexer->result_symbol = RECOVERY_NAME;
     if (name == TRUNCATED_NAME) return recovering;
-    if (!scan_property_colon(lexer)) return recovering && name != KEYWORD_NAME;
+    if (!scan_property_colon(lexer) && !(recovering && lexer->lookahead == '{')) return recovering && name != KEYWORD_NAME;
     lexer->result_symbol = RECOVERY_IDENTIFIER;
     if (recovering) return true;
     if (name == CUSTOM_NAME) {

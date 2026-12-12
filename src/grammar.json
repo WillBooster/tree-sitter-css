@@ -16243,6 +16243,10 @@
     {
       "type": "SYMBOL",
       "name": "_custom_property_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
     }
   ],
   "inline": [
