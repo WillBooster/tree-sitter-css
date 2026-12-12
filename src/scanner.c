@@ -229,6 +229,10 @@ static bool scan_block_extra(TSLexer *lexer) {
     return finish_block_extra(lexer);
 }
 
+static bool recover_block_extra(TSLexer *lexer, const bool *valid_symbols) {
+    return valid_symbols[COMMENT] && !is_eof(lexer) && finish_block_extra(lexer);
+}
+
 static bool finish_block_extra(TSLexer *lexer) {
     lexer->mark_end(lexer);
     lexer->result_symbol = COMMENT;
@@ -331,6 +335,7 @@ static bool is_recovery_keyword(const char *name) {
 
 static bool scan_import_condition_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     while (is_css_whitespace(lexer->lookahead)) skip(lexer);
+    if (lexer->lookahead == '/' && valid_symbols[COMMENT]) return scan_block_extra(lexer);
     char name[9] = {0};
     unsigned length = 0;
     if (!scan_import_word(lexer, name, sizeof(name), &length)) return false;
@@ -632,6 +637,7 @@ static bool scan_component_gap(TSLexer *lexer, bool *whitespace) {
     }
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Slash and selector dispatch must use the same whitespace and token boundary.
 static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     bool whitespace = skip_rule_whitespace(lexer, valid_symbols);
     lexer->mark_end(lexer);
@@ -639,8 +645,9 @@ static bool scan_rule_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_sy
     if (value_prefix && lexer->lookahead == '.' && valid_symbols[VALUE_DOT]) return scan_value_dot(lexer, valid_symbols[INVALID_VALUE_DOT]);
     if (value_prefix && lexer->lookahead == '&' && valid_symbols[VALUE_AMPERSAND]) return scan_value_selector_prefix(scanner, lexer, VALUE_AMPERSAND, valid_symbols);
     if (value_prefix && lexer->lookahead == '*' && valid_symbols[VALUE_ASTERISK]) return scan_value_selector_prefix(scanner, lexer, VALUE_ASTERISK, valid_symbols);
-    if (lexer->lookahead == '/' && valid_symbols[AT_RULE_SLASH]) {
-        return scan_at_rule_slash(lexer, valid_symbols, whitespace && valid_symbols[DESCENDANT_OP]);
+    if (lexer->lookahead == '/') {
+        if (valid_symbols[AT_RULE_SLASH]) return scan_at_rule_slash(lexer, valid_symbols, whitespace && valid_symbols[DESCENDANT_OP]);
+        if (!valid_symbols[DESCENDANT_OP] && !valid_symbols[OPERATOR_GAP]) return valid_symbols[COMMENT] && scan_block_extra(lexer);
     }
     return whitespace && (valid_symbols[DESCENDANT_OP] || valid_symbols[OPERATOR_GAP]) &&
         scan_descendant_operator(lexer, valid_symbols[DESCENDANT_OP], valid_symbols[OPERATOR_GAP]);
@@ -1118,7 +1125,7 @@ static bool finish_selector_gap(TSLexer *lexer, const bool *valid_symbols, bool 
         } else if (lexer->lookahead == '/') {
             advance(lexer);
             bool block = lexer->lookahead == '*';
-            if (!scan_comment_body(lexer)) return block && valid_symbols[COMMENT] && !is_eof(lexer) && finish_block_extra(lexer);
+            if (!scan_comment_body(lexer)) return block && recover_block_extra(lexer, valid_symbols);
             comment = true;
         } else {
             break;
@@ -1190,9 +1197,8 @@ static bool scan_at_rule_slash(TSLexer *lexer, const bool *valid_symbols, bool a
         return scan_raw_at_rule_url(lexer, true);
     }
     if (lexer->lookahead == '*' || lexer->lookahead == '/') {
-        if (!allow_descendant || !scan_comment_body(lexer)) {
-            return false;
-        }
+        if (!scan_comment_body(lexer)) return recover_block_extra(lexer, valid_symbols);
+        if (!allow_descendant) return false;
         while (is_unicode_whitespace(lexer->lookahead) || lexer->lookahead == '/') {
             if (lexer->lookahead != '/') {
                 advance(lexer);
