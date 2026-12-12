@@ -7970,17 +7970,31 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_declaration_terminator_gap"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_declaration_terminator_gap"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "STRING",
+                    "value": ";"
+                  }
+                ]
               },
               {
-                "type": "BLANK"
+                "type": "SYMBOL",
+                "name": "_unfinished_comment_boundary"
               }
             ]
-          },
-          {
-            "type": "STRING",
-            "value": ";"
           }
         ]
       }
@@ -9021,17 +9035,31 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_declaration_terminator_gap"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_declaration_terminator_gap"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "STRING",
+                    "value": ";"
+                  }
+                ]
               },
               {
-                "type": "BLANK"
+                "type": "SYMBOL",
+                "name": "_unfinished_comment_boundary"
               }
             ]
-          },
-          {
-            "type": "STRING",
-            "value": ";"
           }
         ]
       }
@@ -16253,6 +16281,14 @@
     {
       "type": "SYMBOL",
       "name": "_custom_property_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_unfinished_comment_boundary"
     }
   ],
   "inline": [

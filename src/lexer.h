@@ -76,7 +76,8 @@ static bool scan_probe_component(TSLexer *lexer, bool *stop, ProbeContext *conte
 static void scan_probe_slash(TSLexer *lexer, ProbeContext *context, ProbeContext *memo_context) {
     advance(lexer);
     if (lexer->lookahead == '*') {
-        scan_comment_body(lexer);
+        advance(lexer);
+        lexer->scan_block_comment(lexer, 0);
         if (*context != PROBE_HASH) *context = PROBE_GAP;
         *memo_context = *context;
         return;
@@ -149,6 +150,18 @@ static bool scan_plain_slash_prefix(TSLexer *lexer) {
         (lexer->lookahead >= 'A' && lexer->lookahead <= 'Z');
 }
 
+static bool scan_name_character(TSLexer *lexer, int32_t *character) {
+    *character = lexer->lookahead;
+    if (*character == '\\') return scan_decoded_escape(lexer, character);
+    advance(lexer);
+    return true;
+}
+
+static bool scan_separator_comment(TSLexer *lexer) {
+    advance(lexer);
+    return scan_comment_body(lexer);
+}
+
 static bool scan_comment_body(TSLexer *lexer) {
     if (lexer->lookahead == '/') {
         skip_line_comment(lexer);
@@ -158,7 +171,8 @@ static bool scan_comment_body(TSLexer *lexer) {
         return false;
     }
     advance(lexer);
-    return lexer->scan_block_comment(lexer, 0) != TSBlockCommentUnterminated;
+    return lexer->scan_block_comment(lexer, TSCommentStopLF | TSCommentStopCR | TSCommentStopFF) !=
+           TSBlockCommentUnterminated;
 }
 
 static void skip_line_comment(TSLexer *lexer) {

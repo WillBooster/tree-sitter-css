@@ -95,6 +95,8 @@ module.exports = grammar({
     $._recovery_name,
     $._custom_property_block_start,
     $._custom_property_name,
+    $.comment,
+    $._unfinished_comment_boundary,
   ],
 
   inline: $ => [
@@ -786,11 +788,11 @@ module.exports = grammar({
       alias($._missing_declaration_value, $.plain_value),
     ),
 
-    declaration: $ => prec.dynamic(1, seq(declarationValue($), optional($._declaration_terminator_gap), ';')),
+    declaration: $ => terminatedDeclaration($),
 
     last_declaration: $ => prec.dynamic(1, declarationValue($, true)),
 
-    _root_declaration: $ => prec.dynamic(1, seq(declarationValue($, false, true), optional($._declaration_terminator_gap), ';')),
+    _root_declaration: $ => terminatedDeclaration($, true),
 
     _root_last_declaration: $ => prec.dynamic(1, declarationValue($, true, true)),
 
@@ -1214,6 +1216,13 @@ function importUrlModifiers($) {
   return repeat(choice(
     alias(choice($.identifier, $._escaped_identifier), $.plain_value),
     alias($._import_url_modifier, $.call_expression),
+  ));
+}
+
+function terminatedDeclaration($, root = false) {
+  return prec.dynamic(1, seq(
+    declarationValue($, false, root),
+    choice(seq(optional($._declaration_terminator_gap), ';'), $._unfinished_comment_boundary),
   ));
 }
 

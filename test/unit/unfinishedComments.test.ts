@@ -1,0 +1,95 @@
+import path from 'node:path';
+
+import { Language, Parser } from '@willbooster/web-tree-sitter';
+import { expect, test } from 'vitest';
+
+await Parser.init();
+const stylesheet = await Language.load(path.join(import.meta.dirname, '../../tree-sitter-css.wasm'));
+const inline = await Language.load(path.join(import.meta.dirname, '../../tree-sitter-css_inline.wasm'));
+
+test.each(['layer.b', 'a > b', 'layer > b'])('keeps the full selector %s after an unfinished comment', (selector) => {
+  const parser = new Parser().setLanguage(stylesheet);
+  const tree = parser.parse(`.before {}\n/* unfinished\n${selector} {}`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(true);
+    expect(tree.rootNode.lastNamedChild?.firstNamedChild?.text).toBe(selector);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps keyframe keywords after an unfinished comment', () => {
+  const parser = new Parser().setLanguage(stylesheet);
+  const tree = parser.parse('@keyframes x { /* unfinished\nfrom { opacity: 0 } to { opacity: 1 } }')!;
+  try {
+    expect(tree.rootNode.descendantsOfType('keyframe_block').map((node) => node.text)).toEqual([
+      'from { opacity: 0 }',
+      'to { opacity: 1 }',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+for (const [name, language, prefix, suffix] of [
+  ['stylesheet', stylesheet, 'a { ', ' }'],
+  ['inline', inline, '', ''],
+] as const) {
+  test(`${name} keeps apparent declarations inside a closed multiline comment`, () => {
+    const parser = new Parser().setLanguage(language);
+    const comment = '/* unfinished\ndisplay: block; */';
+    const tree = parser.parse(`${prefix}color: red ${comment}; width: 1px;${suffix}`)!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      expect(tree.rootNode.descendantsOfType('comment').map((node) => node.text)).toEqual([comment]);
+      expect(tree.rootNode.descendantsOfType('property_name').map((node) => node.text)).toEqual(['color', 'width']);
+    } finally {
+      tree.delete();
+      parser.delete();
+    }
+  });
+
+  test.each(['\n', '\r\n', '\r', '\f'])(`${name} resumes declarations after %j`, (newline) => {
+    const parser = new Parser().setLanguage(language);
+    const tree = parser.parse(`${prefix}color: red /* unfinished${newline}display: block;${suffix}`)!;
+    try {
+      expect(tree.rootNode.hasError).toBe(true);
+      expect(tree.rootNode.descendantsOfType('declaration').map((node) => node.text)).toEqual([
+        'color: red',
+        'display: block;',
+      ]);
+    } finally {
+      tree.delete();
+      parser.delete();
+    }
+  });
+
+  test.each([' .a/*\n', ' .a /*\n', ' .a/*\r\n', ' .a /*\r\n'])(
+    `${name} reads repeated unfinished function arguments %j in linear time`,
+    (argument) => {
+      const parser = new Parser().setLanguage(language);
+      const reads = (count: number): number => {
+        const source = prefix + 'b:f(' + argument.repeat(count);
+        let calls = 0;
+        const tree = parser.parse((offset) => {
+          calls++;
+          return source.slice(offset, offset + 32);
+        })!;
+        try {
+          expect(tree.rootNode.endIndex).toBe(source.length);
+          expect(tree.rootNode.hasError).toBe(true);
+          return calls;
+        } finally {
+          tree.delete();
+        }
+      };
+      try {
+        expect(reads(2048)).toBeLessThan(3 * reads(1024));
+      } finally {
+        parser.delete();
+      }
+    }
+  );
+}
