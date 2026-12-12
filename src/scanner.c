@@ -235,7 +235,7 @@ static bool needs_property_recovery(TSLexer *lexer) {
     if (gap != DECLARATION_COMPONENT || consumed_prefix) return false;
     return lexer->lookahead == '}' || lexer->lookahead == ';' || lexer->lookahead == '>' ||
         lexer->lookahead == '@' || (lexer->lookahead == ':' && newline) || is_eof(lexer) ||
-        url_before_unfinished_comment(lexer);
+        starts_with_double_slash_url(lexer);
 }
 
 static bool scan_import_condition_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -578,7 +578,7 @@ static bool scan_value_join(TSLexer *lexer, const bool *valid_symbols) {
         advance(lexer);
     }
     bool continuation = scan_plain_value_tail(lexer);
-    if (!continuation && url_name && length == 3 && lexer->lookahead == '(') continuation = scan_unquoted_url_tail(lexer);
+    if (!continuation && url_name && length == 3 && lexer->lookahead == '(') continuation = scan_unquoted_url_tail(lexer, false);
     lexer->result_symbol = continuation
         ? VALUE_NUMBER_END : VALUE_UNIT_START;
     return valid_symbols[lexer->result_symbol];

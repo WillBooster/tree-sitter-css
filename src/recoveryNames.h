@@ -91,17 +91,12 @@ static bool scan_property_colon(TSLexer *lexer) {
 }
 
 // A competing pseudo-class parse can consume the rest of the line as a // comment inside an unquoted URL.
-static bool url_before_unfinished_comment(TSLexer *lexer) {
+static bool starts_with_double_slash_url(TSLexer *lexer) {
     for (const char *p = "url"; *p; p++) {
         if (keyword_character(lexer->lookahead) != *p) return false;
         advance(lexer);
     }
-    if (lexer->lookahead != '(' || !scan_unquoted_url_tail(lexer)) return false;
-    advance(lexer);
-    while (is_css_whitespace(lexer->lookahead)) advance(lexer);
-    if (lexer->lookahead != '/') return false;
-    advance(lexer);
-    return lexer->lookahead == '*' && !scan_comment_body(lexer) && !is_eof(lexer);
+    return lexer->lookahead == '(' && scan_unquoted_url_tail(lexer, true);
 }
 
 #endif

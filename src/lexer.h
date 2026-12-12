@@ -22,7 +22,7 @@ static bool is_name_character(int32_t character);
 static bool is_name_start(int32_t character);
 
 
-static bool scan_unquoted_url_tail(TSLexer *lexer);
+static bool scan_unquoted_url_tail(TSLexer *lexer, bool require_double_slash);
 static bool scan_plain_value_tail(TSLexer *lexer);
 static bool scan_plain_slash_tail(TSLexer *lexer);
 static bool is_plain_value_character(int32_t character);
@@ -208,12 +208,16 @@ static bool is_name_start(int32_t character) {
     return set_contains(ranges, sizeof(ranges) / sizeof(ranges[0]), character);
 }
 
-static bool scan_unquoted_url_tail(TSLexer *lexer) {
+static bool scan_unquoted_url_tail(TSLexer *lexer, bool require_double_slash) {
+    bool slash = false;
+    bool double_slash = false;
     advance(lexer);
     while (is_css_whitespace(lexer->lookahead)) advance(lexer);
     while (lexer->lookahead != ')' && !is_css_whitespace(lexer->lookahead) && !is_eof(lexer)) {
         if ((lexer->lookahead > 0 && lexer->lookahead <= 0x20) || lexer->lookahead == 0x7F || lexer->lookahead == '\'' ||
             lexer->lookahead == '"' || lexer->lookahead == '(') return false;
+        double_slash |= slash && lexer->lookahead == '/';
+        slash = lexer->lookahead == '/';
         if (lexer->lookahead != '\\') {
             advance(lexer);
             continue;
@@ -221,7 +225,7 @@ static bool scan_unquoted_url_tail(TSLexer *lexer) {
         if (!scan_escape(lexer)) return false;
     }
     while (is_css_whitespace(lexer->lookahead)) advance(lexer);
-    return lexer->lookahead == ')';
+    return lexer->lookahead == ')' && (!require_double_slash || double_slash);
 }
 
 static bool scan_plain_value_tail(TSLexer *lexer) {
