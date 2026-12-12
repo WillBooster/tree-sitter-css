@@ -76,7 +76,8 @@ static bool scan_probe_component(TSLexer *lexer, bool *stop, ProbeContext *conte
 static void scan_probe_slash(TSLexer *lexer, ProbeContext *context, ProbeContext *memo_context) {
     advance(lexer);
     if (lexer->lookahead == '*') {
-        scan_comment_body(lexer);
+        advance(lexer);
+        lexer->scan_block_comment(lexer, 0);
         if (*context != PROBE_HASH) *context = PROBE_GAP;
         *memo_context = *context;
         return;
