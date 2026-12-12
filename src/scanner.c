@@ -252,8 +252,13 @@ static bool scan_implicit_at_rule_end(TSLexer *lexer, const bool *valid_symbols)
     return true;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Recovery and property probes must share the cursor after the leading name.
 static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool recovering) {
-    while (is_unicode_whitespace(lexer->lookahead)) skip(lexer);
+    bool new_line = false;
+    while (is_unicode_whitespace(lexer->lookahead)) {
+        new_line |= lexer->lookahead == '\n' || lexer->lookahead == '\r' || lexer->lookahead == '\f';
+        skip(lexer);
+    }
     if (lexer->lookahead == '/' && valid_symbols[COMMENT]) return scan_block_extra(lexer);
     RecoveryName name = scan_recovery_name(lexer);
     if (name == NO_NAME) return false;
@@ -261,7 +266,9 @@ static bool scan_property_name(TSLexer *lexer, const bool *valid_symbols, bool r
     // whole here; skipping it a character at a time would rescan the rest of it each time.
     lexer->result_symbol = RECOVERY_NAME;
     if (name == TRUNCATED_NAME) return recovering;
-    if (!scan_property_colon(lexer) && !(recovering && name != KEYWORD_NAME && lexer->lookahead == '{')) return recovering && name != KEYWORD_NAME;
+    if (!(recovering && new_line && name != KEYWORD_NAME) && !scan_property_colon(lexer)) {
+        return recovering && name != KEYWORD_NAME;
+    }
     lexer->result_symbol = RECOVERY_IDENTIFIER;
     if (recovering) return true;
     if (name == CUSTOM_NAME) {
