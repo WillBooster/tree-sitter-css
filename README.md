@@ -46,16 +46,17 @@ reports an error.
 
 ## Support Scope
 
-This fork maintains only full parsing, optimized for binary size and parse speed: valid code as found in real-world
-projects yields a correct tree, other valid code yields a correct tree or one with `ERROR` or `MISSING` nodes, and any
-input parses without crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or
-`MISSING` nodes. No queries (highlights, locals, injections, tags) are shipped. Node types, field names, and the trees
-that error recovery produces may change; such changes are released as new major versions.
-Unquoted URL values in declarations accept CSS escapes in both the function name and the address.
-Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, `odd`, and the names of
-`@keyframes`, `@container`, `@layer`, and `@scope`, are recognized only when spelled without CSS escapes; an escaped
-spelling such as `\61nd` may produce an error. Escapes in identifiers, selectors, strings, and other values are
-supported.
+This fork maintains only full parsing of open-source code, optimized for binary size and parse speed. The goal is a
+correct tree, in linear time, for the open-source files that `script/parse-examples` pins. Syntax that none of those
+files contains is out of scope and may yield `ERROR` or `MISSING` nodes or an incorrect tree; to get it supported, open
+an issue that cites open-source code using it (repository, commit, path, and line). Any input parses without crashing or
+failing to terminate. Invalid input may parse without `ERROR` or `MISSING` nodes. No queries (highlights, locals,
+injections, tags) are shipped. Node types, field names, and the trees that error recovery produces may change; such
+changes are released as new major versions. Unquoted URL values in declarations accept CSS escapes in both the function
+name and the address. Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, `odd`, and
+the names of `@keyframes`, `@container`, `@layer`, and `@scope`, are recognized only when spelled without CSS escapes;
+an escaped spelling such as `\61nd` may produce an error. Escapes in identifiers, selectors, strings, and other values
+are supported.
 
 ## Usage
 
