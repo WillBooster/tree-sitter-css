@@ -124,7 +124,7 @@ module.exports = grammar({
     [$.child_selector],
     [$.sibling_selector],
     [$.adjacent_sibling_selector],
-    [$.attribute_selector, $._value],
+    [$._attribute_match, $._value],
     [$.selectors, $.child_selector, $.descendant_selector, $.sibling_selector, $.adjacent_sibling_selector],
     [$.child_selector, $.descendant_selector, $.sibling_selector, $.adjacent_sibling_selector, $.pseudo_class_with_selector_arguments],
     [$.at_rule_bracketed, $._selector, $.attribute_selector],
@@ -678,13 +678,17 @@ module.exports = grammar({
       optional($._descendant_combinator),
       alias(choice(selectorIdentifier($), $.namespace_selector), $.attribute_name),
       optional(seq(
-        optional($._descendant_combinator),
-        attributeMatchOperator,
-        choice($._value, alias(selectorIdentifier($), $.plain_value)),
+        $._attribute_match,
         optional(seq(optional($._descendant_combinator), $.attribute_flag)),
       )),
       optional($._descendant_combinator),
       ']',
+    ),
+
+    _attribute_match: $ => seq(
+      optional($._descendant_combinator),
+      attributeMatchOperator,
+      choice($._value, alias(selectorIdentifier($), $.plain_value)),
     ),
 
     attribute_flag: _ => /[iIsS]/,
