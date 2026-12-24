@@ -619,7 +619,7 @@ module.exports = grammar({
       $.namespace_selector,
     ),
 
-    nesting_selector: $ => choice('&', alias($._value_ampersand, '&')),
+    nesting_selector: $ => seq(optional($._selector), choice('&', alias($._value_ampersand, '&'))),
 
     universal_selector: $ => choice('*', alias($._value_asterisk, '*'), alias($._binary_asterisk, '*')),
 
