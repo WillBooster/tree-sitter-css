@@ -17,7 +17,7 @@ This fork is based on upstream's version 0.23.2 grammar and generates the parser
 number (`0x57420015`) and is generated and tested with that fork's 38.0.0 release. Upstream's tree-sitter runtime and WillBooster runtimes prior to 33.4.0 reject the ABI, and newer fork runtimes with a different minimum grammar ABI require a regenerated grammar. This grammar accepts keyframe selectors with fractional percentages or comma-separated lists, which upstream 0.23.2
 rejects. Attribute selectors accept the case-insensitive `i`/`I` and case-sensitive `s`/`S` flags.
 Imports expose optional layer assignment and support conditions before media queries.
-A media condition may be a function, as CSS's general-enclosed syntax allows, so Tailwind CSS import options such as `@import "tailwindcss" source(none);` appear as `call_expression` nodes. An import may also list such options side by side, starting with a function, as in `@import "tailwindcss" prefix(tw) source(none) important;`.
+A media condition may be a function, as CSS's general-enclosed syntax allows, so Tailwind CSS import options such as `@import "tailwindcss" source(none);` appear as `call_expression` nodes. An import may also list such options side by side, as in `@import "tailwindcss" prefix(tw) source(none) important;` or `@import "tailwindcss" important source(none);`.
 `@layer` statements expose their names as `layer_name` nodes, as imports do; a prelude that is not a list of layer names, such as `@layer initial;`, stays a generic `at_rule`.
 Declarations accept CSS whitespace between `!` and `important` and ASCII case variants of that keyword.
 Scope statements expose independently optional start and end selector fields.

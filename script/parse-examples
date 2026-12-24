@@ -72,6 +72,8 @@ clone videojs https://github.com/videojs/video.js 5683a97edcde0e09a6ae05e3d1815c
   /apps/sandbox/app/styles.css /packages/skins/src/styles/ # Apache-2.0
 clone doit https://github.com/HEIGE-PCloud/DoIt d0c315c2faee01178947ffece4ec51e84495eea8 \
   /assets/css/tailwind.css # MIT
+clone sveltesamples https://github.com/Jaxelr/SvelteSamples bed6e099e25eaf47135eb592715e1d2b8313bfe9 \
+  /svelte-tailwind-storybook/public/tailwind.css # MIT
 
 files=$(mktemp)
 output=$(mktemp)
