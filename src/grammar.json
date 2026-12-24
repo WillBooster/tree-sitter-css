@@ -4397,39 +4397,43 @@
       ]
     },
     "nesting_selector": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_selector"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "&"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
                 "type": "SYMBOL",
-                "name": "_value_ampersand"
+                "name": "_selector"
               },
-              "named": false,
-              "value": "&"
-            }
-          ]
-        }
-      ]
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "&"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_value_ampersand"
+                },
+                "named": false,
+                "value": "&"
+              }
+            ]
+          }
+        ]
+      }
     },
     "universal_selector": {
       "type": "CHOICE",
@@ -15814,10 +15818,6 @@
     ],
     [
       "universal_selector",
-      "_pseudo_operand"
-    ],
-    [
-      "nesting_selector",
       "_pseudo_operand"
     ],
     [

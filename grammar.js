@@ -115,7 +115,6 @@ module.exports = grammar({
     [$.sibling_selector, $._pseudo_operand],
     [$.child_selector, $._pseudo_operand],
     [$.universal_selector, $._pseudo_operand],
-    [$.nesting_selector, $._pseudo_operand],
     [$.pseudo_class_arguments, $._pseudo_operand],
     [$._selector, $.pseudo_class_arguments, $._pseudo_operand],
     [$._selector, $.pseudo_class_arguments],
@@ -619,7 +618,7 @@ module.exports = grammar({
       $.namespace_selector,
     ),
 
-    nesting_selector: $ => seq(optional($._selector), choice('&', alias($._value_ampersand, '&'))),
+    nesting_selector: $ => prec(1, seq(optional($._selector), choice('&', alias($._value_ampersand, '&')))),
 
     universal_selector: $ => choice('*', alias($._value_asterisk, '*'), alias($._binary_asterisk, '*')),
 
