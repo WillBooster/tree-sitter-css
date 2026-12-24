@@ -28,6 +28,7 @@ Escaped function values remain complete in arithmetic and nested parentheses.
 Class names accept digit- or hyphen-starting continuations after escape sequences.
 Nesting selectors may follow descendant combinators, as in `b &`.
 A nesting selector may also follow other simple selectors of its compound selector, as in `input&` or `.a&`; the `nesting_selector` node then contains the selector it follows.
+Media types accept CSS escapes, as in the legacy Internet Explorer hacks `@media \0screen` and `@media \0screen\,screen\9`.
 A comment before an explicit combinator keeps both operands, as in `b /* c */ > d`.
 Attribute names accept CSS escape sequences, including namespace prefixes and local names.
 Values accept angle-bracket type names such as `attr(size type(<number>), 0)`, including `+` and `#` list multipliers.

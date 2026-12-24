@@ -843,7 +843,7 @@ module.exports = grammar({
     ),
 
     _media_query: $ => choice(
-      alias(featureIdentifier($), $.keyword_query),
+      alias(choice(featureIdentifier($), $._escaped_identifier), $.keyword_query),
       $.feature_query,
       $.range_query,
       alias($._media_binary_query, $.binary_query),
