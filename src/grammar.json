@@ -10169,6 +10169,15 @@
           },
           "named": true,
           "value": "parenthesized_query"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_query_call_expression"
+          },
+          "named": true,
+          "value": "call_expression"
         }
       ]
     },
@@ -10570,14 +10579,14 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_range_start_call_expression"
+            "name": "_query_call_expression"
           },
           "named": true,
           "value": "call_expression"
         }
       ]
     },
-    "_range_start_call_expression": {
+    "_query_call_expression": {
       "type": "SEQ",
       "members": [
         {

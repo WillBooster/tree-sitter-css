@@ -850,6 +850,7 @@ module.exports = grammar({
       alias($._media_unary_query, $.unary_query),
       $.selector_query,
       alias($._media_parenthesized_query, $.parenthesized_query),
+      alias($._query_call_expression, $.call_expression),
     ),
 
     _media_binary_query: $ => prec.left(seq($._media_query, choice('and', 'or'), $._media_query)),
@@ -876,10 +877,10 @@ module.exports = grammar({
       $.float_value,
       alias(choice(featureIdentifier($), $._escaped_identifier), $.plain_value),
       $.ratio_value,
-      alias($._range_start_call_expression, $.call_expression),
+      alias($._query_call_expression, $.call_expression),
     ),
 
-    _range_start_call_expression: $ => seq(alias(featureIdentifier($), $.function_name), $.arguments),
+    _query_call_expression: $ => seq(alias(featureIdentifier($), $.function_name), $.arguments),
 
     _range_value: $ => choice(
       $.integer_value,

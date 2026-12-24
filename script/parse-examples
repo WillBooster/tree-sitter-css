@@ -68,6 +68,8 @@ clone openclaw https://github.com/openclaw/openclaw 2d1278a7ebdd3e448ad679a9ac1e
   /ui/src/pages/chat/components/chat-processes-panel.css # MIT
 clone jsbin https://github.com/jsbin/jsbin c7e93886d08b4862aa5850128c055acfe81d3589 \
   /public/css/ie.css # MIT
+clone videojs https://github.com/videojs/video.js 5683a97edcde0e09a6ae05e3d1815c3b48f323c1 \
+  /apps/sandbox/app/styles.css /packages/skins/src/styles/ # Apache-2.0
 
 files=$(mktemp)
 output=$(mktemp)
