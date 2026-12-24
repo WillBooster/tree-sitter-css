@@ -113,6 +113,24 @@ Media statements
         (block)))))
 
 ==============================
+Media types with escapes
+==============================
+
+@media \0screen {}
+@media \0screen\,screen\9 {}
+a { @media \0screen { b: c } }
+
+---
+
+(stylesheet
+  (media_statement (keyword_query) (block))
+  (media_statement (keyword_query) (block))
+  (rule_set
+    (selectors (tag_name))
+    (block
+      (media_statement (keyword_query) (block (declaration (property_name) (plain_value)))))))
+
+==============================
 Supports statements
 ==============================
 

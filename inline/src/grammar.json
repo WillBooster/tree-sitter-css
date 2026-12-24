@@ -10116,16 +10116,25 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "identifier"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "from"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "to"
+                  }
+                ]
               },
               {
                 "type": "SYMBOL",
-                "name": "from"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "to"
+                "name": "_escaped_identifier"
               }
             ]
           },
