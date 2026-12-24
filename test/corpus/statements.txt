@@ -74,6 +74,41 @@ Keyframes statements
     (keyframe_block (to) (block (declaration (property_name) (integer_value (unit))))))))
 
 ==============================
+Functions as media conditions
+==============================
+
+@import "a.css" source(none);
+@import "b.css" layer(c) theme(inline);
+@import "d.css" prefix(e) source(none) important;
+@import "f.css" important source("g");
+@media screen and foo(bar baz) {}
+
+---
+
+(stylesheet
+  (import_statement
+    (string_value (string_content))
+    (call_expression (function_name) (arguments (plain_value))))
+  (import_statement
+    (string_value (string_content))
+    (import_layer (layer_name (identifier)))
+    (call_expression (function_name) (arguments (plain_value))))
+  (import_statement
+    (string_value (string_content))
+    (call_expression (function_name) (arguments (plain_value)))
+    (call_expression (function_name) (arguments (plain_value)))
+    (keyword_query))
+  (import_statement
+    (string_value (string_content))
+    (keyword_query)
+    (call_expression (function_name) (arguments (string_value (string_content)))))
+  (media_statement
+    (binary_query
+      (keyword_query)
+      (call_expression (function_name) (arguments (plain_value) (plain_value))))
+    (block)))
+
+==============================
 Media statements
 ==============================
 

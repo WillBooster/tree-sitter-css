@@ -231,10 +231,13 @@ module.exports = grammar({
       choice($.string_value, $.url_value, alias($._import_url, $.call_expression), alias($._import_src, $.call_expression)),
       optional($.import_layer),
       choice(
-        seq(optional($.import_supports), sep(',', $._media_query), $._at_rule_end),
+        seq(optional($.import_supports), optional(seq(sep1(',', $._media_query), repeat($._import_option))), $._at_rule_end),
         seq(choice($._invalid_import_layer, $._invalid_import_supports), ';'),
       ),
     ),
+
+    // Tailwind CSS writes import options such as `prefix(tw) source(none)` side by side, which no media query allows.
+    _import_option: $ => choice(alias($._query_call_expression, $.call_expression), alias(featureIdentifier($), $.keyword_query)),
 
     import_layer: $ => choice(
       alias($._import_layer_keyword, 'layer'),
@@ -850,6 +853,7 @@ module.exports = grammar({
       alias($._media_unary_query, $.unary_query),
       $.selector_query,
       alias($._media_parenthesized_query, $.parenthesized_query),
+      alias($._query_call_expression, $.call_expression),
     ),
 
     _media_binary_query: $ => prec.left(seq($._media_query, choice('and', 'or'), $._media_query)),
@@ -876,10 +880,10 @@ module.exports = grammar({
       $.float_value,
       alias(choice(featureIdentifier($), $._escaped_identifier), $.plain_value),
       $.ratio_value,
-      alias($._range_start_call_expression, $.call_expression),
+      alias($._query_call_expression, $.call_expression),
     ),
 
-    _range_start_call_expression: $ => seq(alias(featureIdentifier($), $.function_name), $.arguments),
+    _query_call_expression: $ => seq(alias(featureIdentifier($), $.function_name), $.arguments),
 
     _range_value: $ => choice(
       $.integer_value,
