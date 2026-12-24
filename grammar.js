@@ -232,9 +232,15 @@ module.exports = grammar({
       optional($.import_layer),
       choice(
         seq(optional($.import_supports), sep(',', $._media_query), $._at_rule_end),
+        seq(optional($.import_supports), $._import_option_call, repeat1($._import_option), $._at_rule_end),
         seq(choice($._invalid_import_layer, $._invalid_import_supports), ';'),
       ),
     ),
+
+    // Tailwind CSS writes import options such as `prefix(tw) source(none)` side by side, which no media query allows.
+    _import_option: $ => choice($._import_option_call, alias(featureIdentifier($), $.keyword_query)),
+
+    _import_option_call: $ => alias($._query_call_expression, $.call_expression),
 
     import_layer: $ => choice(
       alias($._import_layer_keyword, 'layer'),

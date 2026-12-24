@@ -290,6 +290,38 @@
                   "members": [
                     {
                       "type": "SYMBOL",
+                      "name": "import_supports"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_import_option_call"
+                },
+                {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_import_option"
+                  }
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_at_rule_end"
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
                       "name": "_invalid_import_layer"
                     },
                     {
@@ -307,6 +339,46 @@
           ]
         }
       ]
+    },
+    "_import_option": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_import_option_call"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "from"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "to"
+              }
+            ]
+          },
+          "named": true,
+          "value": "keyword_query"
+        }
+      ]
+    },
+    "_import_option_call": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_query_call_expression"
+      },
+      "named": true,
+      "value": "call_expression"
     },
     "import_layer": {
       "type": "CHOICE",

@@ -70,6 +70,8 @@ clone jsbin https://github.com/jsbin/jsbin c7e93886d08b4862aa5850128c055acfe81d3
   /public/css/ie.css # MIT
 clone videojs https://github.com/videojs/video.js 5683a97edcde0e09a6ae05e3d1815c3b48f323c1 \
   /apps/sandbox/app/styles.css /packages/skins/src/styles/ # Apache-2.0
+clone doit https://github.com/HEIGE-PCloud/DoIt d0c315c2faee01178947ffece4ec51e84495eea8 \
+  /assets/css/tailwind.css # MIT
 
 files=$(mktemp)
 output=$(mktemp)
