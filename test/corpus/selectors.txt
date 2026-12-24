@@ -268,6 +268,32 @@ a {
       (rule_set (selectors (descendant_selector (nesting_selector) (nesting_selector))) (block)))))
 
 ===========================
+Nesting selectors inside compound selectors
+===========================
+
+a {
+  b&, c {}
+  .d& {}
+  [e]&:hover {}
+  &.f& {}
+  g h& {}
+  i > .j& {}
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors (tag_name))
+    (block
+      (rule_set (selectors (nesting_selector (tag_name)) (tag_name)) (block))
+      (rule_set (selectors (nesting_selector (class_selector (class_name (identifier))))) (block))
+      (rule_set (selectors (pseudo_class_selector (nesting_selector (attribute_selector (attribute_name))) (class_name (identifier)))) (block))
+      (rule_set (selectors (nesting_selector (class_selector (nesting_selector) (class_name (identifier))))) (block))
+      (rule_set (selectors (descendant_selector (tag_name) (nesting_selector (tag_name)))) (block))
+      (rule_set (selectors (child_selector (tag_name) (nesting_selector (class_selector (class_name (identifier)))))) (block)))))
+
+===========================
 Sibling selectors
 ===========================
 

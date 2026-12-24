@@ -62,6 +62,10 @@ clone vscode https://github.com/microsoft/vscode 104de4e6660324b91ba796d486f0bbf
   '/src/vs/workbench/browser/parts/**/*.css' # MIT
 clone scalar https://github.com/scalar/scalar d03d759260c804ec290729d2c72b75db0481b96c \
   /packages/themes/src/style.css /packages/themes/src/base/ /packages/themes/src/presets/ # MIT
+clone daisyui https://github.com/saadeghi/daisyui 6b542047b900ec4c5a864c8397afc7486883b8be \
+  /packages/daisyui/src/ # MIT
+clone openclaw https://github.com/openclaw/openclaw 2d1278a7ebdd3e448ad679a9ac1ec1067a1fa6d3 \
+  /ui/src/pages/chat/components/chat-processes-panel.css # MIT
 
 files=$(mktemp)
 output=$(mktemp)
