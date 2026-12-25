@@ -24,6 +24,7 @@ module.exports = grammar({
     $.comment,
     $.js_comment,
     $._html_comment_marker,
+    $._line_comment_ahead,
   ],
 
   externals: $ => [
@@ -32,6 +33,7 @@ module.exports = grammar({
     $._descendant_operator,
     $.property_name,
     $._rule_start,
+    $._line_comment_ahead,
     $.__error_recovery,
   ],
 

@@ -57,6 +57,8 @@ test.each(inputs)('parses %s in linear time', { timeout: 120_000 }, (_name, unit
 const inlineInputs: typeof inputs = [
   ['declarations', 'a:b;'],
   ['names before slashes', ';a//'],
+  ['slashes after unmatched brackets', '];//x]', 'a:f(', '\n.z {}'],
+  ['slashes before carriage returns', '];//a\r;', 'a:f(', '\n.z {}'],
   ['unclosed parentheses before a block', 'a:(;', '', '{'],
   ['unclosed brackets before a block', 'a:[;', '', '{}'],
 ];

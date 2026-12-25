@@ -10,10 +10,10 @@
 #define STATE_COUNT 52
 #define LARGE_STATE_COUNT 2
 #define LEX_STATE_COUNT 95
-#define SYMBOL_COUNT 71
+#define SYMBOL_COUNT 72
 #define ALIAS_COUNT 1
-#define TOKEN_COUNT 53
-#define EXTERNAL_TOKEN_COUNT 6
+#define TOKEN_COUNT 54
+#define EXTERNAL_TOKEN_COUNT 7
 #define FIELD_COUNT 0
 #define MAX_ALIAS_SEQUENCE_LENGTH 4
 #define MAX_RESERVED_WORD_SET_SIZE 0
@@ -72,26 +72,27 @@ enum ts_symbol_identifiers {
   sym__descendant_operator = 49,
   sym_property_name = 50,
   sym__rule_start = 51,
-  sym___error_recovery = 52,
-  sym_stylesheet = 53,
-  sym_declaration = 54,
-  sym_block_value = 55,
-  sym__value = 56,
-  sym__operand = 57,
-  sym_binary_expression = 58,
-  sym_parenthesized_value = 59,
-  sym_grid_value = 60,
-  sym_call_expression = 61,
-  sym_arguments = 62,
-  sym_string_value = 63,
-  sym_integer_value = 64,
-  sym_float_value = 65,
-  aux_sym_stylesheet_repeat1 = 66,
-  aux_sym_declaration_repeat1 = 67,
-  aux_sym_block_value_repeat1 = 68,
-  aux_sym_string_value_repeat1 = 69,
-  aux_sym_string_value_repeat2 = 70,
-  alias_sym_function_name = 71,
+  sym__line_comment_ahead = 52,
+  sym___error_recovery = 53,
+  sym_stylesheet = 54,
+  sym_declaration = 55,
+  sym_block_value = 56,
+  sym__value = 57,
+  sym__operand = 58,
+  sym_binary_expression = 59,
+  sym_parenthesized_value = 60,
+  sym_grid_value = 61,
+  sym_call_expression = 62,
+  sym_arguments = 63,
+  sym_string_value = 64,
+  sym_integer_value = 65,
+  sym_float_value = 66,
+  aux_sym_stylesheet_repeat1 = 67,
+  aux_sym_declaration_repeat1 = 68,
+  aux_sym_block_value_repeat1 = 69,
+  aux_sym_string_value_repeat1 = 70,
+  aux_sym_string_value_repeat2 = 71,
+  alias_sym_function_name = 72,
 };
 
 static const uint8_t ts_string_data[] = {
@@ -117,33 +118,34 @@ static const uint8_t ts_string_data[] = {
   118, 97, 108, 117, 101, 0, 112, 114, 111, 112, 101, 114, 116, 121, 95, 110, 
   97, 109, 101, 0, 102, 117, 110, 99, 116, 105, 111, 110, 95, 110, 97, 109, 
   101, 0, 101, 115, 99, 97, 112, 101, 95, 115, 101, 113, 117, 101, 110, 99, 
-  101, 0, 101, 110, 100, 0, 95, 111, 112, 101, 114, 97, 110, 100, 0, 93, 
-  0, 91, 0, 59, 0, 58, 0, 115, 116, 114, 105, 110, 103, 95, 118, 97, 
-  108, 117, 101, 95, 114, 101, 112, 101, 97, 116, 50, 0, 115, 116, 121, 108, 
-  101, 115, 104, 101, 101, 116, 95, 114, 101, 112, 101, 97, 116, 49, 0, 100, 
-  101, 99, 108, 97, 114, 97, 116, 105, 111, 110, 95, 114, 101, 112, 101, 97, 
-  116, 49, 0, 98, 108, 111, 99, 107, 95, 118, 97, 108, 117, 101, 95, 114, 
-  101, 112, 101, 97, 116, 49, 0, 115, 116, 114, 105, 110, 103, 95, 118, 97, 
-  108, 117, 101, 95, 114, 101, 112, 101, 97, 116, 49, 0, 102, 108, 111, 97, 
-  116, 95, 118, 97, 108, 117, 101, 95, 116, 111, 107, 101, 110, 49, 0, 105, 
-  110, 116, 101, 103, 101, 114, 95, 118, 97, 108, 117, 101, 95, 116, 111, 107, 
-  101, 110, 49, 0, 47, 0, 45, 0, 44, 0, 43, 0, 42, 0, 41, 0, 
-  40, 0, 39, 0, 34, 0, 
+  101, 0, 101, 110, 100, 0, 95, 111, 112, 101, 114, 97, 110, 100, 0, 95, 
+  108, 105, 110, 101, 95, 99, 111, 109, 109, 101, 110, 116, 95, 97, 104, 101, 
+  97, 100, 0, 93, 0, 91, 0, 59, 0, 58, 0, 115, 116, 114, 105, 110, 
+  103, 95, 118, 97, 108, 117, 101, 95, 114, 101, 112, 101, 97, 116, 50, 0, 
+  115, 116, 121, 108, 101, 115, 104, 101, 101, 116, 95, 114, 101, 112, 101, 97, 
+  116, 49, 0, 100, 101, 99, 108, 97, 114, 97, 116, 105, 111, 110, 95, 114, 
+  101, 112, 101, 97, 116, 49, 0, 98, 108, 111, 99, 107, 95, 118, 97, 108, 
+  117, 101, 95, 114, 101, 112, 101, 97, 116, 49, 0, 115, 116, 114, 105, 110, 
+  103, 95, 118, 97, 108, 117, 101, 95, 114, 101, 112, 101, 97, 116, 49, 0, 
+  102, 108, 111, 97, 116, 95, 118, 97, 108, 117, 101, 95, 116, 111, 107, 101, 
+  110, 49, 0, 105, 110, 116, 101, 103, 101, 114, 95, 118, 97, 108, 117, 101, 
+  95, 116, 111, 107, 101, 110, 49, 0, 47, 0, 45, 0, 44, 0, 43, 0, 
+  42, 0, 41, 0, 40, 0, 39, 0, 34, 0, 
 };
 
 static const uint32_t ts_symbol_name_offsets[] = {
   [ts_builtin_sym_end] = 354,
   [sym_identifier] = 221,
-  [anon_sym_SEMI] = 371,
-  [anon_sym_COLON] = 373,
-  [anon_sym_COMMA] = 520,
+  [anon_sym_SEMI] = 391,
+  [anon_sym_COLON] = 393,
+  [anon_sym_COMMA] = 540,
   [sym_important] = 59,
   [anon_sym_LBRACE] = 2,
   [anon_sym_RBRACE] = 0,
-  [anon_sym_SLASH] = 516,
-  [anon_sym_PLUS] = 522,
-  [anon_sym_DASH] = 518,
-  [anon_sym_STAR] = 524,
+  [anon_sym_SLASH] = 536,
+  [anon_sym_PLUS] = 542,
+  [anon_sym_DASH] = 538,
+  [anon_sym_STAR] = 544,
   [anon_sym_LT] = 221,
   [anon_sym_GT] = 221,
   [anon_sym_EQ] = 221,
@@ -159,22 +161,22 @@ static const uint32_t ts_symbol_name_offsets[] = {
   [anon_sym_AT] = 221,
   [anon_sym_BQUOTE] = 221,
   [anon_sym_BSLASH] = 221,
-  [anon_sym_LPAREN] = 528,
-  [anon_sym_RPAREN] = 526,
-  [anon_sym_LBRACK] = 369,
-  [anon_sym_RBRACK] = 367,
-  [anon_sym_LPAREN2] = 528,
+  [anon_sym_LPAREN] = 548,
+  [anon_sym_RPAREN] = 546,
+  [anon_sym_LBRACK] = 389,
+  [anon_sym_RBRACK] = 387,
+  [anon_sym_LPAREN2] = 548,
   [sym_color_value] = 195,
   [sym_hash_value] = 255,
-  [anon_sym_SQUOTE] = 530,
+  [anon_sym_SQUOTE] = 550,
   [aux_sym_string_value_token1] = 33,
-  [anon_sym_SQUOTE2] = 530,
-  [anon_sym_DQUOTE] = 532,
+  [anon_sym_SQUOTE2] = 550,
+  [anon_sym_DQUOTE] = 552,
   [aux_sym_string_value_token2] = 33,
-  [anon_sym_DQUOTE2] = 532,
+  [anon_sym_DQUOTE2] = 552,
   [sym_escape_sequence] = 338,
-  [aux_sym_integer_value_token1] = 495,
-  [aux_sym_float_value_token1] = 476,
+  [aux_sym_integer_value_token1] = 515,
+  [aux_sym_float_value_token1] = 496,
   [sym_unit] = 69,
   [sym_url_value] = 233,
   [sym_plain_value] = 221,
@@ -184,6 +186,7 @@ static const uint32_t ts_symbol_name_offsets[] = {
   [sym__descendant_operator] = 95,
   [sym_property_name] = 310,
   [sym__rule_start] = 21,
+  [sym__line_comment_ahead] = 367,
   [sym___error_recovery] = 4,
   [sym_stylesheet] = 74,
   [sym_declaration] = 137,
@@ -198,11 +201,11 @@ static const uint32_t ts_symbol_name_offsets[] = {
   [sym_string_value] = 266,
   [sym_integer_value] = 207,
   [sym_float_value] = 183,
-  [aux_sym_stylesheet_repeat1] = 396,
-  [aux_sym_declaration_repeat1] = 415,
-  [aux_sym_block_value_repeat1] = 435,
-  [aux_sym_string_value_repeat1] = 455,
-  [aux_sym_string_value_repeat2] = 375,
+  [aux_sym_stylesheet_repeat1] = 416,
+  [aux_sym_declaration_repeat1] = 435,
+  [aux_sym_block_value_repeat1] = 455,
+  [aux_sym_string_value_repeat1] = 475,
+  [aux_sym_string_value_repeat2] = 395,
   [alias_sym_function_name] = 324,
 };
 
@@ -259,6 +262,7 @@ static const TSSymbol ts_symbol_map[] = {
   [sym__descendant_operator] = sym__descendant_operator,
   [sym_property_name] = sym_property_name,
   [sym__rule_start] = sym__rule_start,
+  [sym__line_comment_ahead] = sym__line_comment_ahead,
   [sym___error_recovery] = sym___error_recovery,
   [sym_stylesheet] = sym_stylesheet,
   [sym_declaration] = sym_declaration,
@@ -334,6 +338,7 @@ static const uint8_t ts_symbol_metadata[] = {
   [sym__descendant_operator] = 2,
   [sym_property_name] = 3,
   [sym__rule_start] = 2,
+  [sym__line_comment_ahead] = 2,
   [sym___error_recovery] = 2,
   [sym_stylesheet] = 3,
   [sym_declaration] = 3,
@@ -541,6 +546,7 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym__descendant_operator] = ACTIONS(1),
     [sym_property_name] = ACTIONS(1),
     [sym__rule_start] = ACTIONS(1),
+    [sym__line_comment_ahead] = ACTIONS(1),
     [sym___error_recovery] = ACTIONS(1),
   },
   [STATE(1)] = {
@@ -550,282 +556,285 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym_comment] = ACTIONS(32772),
     [sym_js_comment] = ACTIONS(32772),
     [sym_property_name] = ACTIONS(32773),
+    [sym__line_comment_ahead] = ACTIONS(32772),
   },
 };
 
 static const uint16_t ts_small_parse_table[] = {
   [0] =
     14, 13, 16, 16, 8, 8, 8, 8, 8, 33, 8, 8, 8, 10, 2, 16, 
-    48, 45, 
+    47, 48, 
   [18] =
-    5358, 1023, 57344, 11, 0, 0, 
+    5358, 1023, 49152, 15, 0, 0, 
   [24] =
-    851, 24576, 863, 49152, 874, 49152, 881, 49152, 888, 49152, 895, 24576, 898, 32768, 903, 32768, 
-    908, 49152, 915, 24576, 919, 49152, 926, 49152, 915, 24576, 933, 49152, 937, 49152, 941, 49152, 
-    915, 24576, 915, 24576, 948, 32768, 951, 32768, 954, 24576, 957, 32768, 960, 32768, 963, 24576, 
+    863, 24576, 875, 49152, 886, 49152, 893, 49152, 900, 49152, 907, 24576, 910, 32768, 915, 32768, 
+    920, 49152, 927, 24576, 931, 49152, 938, 49152, 927, 24576, 945, 49152, 949, 49152, 953, 49152, 
+    927, 24576, 927, 24576, 960, 32768, 963, 32768, 966, 32768, 969, 24576, 972, 32768, 975, 24576, 
   [72] =
-    0, 1, 65407, 12287, 63015, 1, 0, 
+    0, 1, 65407, 12287, 63015, 17, 0, 
   [79] =
     72, 0, 32774, 7, 32774, 32776, 32777, 32778, 32779, 32776, 8, 8, 32776, 8, 32776, 32776, 
     8, 32776, 32776, 32776, 32776, 32776, 32776, 32776, 8, 32776, 32776, 8, 32780, 32781, 32782, 14, 
-    32783, 32784, 17, 18, 32782, 32782, 32772, 32772, 32772, 
-  [120] =
-    0, 1, 65534, 12287, 63015, 1, 0, 
-  [127] =
-    120, 0, 7, 32787, 32776, 32787, 32787, 32779, 32788, 32776, 8, 8, 32776, 8, 32776, 32776, 
+    32783, 32784, 17, 18, 32782, 32782, 32772, 32772, 32772, 32772, 
+  [121] =
+    0, 1, 65534, 12287, 63015, 17, 0, 
+  [128] =
+    121, 0, 7, 32787, 32776, 32787, 32787, 32779, 32788, 32776, 8, 8, 32776, 8, 32776, 32776, 
     8, 32776, 32776, 32776, 32776, 32776, 32776, 32776, 8, 32776, 32776, 8, 32780, 32781, 32782, 14, 
-    32783, 32784, 17, 18, 32782, 32782, 32772, 32772, 32772, 
-  [168] =
-    2, 2, 49152, 1, 
-  [172] =
+    32783, 32784, 17, 18, 32782, 32782, 32772, 32772, 32772, 32772, 
+  [170] =
+    2, 2, 49152, 17, 
+  [174] =
     0, 3, 38402, 1152, 1538, 
-  [177] =
+  [179] =
     0, 3, 27133, 31615, 12325, 
-  [182] =
-    3, 32772, 168, 0, 21, 172, 0, 32789, 177, 0, 
-  [192] =
+  [184] =
+    3, 32772, 170, 0, 21, 174, 0, 32789, 179, 0, 
+  [194] =
     0, 3, 27005, 11135, 12325, 
-  [197] =
-    3, 32772, 168, 0, 22, 172, 0, 32790, 192, 0, 
-  [207] =
+  [199] =
+    3, 32772, 170, 0, 22, 174, 0, 32790, 194, 0, 
+  [209] =
     72, 0, 32791, 7, 32791, 32776, 32792, 32793, 32779, 32776, 8, 8, 32776, 8, 32776, 32776, 
     8, 32776, 32776, 32776, 32776, 32776, 32776, 32776, 8, 32776, 32776, 8, 32780, 32781, 32782, 14, 
-    32783, 32784, 17, 18, 32782, 32782, 32772, 32772, 32772, 
-  [248] =
-    1, 1, 32768, 
+    32783, 32784, 17, 18, 32782, 32782, 32772, 32772, 32772, 32772, 
   [251] =
+    1, 1, 32768, 
+  [254] =
     0, 3, 38402, 3200, 1538, 
-  [256] =
+  [259] =
     0, 3, 27133, 29567, 12325, 
-  [261] =
-    4, 32795, 248, 0, 32772, 168, 0, 26, 251, 0, 32794, 256, 0, 
-  [274] =
-    0, 1, 65535, 32767, 63015, 1, 0, 
-  [281] =
-    274, 0, 32796, 28, 32796, 32796, 32796, 32796, 32796, 32796, 32797, 30, 30, 32797, 28, 32796, 
+  [264] =
+    4, 32795, 251, 0, 32772, 170, 0, 26, 254, 0, 32794, 259, 0, 
+  [277] =
+    0, 1, 65535, 32767, 63015, 17, 0, 
+  [284] =
+    277, 0, 32796, 28, 32796, 32796, 32796, 32796, 32796, 32796, 32797, 30, 30, 32797, 28, 32796, 
     32796, 28, 32796, 32796, 32796, 32796, 32796, 32796, 32796, 28, 32796, 32796, 28, 32796, 32796, 32796, 
-    32796, 32796, 28, 32796, 32796, 28, 28, 32796, 32796, 32772, 32772, 32772, 
-  [325] =
-    4, 3, 32799, 46, 32772, 47, 32772, 48, 32772, 
-  [334] =
-    6, 0, 32800, 2, 32801, 46, 32772, 47, 32772, 48, 32772, 50, 32773, 
-  [347] =
-    2, 32772, 3, 46, 47, 48, 32802, 3, 0, 2, 50, 
-  [358] =
-    5, 0, 32800, 2, 32803, 46, 32772, 47, 32772, 48, 32772, 
-  [369] =
-    4, 0, 32804, 46, 32772, 47, 32772, 48, 32772, 
-  [378] =
-    5, 0, 32805, 2, 32803, 46, 32772, 47, 32772, 48, 32772, 
+    32796, 32796, 28, 32796, 32796, 28, 28, 32796, 32796, 32772, 32772, 32772, 32772, 
+  [329] =
+    2, 32799, 1, 3, 32772, 4, 46, 47, 48, 52, 
+  [339] =
+    7, 0, 32800, 2, 32801, 46, 32772, 47, 32772, 48, 32772, 50, 32773, 52, 32772, 
+  [354] =
+    2, 32802, 3, 0, 2, 50, 32772, 4, 46, 47, 48, 52, 
+  [366] =
+    6, 0, 32800, 2, 32803, 46, 32772, 47, 32772, 48, 32772, 52, 32772, 
+  [379] =
+    2, 32804, 1, 0, 32772, 4, 46, 47, 48, 52, 
   [389] =
+    6, 0, 32805, 2, 32803, 46, 32772, 47, 32772, 48, 32772, 52, 32772, 
+  [402] =
     0, 3, 27132, 31615, 12325, 
-  [394] =
-    3, 32772, 168, 0, 38, 172, 0, 32806, 389, 0, 
-  [404] =
-    274, 0, 32814, 7, 32814, 32814, 32814, 32814, 32814, 32814, 32814, 46, 46, 32814, 46, 32814, 
+  [407] =
+    3, 32772, 170, 0, 38, 174, 0, 32806, 402, 0, 
+  [417] =
+    277, 0, 32814, 7, 32814, 32814, 32814, 32814, 32814, 32814, 32814, 46, 46, 32814, 46, 32814, 
     32814, 46, 32814, 32814, 32814, 32814, 32814, 32814, 32814, 46, 32814, 32814, 46, 32780, 32814, 32781, 
-    32814, 32816, 48, 32783, 32784, 17, 18, 32816, 32816, 32772, 32772, 32772, 
-  [448] =
+    32814, 32816, 48, 32783, 32784, 17, 18, 32816, 32816, 32772, 32772, 32772, 32772, 
+  [462] =
     2, 1, 2048, 
-  [451] =
+  [465] =
     0, 3, 38402, 1184, 13826, 
-  [456] =
+  [470] =
     0, 3, 27133, 31583, 37, 
-  [461] =
-    4, 32822, 448, 0, 32772, 168, 0, 53, 451, 0, 32821, 456, 0, 
-  [474] =
-    4, 32824, 448, 0, 32772, 168, 0, 55, 451, 0, 32823, 456, 0, 
-  [487] =
-    3, 32772, 168, 0, 57, 172, 0, 32825, 177, 0, 
-  [497] =
-    3, 32772, 168, 0, 58, 172, 0, 32826, 177, 0, 
-  [507] =
-    3, 32772, 168, 0, 59, 172, 0, 32827, 177, 0, 
-  [517] =
-    3, 32772, 168, 0, 60, 172, 0, 32828, 177, 0, 
-  [527] =
-    3, 32772, 168, 0, 61, 172, 0, 32829, 177, 0, 
-  [537] =
-    3, 32772, 168, 0, 62, 172, 0, 32830, 177, 0, 
-  [547] =
-    3, 32772, 168, 0, 63, 172, 0, 32831, 177, 0, 
-  [557] =
-    3, 32772, 168, 0, 64, 172, 0, 32832, 177, 0, 
-  [567] =
-    3, 32772, 168, 0, 65, 172, 0, 32833, 177, 0, 
-  [577] =
-    3, 32772, 168, 0, 66, 172, 0, 32834, 177, 0, 
-  [587] =
-    3, 32772, 168, 0, 67, 172, 0, 32835, 177, 0, 
-  [597] =
-    3, 32772, 168, 0, 68, 172, 0, 32836, 177, 0, 
-  [607] =
-    3, 32772, 168, 0, 69, 172, 0, 32837, 177, 0, 
-  [617] =
-    3, 32772, 168, 0, 70, 172, 0, 32838, 177, 0, 
-  [627] =
-    2, 32839, 2, 0, 2, 32772, 3, 46, 47, 48, 
-  [637] =
-    3, 38, 32840, 39, 32841, 40, 32840, 
+  [475] =
+    4, 32822, 462, 0, 32772, 170, 0, 53, 465, 0, 32821, 470, 0, 
+  [488] =
+    4, 32824, 462, 0, 32772, 170, 0, 55, 465, 0, 32823, 470, 0, 
+  [501] =
+    3, 32772, 170, 0, 57, 174, 0, 32825, 179, 0, 
+  [511] =
+    3, 32772, 170, 0, 58, 174, 0, 32826, 179, 0, 
+  [521] =
+    3, 32772, 170, 0, 59, 174, 0, 32827, 179, 0, 
+  [531] =
+    3, 32772, 170, 0, 60, 174, 0, 32828, 179, 0, 
+  [541] =
+    3, 32772, 170, 0, 61, 174, 0, 32829, 179, 0, 
+  [551] =
+    3, 32772, 170, 0, 62, 174, 0, 32830, 179, 0, 
+  [561] =
+    3, 32772, 170, 0, 63, 174, 0, 32831, 179, 0, 
+  [571] =
+    3, 32772, 170, 0, 64, 174, 0, 32832, 179, 0, 
+  [581] =
+    3, 32772, 170, 0, 65, 174, 0, 32833, 179, 0, 
+  [591] =
+    3, 32772, 170, 0, 66, 174, 0, 32834, 179, 0, 
+  [601] =
+    3, 32772, 170, 0, 67, 174, 0, 32835, 179, 0, 
+  [611] =
+    3, 32772, 170, 0, 68, 174, 0, 32836, 179, 0, 
+  [621] =
+    3, 32772, 170, 0, 69, 174, 0, 32837, 179, 0, 
+  [631] =
+    3, 32772, 170, 0, 70, 174, 0, 32838, 179, 0, 
+  [641] =
+    0, 1, 5, 
   [644] =
-    3, 35, 32842, 36, 32843, 40, 32842, 
+    2, 32774, 641, 0, 32772, 170, 0, 
   [651] =
-    3, 38, 32844, 39, 32843, 40, 32844, 
+    2, 32839, 641, 0, 32772, 170, 0, 
   [658] =
-    1, 32845, 3, 35, 36, 40, 
-  [664] =
-    1, 32846, 3, 38, 39, 40, 
-  [670] =
-    3, 35, 32847, 36, 32841, 40, 32847, 
+    3, 35, 32840, 36, 32841, 40, 32840, 
+  [665] =
+    1, 32842, 3, 35, 36, 40, 
+  [671] =
+    1, 32843, 3, 38, 39, 40, 
   [677] =
-    4, 2, 32807, 4, 32807, 5, 32807, 7, 32808, 
-  [686] =
-    0, 4, 65534, 12287, 63015, 1, 
-  [692] =
-    686, 0, 677, 40960, 79, 16384, 
+    3, 38, 32844, 39, 32845, 40, 32844, 
+  [684] =
+    3, 38, 32846, 39, 32841, 40, 32846, 
+  [691] =
+    3, 35, 32847, 36, 32845, 40, 32847, 
   [698] =
-    4, 2, 32809, 4, 32809, 5, 32809, 28, 32810, 
+    4, 2, 32807, 4, 32807, 5, 32807, 7, 32808, 
   [707] =
-    0, 4, 65406, 16383, 63015, 1, 
+    0, 4, 65534, 12287, 63015, 17, 
   [713] =
     707, 0, 698, 40960, 79, 16384, 
   [719] =
-    4, 2, 32811, 4, 32811, 5, 32811, 30, 32812, 
+    4, 2, 32809, 4, 32809, 5, 32809, 28, 32810, 
   [728] =
-    0, 4, 65406, 28671, 63015, 1, 
+    0, 4, 65406, 16383, 63015, 17, 
   [734] =
     728, 0, 719, 40960, 79, 16384, 
   [740] =
-    4, 2, 32807, 4, 32807, 5, 32807, 28, 32813, 
+    4, 2, 32811, 4, 32811, 5, 32811, 30, 32812, 
   [749] =
-    707, 0, 740, 40960, 79, 16384, 
+    0, 4, 65406, 28671, 63015, 17, 
   [755] =
-    4, 32, 32815, 33, 47, 44, 32815, 45, 32815, 
-  [764] =
-    0, 4, 65535, 32767, 63015, 1, 
+    749, 0, 740, 40960, 79, 16384, 
+  [761] =
+    4, 2, 32807, 4, 32807, 5, 32807, 28, 32813, 
   [770] =
-    764, 0, 755, 40960, 404, 16384, 
+    728, 0, 761, 40960, 79, 16384, 
   [776] =
-    4, 2, 32817, 4, 32817, 5, 32817, 28, 32818, 
+    4, 32, 32815, 33, 47, 44, 32815, 45, 32815, 
   [785] =
-    707, 0, 776, 40960, 79, 16384, 
+    0, 4, 65535, 32767, 63015, 17, 
   [791] =
-    4, 2, 32807, 4, 32807, 5, 32807, 30, 32819, 
-  [800] =
-    728, 0, 791, 40960, 79, 16384, 
+    785, 0, 776, 40960, 417, 16384, 
+  [797] =
+    4, 2, 32817, 4, 32817, 5, 32817, 28, 32818, 
   [806] =
-    4, 2, 32807, 4, 32807, 5, 32807, 28, 32820, 
-  [815] =
-    707, 0, 806, 40960, 79, 16384, 
+    728, 0, 797, 40960, 79, 16384, 
+  [812] =
+    4, 2, 32807, 4, 32807, 5, 32807, 30, 32819, 
   [821] =
-    2, 8, 32797, 11, 32797, 
-  [826] =
-    764, 0, 821, 40960, 607, 49152, 
-  [832] =
-    2, 32774, 2, 0, 2, 32772, 3, 46, 47, 48, 
+    749, 0, 812, 40960, 79, 16384, 
+  [827] =
+    4, 2, 32807, 4, 32807, 5, 32807, 28, 32820, 
+  [836] =
+    728, 0, 827, 40960, 79, 16384, 
   [842] =
-    4, 2, 32803, 46, 32772, 47, 32772, 48, 32772, 
-  [851] =
-    3, 2, 96, 4, 
-  [855] =
-    3, 2, 384, 8, 
-  [859] =
-    3, 2, 48640, 3, 
+    2, 8, 32797, 11, 32797, 
+  [847] =
+    785, 0, 842, 40960, 621, 49152, 
+  [853] =
+    2, 32803, 1, 2, 32772, 4, 46, 47, 48, 52, 
   [863] =
-    2, 5, 855, 0, 8, 859, 0, 
-  [870] =
-    3, 2, 384, 16, 
-  [874] =
-    2, 17, 870, 0, 8, 859, 0, 
-  [881] =
-    2, 65535, 855, 0, 8, 859, 0, 
-  [888] =
-    2, 2, 855, 0, 8, 859, 0, 
-  [895] =
-    3, 1, 16384, 
-  [898] =
-    2, 54, 15, 66, 12, 
-  [903] =
-    2, 54, 50, 66, 65535, 
-  [908] =
-    2, 65535, 870, 0, 8, 859, 0, 
+    3, 2, 192, 8, 
+  [867] =
+    3, 2, 768, 16, 
+  [871] =
+    3, 2, 31744, 7, 
+  [875] =
+    2, 5, 867, 0, 8, 871, 0, 
+  [882] =
+    3, 2, 768, 32, 
+  [886] =
+    2, 17, 882, 0, 8, 871, 0, 
+  [893] =
+    2, 65535, 867, 0, 8, 871, 0, 
+  [900] =
+    2, 2, 867, 0, 8, 871, 0, 
+  [907] =
+    3, 1, 32768, 
+  [910] =
+    2, 55, 15, 67, 12, 
   [915] =
-    3, 2, 49024, 19, 
-  [919] =
-    2, 20, 870, 0, 8, 859, 0, 
-  [926] =
-    2, 24, 870, 0, 8, 859, 0, 
-  [933] =
-    1, 41, 859, 0, 
-  [937] =
-    1, 40, 859, 0, 
-  [941] =
-    2, 25, 870, 0, 8, 859, 0, 
-  [948] =
-    1, 70, 49, 
-  [951] =
-    1, 69, 51, 
-  [954] =
-    4, 1, 64, 
-  [957] =
-    1, 69, 65535, 
+    2, 55, 45, 67, 65535, 
+  [920] =
+    2, 65535, 882, 0, 8, 871, 0, 
+  [927] =
+    3, 2, 32512, 39, 
+  [931] =
+    2, 20, 882, 0, 8, 871, 0, 
+  [938] =
+    2, 24, 882, 0, 8, 871, 0, 
+  [945] =
+    1, 41, 871, 0, 
+  [949] =
+    1, 40, 871, 0, 
+  [953] =
+    2, 25, 882, 0, 8, 871, 0, 
   [960] =
-    1, 70, 65535, 
+    1, 70, 51, 
   [963] =
-    4, 1, 32, 
+    1, 70, 65535, 
+  [966] =
+    1, 71, 65535, 
+  [969] =
+    4, 1, 128, 
+  [972] =
+    1, 71, 49, 
+  [975] =
+    4, 1, 64, 
 };
 
 static const uint32_t ts_small_parse_table_map[] = {
   [SMALL_STATE(2)] = 1073741903,
-  [SMALL_STATE(3)] = 1073741951,
-  [SMALL_STATE(4)] = 3221225654,
-  [SMALL_STATE(5)] = 3221225669,
-  [SMALL_STATE(6)] = 1073742031,
-  [SMALL_STATE(7)] = 3221225733,
-  [SMALL_STATE(8)] = 1073742105,
-  [SMALL_STATE(9)] = 2147483973,
-  [SMALL_STATE(10)] = 2147483982,
-  [SMALL_STATE(11)] = 347,
-  [SMALL_STATE(12)] = 347,
-  [SMALL_STATE(13)] = 2147484006,
-  [SMALL_STATE(14)] = 2147484017,
-  [SMALL_STATE(15)] = 2147484026,
-  [SMALL_STATE(16)] = 3221225866,
-  [SMALL_STATE(17)] = 536871604,
-  [SMALL_STATE(18)] = 536871625,
-  [SMALL_STATE(19)] = 536871646,
-  [SMALL_STATE(20)] = 536871661,
-  [SMALL_STATE(21)] = 536871682,
-  [SMALL_STATE(22)] = 1073742228,
-  [SMALL_STATE(23)] = 536871697,
-  [SMALL_STATE(24)] = 536871712,
-  [SMALL_STATE(25)] = 536871727,
-  [SMALL_STATE(26)] = 3221225933,
-  [SMALL_STATE(27)] = 3221225946,
-  [SMALL_STATE(28)] = 3221225959,
-  [SMALL_STATE(29)] = 3221225969,
-  [SMALL_STATE(30)] = 3221225979,
-  [SMALL_STATE(31)] = 3221225989,
-  [SMALL_STATE(32)] = 3221225999,
-  [SMALL_STATE(33)] = 3221226009,
-  [SMALL_STATE(34)] = 3221226019,
-  [SMALL_STATE(35)] = 3221226029,
-  [SMALL_STATE(36)] = 3221226039,
-  [SMALL_STATE(37)] = 3221226049,
-  [SMALL_STATE(38)] = 3221226059,
-  [SMALL_STATE(39)] = 3221226069,
-  [SMALL_STATE(40)] = 536871738,
-  [SMALL_STATE(41)] = 3221226079,
-  [SMALL_STATE(42)] = 3221226089,
-  [SMALL_STATE(43)] = 832,
-  [SMALL_STATE(44)] = 627,
-  [SMALL_STATE(45)] = 2147484285,
-  [SMALL_STATE(46)] = 2147484292,
-  [SMALL_STATE(47)] = 2147484299,
-  [SMALL_STATE(48)] = 658,
-  [SMALL_STATE(49)] = 664,
-  [SMALL_STATE(50)] = 2147484490,
-  [SMALL_STATE(51)] = 2147484318,
+  [SMALL_STATE(3)] = 1073741952,
+  [SMALL_STATE(4)] = 3221225656,
+  [SMALL_STATE(5)] = 3221225671,
+  [SMALL_STATE(6)] = 1073742033,
+  [SMALL_STATE(7)] = 3221225736,
+  [SMALL_STATE(8)] = 1073742108,
+  [SMALL_STATE(9)] = 329,
+  [SMALL_STATE(10)] = 2147483987,
+  [SMALL_STATE(11)] = 354,
+  [SMALL_STATE(12)] = 354,
+  [SMALL_STATE(13)] = 2147484014,
+  [SMALL_STATE(14)] = 379,
+  [SMALL_STATE(15)] = 2147484037,
+  [SMALL_STATE(16)] = 3221225879,
+  [SMALL_STATE(17)] = 536871625,
+  [SMALL_STATE(18)] = 536871646,
+  [SMALL_STATE(19)] = 536871667,
+  [SMALL_STATE(20)] = 536871682,
+  [SMALL_STATE(21)] = 536871703,
+  [SMALL_STATE(22)] = 1073742241,
+  [SMALL_STATE(23)] = 536871718,
+  [SMALL_STATE(24)] = 536871733,
+  [SMALL_STATE(25)] = 536871748,
+  [SMALL_STATE(26)] = 3221225947,
+  [SMALL_STATE(27)] = 3221225960,
+  [SMALL_STATE(28)] = 3221225973,
+  [SMALL_STATE(29)] = 3221225983,
+  [SMALL_STATE(30)] = 3221225993,
+  [SMALL_STATE(31)] = 3221226003,
+  [SMALL_STATE(32)] = 3221226013,
+  [SMALL_STATE(33)] = 3221226023,
+  [SMALL_STATE(34)] = 3221226033,
+  [SMALL_STATE(35)] = 3221226043,
+  [SMALL_STATE(36)] = 3221226053,
+  [SMALL_STATE(37)] = 3221226063,
+  [SMALL_STATE(38)] = 3221226073,
+  [SMALL_STATE(39)] = 3221226083,
+  [SMALL_STATE(40)] = 536871759,
+  [SMALL_STATE(41)] = 3221226093,
+  [SMALL_STATE(42)] = 3221226103,
+  [SMALL_STATE(43)] = 3221226116,
+  [SMALL_STATE(44)] = 3221226123,
+  [SMALL_STATE(45)] = 853,
+  [SMALL_STATE(46)] = 2147484306,
+  [SMALL_STATE(47)] = 665,
+  [SMALL_STATE(48)] = 671,
+  [SMALL_STATE(49)] = 2147484325,
+  [SMALL_STATE(50)] = 2147484332,
+  [SMALL_STATE(51)] = 2147484339,
 };
 
 static const TSLexerMode ts_lex_modes[] = {
@@ -835,15 +844,15 @@ static const TSLexerMode ts_lex_modes[] = {
   [3] = {.lex_state = 2, .lex_state_after_extra = 1, .external_lex_state = 3, .external_lex_state_after_extra = 3, .reserved_word_set_id = 0},
   [4] = {.lex_state = 0, .lex_state_after_extra = 1, .external_lex_state = 3, .external_lex_state_after_extra = 3, .reserved_word_set_id = 0},
   [5] = {.lex_state = 23, .lex_state_after_extra = 1, .external_lex_state = 3, .external_lex_state_after_extra = 3, .reserved_word_set_id = 0},
-  [6] = {.lex_state = 6, .lex_state_after_extra = 3, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
-  [7] = {.lex_state = 7, .lex_state_after_extra = 3, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
+  [6] = {.lex_state = 7, .lex_state_after_extra = 3, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
+  [7] = {.lex_state = 6, .lex_state_after_extra = 3, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
 };
 
 static const uint8_t ts_lex_mode_ids[STATE_COUNT] = {
   0, 1, 2, 2, 2, 2, 2, 3, 2, 4, 1, 1, 1, 4, 4, 4, 
   2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 2, 2, 2, 2, 
-  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 6, 7, 6, 
-  7, 6, 4, 7, 
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 6, 6, 
+  7, 7, 7, 6, 
 };
 
 static const uint32_t ts_parse_actions[] = {
@@ -863,7 +872,7 @@ static const uint32_t ts_parse_actions[] = {
   [13] = ACTION_LIST(1) | SHIFT(19),
   [14] = ACTION_LIST(1) | SHIFT(8),
   [15] = ACTION_LIST(1) | SHIFT(46),
-  [16] = ACTION_LIST(1) | SHIFT(47),
+  [16] = ACTION_LIST(1) | SHIFT(50),
   [17] = ACTION_LIST(1) | SHIFT(26),
   [18] = ACTION_LIST(1) | SHIFT(27),
   [19] = ACTION_LIST(1) | SHIFT(17),
@@ -919,14 +928,14 @@ static const uint32_t ts_parse_actions[] = {
   [69] = ACTION_LIST(1) | REDUCE(132),
   [70] = ACTION_LIST(1) | REDUCE(134),
   [71] = ACTION_LIST(1) | REDUCE(136),
-  [72] = ACTION_LIST(1) | SHIFT(49),
-  [73] = ACTION_LIST(1) | SHIFT(38),
-  [74] = ACTION_LIST(1) | SHIFT(51),
-  [75] = ACTION_LIST(1) | SHIFT(31),
-  [76] = ACTION_LIST(1) | SHIFT(45),
-  [77] = ACTION_LIST(1) | REDUCE(138),
-  [78] = ACTION_LIST(1) | REDUCE(140),
-  [79] = ACTION_LIST(1) | SHIFT(48),
+  [72] = ACTION_LIST(1) | SHIFT(51),
+  [73] = ACTION_LIST(1) | SHIFT(31),
+  [74] = ACTION_LIST(1) | REDUCE(138),
+  [75] = ACTION_LIST(1) | REDUCE(140),
+  [76] = ACTION_LIST(1) | SHIFT(48),
+  [77] = ACTION_LIST(1) | SHIFT(38),
+  [78] = ACTION_LIST(1) | SHIFT(49),
+  [79] = ACTION_LIST(1) | SHIFT(47),
   [80] = REDUCE_RECORD(sym_stylesheet, 0, 0, 0),
   [82] = REDUCE_RECORD(sym_declaration, 3, 0, 0),
   [84] = REDUCE_RECORD(sym_block_value, 2, 0, 0),
@@ -967,7 +976,8 @@ enum ts_external_scanner_symbol_identifiers {
   ts_external_token__descendant_operator = 2,
   ts_external_token_property_name = 3,
   ts_external_token__rule_start = 4,
-  ts_external_token___error_recovery = 5,
+  ts_external_token__line_comment_ahead = 5,
+  ts_external_token___error_recovery = 6,
 };
 
 static const TSSymbol ts_external_scanner_symbol_map[EXTERNAL_TOKEN_COUNT] = {
@@ -976,6 +986,7 @@ static const TSSymbol ts_external_scanner_symbol_map[EXTERNAL_TOKEN_COUNT] = {
   [ts_external_token__descendant_operator] = sym__descendant_operator,
   [ts_external_token_property_name] = sym_property_name,
   [ts_external_token__rule_start] = sym__rule_start,
+  [ts_external_token__line_comment_ahead] = sym__line_comment_ahead,
   [ts_external_token___error_recovery] = sym___error_recovery,
 };
 
@@ -986,16 +997,19 @@ static const bool ts_external_scanner_states[4][EXTERNAL_TOKEN_COUNT] = {
     [ts_external_token__descendant_operator] = true,
     [ts_external_token_property_name] = true,
     [ts_external_token__rule_start] = true,
+    [ts_external_token__line_comment_ahead] = true,
     [ts_external_token___error_recovery] = true,
   },
   [2] = {
     [ts_external_token_comment] = true,
     [ts_external_token_js_comment] = true,
     [ts_external_token_property_name] = true,
+    [ts_external_token__line_comment_ahead] = true,
   },
   [3] = {
     [ts_external_token_comment] = true,
     [ts_external_token_js_comment] = true,
+    [ts_external_token__line_comment_ahead] = true,
   },
 };
 
@@ -1034,7 +1048,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_css_inline(void) {
     .small_parse_table_map = ts_small_parse_table_map,
     .parse_actions = ts_parse_actions,
     .string_data = (const char *)ts_string_data,
-    .string_data_size = 534,
+    .string_data_size = 554,
     .symbol_name_offsets = ts_symbol_name_offsets,
     .symbol_metadata = ts_symbol_metadata,
     .public_symbol_map = ts_symbol_map,

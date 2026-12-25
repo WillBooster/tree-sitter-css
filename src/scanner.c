@@ -3,15 +3,16 @@
 
 #include <string.h>
 
-enum TokenType { COMMENT, JS_COMMENT, DESCENDANT_OPERATOR, PROPERTY_NAME, RULE_START, ERROR_RECOVERY };
+enum TokenType { COMMENT, JS_COMMENT, DESCENDANT_OPERATOR, PROPERTY_NAME, RULE_START, LINE_COMMENT_AHEAD, ERROR_RECOVERY };
 
 // Remembers how far the scanner read ahead and what it found, so that a scan which error recovery or a comment starts
 // inside that text does not read it again: this keeps parsing linear.
 typedef struct {
     uint32_t prelude_end;
-    // The end of the last descendant operator, or of the whitespace and comments after which none was possible.
     uint32_t gap_end;
     uint32_t prelude_has_block;
+    // Where `//` starts a comment although no whitespace precedes it.
+    uint32_t line_comment_start;
 } Scanner;
 
 static bool is_space(int32_t c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
@@ -49,6 +50,10 @@ static void skip_name(TSLexer *lexer) {
     }
 }
 
+static void skip_line(TSLexer *lexer) {
+    while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !lexer->eof(lexer)) advance(lexer);
+}
+
 // Skips whitespace and comments. Returns false at a `/` that starts no comment to skip, which it consumes.
 static bool skip_gap(TSLexer *lexer, bool line_comments) {
     for (;;) {
@@ -62,7 +67,7 @@ static bool skip_gap(TSLexer *lexer, bool line_comments) {
             advance(lexer);
             lexer->scan_block_comment(lexer, 0);
         } else if (line_comments && lexer->lookahead == '/') {
-            while (lexer->lookahead != '\n' && !lexer->eof(lexer)) advance(lexer);
+            skip_line(lexer);
         } else {
             return false;
         }
@@ -156,7 +161,7 @@ static bool scan_comment(TSLexer *lexer, bool line_comments, bool *is_gap) {
         advance(lexer);
         lexer->scan_block_comment(lexer, 0);
     } else {
-        while (lexer->lookahead != '\n' && !lexer->eof(lexer)) advance(lexer);
+        skip_line(lexer);
     }
     lexer->mark_end(lexer);
     lexer->result_symbol = block ? COMMENT : JS_COMMENT;
@@ -171,22 +176,35 @@ static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
     bool is_gap = true;
-    // Elsewhere `//` may belong to a value such as a URL. Error recovery would then read the rest of the line at each
-    // of them, which takes quadratic time in a minified file. A descendant operator has consumed the whitespace.
-    bool line_comments = spaced || start_position == scanner->gap_end ||
-        (valid_symbols[PROPERTY_NAME] && !valid_symbols[ERROR_RECOVERY]);
+    // Otherwise `//` belongs to a value such as a URL. This must not depend on the parse state: if some branches of
+    // error recovery took it as a comment, each of them would read the rest of the line again.
+    bool line_comments = spaced || start_position == scanner->line_comment_start;
     bool comment = lexer->lookahead == '/' && scan_comment(lexer, line_comments, &is_gap);
+    if (comment) scanner->line_comment_start = position(lexer);
     if (!operator_allowed || !is_gap) return comment;
     bool complete = skip_gap(lexer, true);
     int32_t next = lexer->lookahead;
     if (complete && !lexer->eof(lexer) && !strchr("{},;)]>+~|", next < 0x80 ? next : 'a')) {
         lexer->mark_end_at(lexer, &start);
-        scanner->gap_end = start_position;
+        scanner->line_comment_start = start_position;
         lexer->result_symbol = DESCENDANT_OPERATOR;
         return true;
     }
     scanner->gap_end = position(lexer);
     return comment;
+}
+
+// Scans an empty token before a delimiter that `//` follows directly, to remember that a comment starts there. As an
+// extra, the token is valid in every parse state and adds none.
+static bool scan_line_comment_ahead(Scanner *scanner, TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    advance(lexer);
+    uint32_t end = position(lexer);
+    if (lexer->lookahead != '/' || scanner->line_comment_start == end) return false;
+    advance(lexer);
+    scanner->line_comment_start = end;
+    lexer->result_symbol = LINE_COMMENT_AHEAD;
+    return lexer->lookahead == '/';
 }
 
 void *tree_sitter_css_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
@@ -209,6 +227,10 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
     while (is_space(lexer->lookahead)) {
         lexer->advance(lexer, true);
         spaced = true;
+    }
+    switch (lexer->lookahead) {
+        case ',': case ';': case '{': case '}':
+            return scan_line_comment_ahead(payload, lexer);
     }
     if (lexer->lookahead == '/' || (spaced && valid_symbols[DESCENDANT_OPERATOR])) {
         return scan_gap(payload, lexer, valid_symbols, spaced);

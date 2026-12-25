@@ -3493,6 +3493,10 @@
     {
       "type": "SYMBOL",
       "name": "_html_comment_marker"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_line_comment_ahead"
     }
   ],
   "conflicts": [],
@@ -3517,6 +3521,10 @@
     {
       "type": "SYMBOL",
       "name": "_rule_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_line_comment_ahead"
     },
     {
       "type": "SYMBOL",

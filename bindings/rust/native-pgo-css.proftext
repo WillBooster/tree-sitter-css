@@ -4,7 +4,7 @@ scanner.c:advance
 # Num Counters:
 1
 # Counter Values:
-303418
+359360
 
 scanner.c:is_hex
 # Func Hash:
@@ -41,17 +41,17 @@ scanner.c:is_name_start
 # Num Counters:
 12
 # Counter Values:
-342585
-80361
-80361
-80361
-80361
-80361
-80361
-80361
-275812
+329003
+66779
+66779
+66779
+66779
+66779
+66779
+66779
+262230
 262224
-13760
+178
 0
 
 scanner.c:is_space
@@ -60,9 +60,9 @@ scanner.c:is_space
 # Num Counters:
 4
 # Counter Values:
-536995
-323657
-323537
+524453
+311115
+310995
 57343
 
 scanner.c:position
@@ -71,7 +71,7 @@ scanner.c:position
 # Num Counters:
 1
 # Counter Values:
-28446
+59483
 
 scanner.c:precedes_block
 # Func Hash:
@@ -99,9 +99,9 @@ scanner.c:precedes_block
 
 scanner.c:scan_comment
 # Func Hash:
-16082935344927710432
+1872538311917491879
 # Num Counters:
-10
+7
 # Counter Values:
 319
 140
@@ -109,40 +109,46 @@ scanner.c:scan_comment
 0
 140
 179
-0
-0
-0
 179
 
 scanner.c:scan_gap
 # Func Hash:
-8149021442048045906
+758166907560653024
 # Num Counters:
-23
+21
 # Counter Values:
-14743
-14424
-14424
-14667
-14424
-14667
-14667
-60
+2201
+1882
+1882
+2125
+1882
+2125
+2125
 76
 60
-0
-0
 319
 179
+179
 319
-14424
-14424
+1882
+1882
 787
-14424
+1882
 787
-14424
-14424
-14424
+1882
+1882
+1882
+
+scanner.c:scan_line_comment_ahead
+# Func Hash:
+2882953082377759
+# Num Counters:
+4
+# Counter Values:
+55942
+55942
+0
+0
 
 scanner.c:scan_statement_start
 # Func Hash:
@@ -150,12 +156,12 @@ scanner.c:scan_statement_start
 # Num Counters:
 22
 # Counter Values:
-50819
+37237
 9
 5195
-27569
-46146
-27569
+13987
+32564
+13987
 0
 4673
 0
@@ -187,15 +193,25 @@ scanner.c:skip_escape
 
 scanner.c:skip_gap
 # Func Hash:
-7639867557370118526
+17302866973336495591
 # Num Counters:
-11
+8
 # Counter Values:
-37674
-37880
+25132
+25338
 206
-37674
+25132
 0
+0
+0
+0
+
+scanner.c:skip_line
+# Func Hash:
+152714741393
+# Num Counters:
+6
+# Counter Values:
 0
 0
 0
@@ -262,20 +278,25 @@ tree_sitter_css_external_scanner_destroy
 
 tree_sitter_css_external_scanner_scan
 # Func Hash:
-709481703908041649
+11629448720595089361
 # Num Counters:
-10
+15
 # Counter Values:
 228607
 252237
-14743
-228288
-114199
-14424
-50819
+172665
+5188
+23544
+13605
+13605
+2201
+172346
+86950
+1882
+37237
 22944
-50819
-50819
+37237
+37237
 
 tree_sitter_css_external_scanner_serialize
 # Func Hash:

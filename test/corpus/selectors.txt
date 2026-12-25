@@ -1160,6 +1160,37 @@ a:has([foo\/*=x]) {}
     (block)))
 
 ================================================================================
+Line comments without whitespace before them
+================================================================================
+
+//a
+b,//c
+d {//e
+  f: ";//g";//h
+}//i
+/* j *///k
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (js_comment)
+  (rule_set
+    (selectors
+      (tag_name)
+      (js_comment)
+      (tag_name))
+    (block
+      (js_comment)
+      (declaration
+        (property_name)
+        (string_value
+          (string_content)))
+      (js_comment)))
+  (js_comment)
+  (comment)
+  (js_comment))
+
+================================================================================
 Line comments after descendant operators
 ================================================================================
 
