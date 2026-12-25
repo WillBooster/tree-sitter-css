@@ -14,8 +14,8 @@ typedef struct {
     bool prelude_has_block;
     uint32_t gap_start;
     uint32_t gap_end;
-    uint32_t line_comment_text_start;
-    uint32_t line_comment_text_end;
+    uint32_t comment_start;
+    uint32_t comment_end;
     // Where `//` starts a comment although no whitespace precedes it. This is the only serialized state.
     uint32_t line_comment_start;
 } Scanner;
@@ -162,20 +162,20 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
 static bool scan_comment(Scanner *scanner, TSLexer *lexer, bool line_comments, bool *is_gap) {
     advance(lexer);
     uint32_t start = position(lexer);
-    // Inside a line comment that another branch of error recovery took, `//` starts no comment: a branch for each of
-    // them would read the rest of the line again.
-    if (start > scanner->line_comment_text_start && start < scanner->line_comment_text_end) line_comments = false;
     bool block = lexer->lookahead == '*';
-    *is_gap = block || (lexer->lookahead == '/' && line_comments);
+    // Inside a comment that another branch of error recovery took, no comment starts: a branch for each `/*` or `//`
+    // there would read the rest of it again.
+    *is_gap = (block || (lexer->lookahead == '/' && line_comments)) &&
+        (start <= scanner->comment_start || start >= scanner->comment_end);
     if (!*is_gap) return false;
     if (block) {
         advance(lexer);
         lexer->scan_block_comment(lexer, 0);
     } else {
         skip_line(lexer);
-        scanner->line_comment_text_start = start;
-        scanner->line_comment_text_end = position(lexer);
     }
+    scanner->comment_start = start;
+    scanner->comment_end = position(lexer);
     lexer->mark_end(lexer);
     lexer->result_symbol = block ? COMMENT : JS_COMMENT;
     return true;
