@@ -32,6 +32,7 @@ const inputs: [name: string, unit: string, prefix?: string, suffix?: string][] =
   ['block comments in a selector', '/**/ ', 'a ', '{}'],
   ['block comments after a value', '/**/ ', 'a{b:c ', '}'],
   ['line comments after a value', '// c\n', 'a{b:c ', '}'],
+  ['minified URLs without quotes', '--x:https://a.test/b;', 'a{', '}'],
   ['unterminated block comments', 'a /*'],
   ['HTML comment markers', '--><!--', 'a{b:c ', '}'],
   ['unfinished arithmetic', '1 * ', 'a{b:', '}'],
@@ -43,6 +44,7 @@ const inputs: [name: string, unit: string, prefix?: string, suffix?: string][] =
   ['star property recovery', '*a:b{'],
   ['bracket recovery', '-->['],
   ['pseudo-class recovery', 'a:not(a:b]'],
+  ['unmatched brackets in a prelude', '--x: a:b)', '@m '],
 ];
 
 test.each(inputs)('parses %s in linear time', { timeout: 120_000 }, (_name, unit, prefix = '', suffix = '') => {

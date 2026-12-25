@@ -92,7 +92,9 @@ static bool precedes_block(TSLexer *lexer) {
                 break;
             case '(': case '[': depth++; break;
             case ')': case ']':
-                if (depth) depth--;
+                // Error recovery can repeat this scan, so it must not read on from an unmatched bracket.
+                if (!depth) return false;
+                depth--;
                 break;
             case '\\': skip_escape(lexer); continue;
             case '"': case '\'': skip_string(lexer); break;
@@ -145,15 +147,16 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
 static bool scan_comment(TSLexer *lexer, bool spaced, bool *is_gap) {
     advance(lexer);
     bool block = lexer->lookahead == '*';
-    *is_gap = block || lexer->lookahead == '/';
+    // Without whitespace before it, `//` may belong to a value such as a URL. Reading the rest of the line before
+    // rejecting it would take quadratic time in a minified file.
+    *is_gap = block || (lexer->lookahead == '/' && spaced);
+    if (!*is_gap) return false;
     if (block) {
         advance(lexer);
         lexer->scan_block_comment(lexer, 0);
-    } else if (*is_gap) {
+    } else {
         while (lexer->lookahead != '\n' && !lexer->eof(lexer)) advance(lexer);
     }
-    // Without whitespace before it, `//` may belong to a value such as a URL.
-    if (!block && !(*is_gap && spaced)) return false;
     lexer->mark_end(lexer);
     lexer->result_symbol = block ? COMMENT : JS_COMMENT;
     return true;
