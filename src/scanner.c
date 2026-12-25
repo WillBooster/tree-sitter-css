@@ -68,7 +68,18 @@ static bool skip_gap(TSLexer *lexer) {
     }
 }
 
+// Skips a string up to its closing quote.
+static void skip_string(TSLexer *lexer) {
+    int32_t quote = lexer->lookahead;
+    advance(lexer);
+    while (lexer->lookahead != quote && lexer->lookahead != '\n' && !lexer->eof(lexer)) {
+        if (lexer->lookahead == '\\') advance(lexer);
+        advance(lexer);
+    }
+}
+
 // Reads a declaration or a selector to the character that ends it and returns whether that character opens a block.
+// code-gauge-allow functionNcss -- one flat switch over the characters that matter
 static bool precedes_block(TSLexer *lexer) {
     unsigned depth = 0;
     while (!lexer->eof(lexer)) {
@@ -84,13 +95,7 @@ static bool precedes_block(TSLexer *lexer) {
                 if (depth) depth--;
                 break;
             case '\\': skip_escape(lexer); continue;
-            case '"': case '\'':
-                advance(lexer);
-                while (lexer->lookahead != c && lexer->lookahead != '\n' && !lexer->eof(lexer)) {
-                    if (lexer->lookahead == '\\') advance(lexer);
-                    advance(lexer);
-                }
-                break;
+            case '"': case '\'': skip_string(lexer); break;
             case '/':
                 advance(lexer);
                 // `//` may belong to a URL.
@@ -105,6 +110,7 @@ static bool precedes_block(TSLexer *lexer) {
     return false;
 }
 
+// code-gauge-allow functionNcss -- a sequence of steps that share the lexer position
 static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
@@ -135,31 +141,33 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
     return valid_symbols[RULE_START];
 }
 
-static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool spaced) {
-    bool operator_allowed = spaced && !valid_symbols[ERROR_RECOVERY] && valid_symbols[DESCENDANT_OPERATOR] && position(lexer) >= scanner->gap_end;
+// Scans the comment at a `/`. Returns false if none starts there or if it is no token.
+static bool scan_comment(TSLexer *lexer, bool spaced, bool *is_gap) {
+    advance(lexer);
+    bool block = lexer->lookahead == '*';
+    *is_gap = block || lexer->lookahead == '/';
+    if (block) {
+        advance(lexer);
+        lexer->scan_block_comment(lexer, 0);
+    } else if (*is_gap) {
+        while (lexer->lookahead != '\n' && !lexer->eof(lexer)) advance(lexer);
+    }
+    // Without whitespace before it, `//` may belong to a value such as a URL.
+    if (!block && !(*is_gap && spaced)) return false;
     lexer->mark_end(lexer);
-    bool comment = false;
-    lexer->result_symbol = COMMENT;
+    lexer->result_symbol = block ? COMMENT : JS_COMMENT;
+    return true;
+}
+
+static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool spaced) {
+    bool operator_allowed = spaced && !valid_symbols[ERROR_RECOVERY] && valid_symbols[DESCENDANT_OPERATOR] &&
+        position(lexer) >= scanner->gap_end;
+    lexer->mark_end(lexer);
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
-    if (lexer->lookahead == '/') {
-        advance(lexer);
-        comment = lexer->lookahead == '*';
-        if (comment) {
-            advance(lexer);
-            lexer->scan_block_comment(lexer, 0);
-            lexer->mark_end(lexer);
-        } else if (lexer->lookahead == '/') {
-            while (lexer->lookahead != '\n' && !lexer->eof(lexer)) advance(lexer);
-            // Without whitespace before it, `//` may belong to a value such as a URL.
-            comment = spaced;
-            if (comment) lexer->mark_end(lexer);
-            lexer->result_symbol = JS_COMMENT;
-        } else {
-            return false;
-        }
-    }
-    if (!operator_allowed) return comment;
+    bool is_gap = true;
+    bool comment = lexer->lookahead == '/' && scan_comment(lexer, spaced, &is_gap);
+    if (!operator_allowed || !is_gap) return comment;
     bool complete = skip_gap(lexer);
     int32_t next = lexer->lookahead;
     if (complete && !lexer->eof(lexer) && !strchr("{},;)]>+~|", next < 0x80 ? next : 'a')) {

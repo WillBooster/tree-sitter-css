@@ -58,10 +58,7 @@ test.each([
   const tree = parser.parse(`a { ${declaration}; y: z }`)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
-    expect(tree.rootNode.descendantsOfType('declaration').map((node) => node.text)).toEqual([
-      declaration,
-      'y: z',
-    ]);
+    expect(tree.rootNode.descendantsOfType('declaration').map((node) => node.text)).toEqual([declaration, 'y: z']);
   } finally {
     tree.delete();
     parser.delete();
