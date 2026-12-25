@@ -15,9 +15,9 @@ const stylesheet = await Language.load(WasmPath);
 const inline = await Language.load(InlineWasmPath);
 
 test('uses Wasm builds built from the current parsers', () => {
-  const shared = ['grammar.js', 'src/scanner.c', 'src/tree_sitter/parser.h'];
-  const stylesheetSources = Math.max(generationInputMtime(Root), newestMtime([...shared, 'src/parser.c']));
-  const inlineSources = newestMtime([...shared, 'inline/grammar.js', 'inline/src/parser.c', 'inline/src/scanner.c']);
+  const shared = Math.max(newestMtime('grammar.js'), newestMtime('tree-sitter.json'), newestMtime('src'));
+  const stylesheetSources = Math.max(shared, generationInputMtime(Root));
+  const inlineSources = Math.max(shared, newestMtime('inline'));
   const message = 'generation inputs or src/ changed after the Wasm build was built; run `bun run build/ci`';
   expect(stylesheetSources > fs.statSync(WasmPath).mtimeMs, message).toBe(false);
   expect(inlineSources > fs.statSync(InlineWasmPath).mtimeMs, message).toBe(false);
@@ -69,8 +69,10 @@ test.each(inlineInputs)(
   }
 );
 
-function newestMtime(names: string[]): number {
-  return Math.max(...names.map((name) => fs.statSync(path.join(Root, name)).mtimeMs));
+function newestMtime(name: string): number {
+  const root = path.join(Root, name);
+  const children = fs.statSync(root).isDirectory() ? fs.readdirSync(root, { recursive: true, encoding: 'utf8' }) : [];
+  return Math.max(...['', ...children].map((child) => fs.statSync(path.join(root, child)).mtimeMs));
 }
 
 function expectLinearTime(prefix: string, unit: string, suffix: string): void {
