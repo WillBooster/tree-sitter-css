@@ -1467,3 +1467,30 @@ a { width: calc(1px + 2 * 3px - 4px / 2); font: 12px/1.5 Arial, serif; grid-area
             (integer_value)
             (integer_value))
           (integer_value))))))
+
+================================================================================
+GTK color references are single values
+================================================================================
+
+a {
+  color: @theme_fg_color;
+  background: alpha(@theme_bg_color, 0.8);
+}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (float_value)))))))

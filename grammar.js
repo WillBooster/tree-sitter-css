@@ -336,7 +336,7 @@ module.exports = grammar({
     ),
 
     _operand: $ => choice(
-      alias($.identifier, $.plain_value),
+      alias(choice($.identifier, $.at_keyword), $.plain_value),
       $.plain_value,
       $.color_value,
       $.hash_value,

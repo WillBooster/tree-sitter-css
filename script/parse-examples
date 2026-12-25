@@ -86,6 +86,8 @@ clone time-to-leave https://github.com/TTLApp/time-to-leave 0bdbc15fbe7d6986d558
   /css/styles.css # GPL-3.0
 clone mqantserver https://github.com/liangdas/mqantserver ce26905143af7f25b29efbdf729955d813ab7a94 \
   /bin/chat/style.css # Apache-2.0
+clone nemo https://github.com/linuxmint/nemo 4aea5878ddc2ce4ce0e086980f080b14ed6f1111 \
+  /gresources/nemo-style-application.css # GPL-2.0
 
 files=$(mktemp)
 output=$(mktemp)
