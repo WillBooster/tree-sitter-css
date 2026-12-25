@@ -129,7 +129,8 @@ cross-compilation, Wasm targets, custom CFLAGS, and explicitly selected non-Clan
 `LLVM_PROFDATA` can specify the matching profile converter.
 
 To refresh the profile, run `script/train-native-pgo <runtime-checkout> <language> <input-file>...` with a
-WillBooster/tree-sitter checkout containing the native PGO trainer. Use language symbol suffixes `css`, `css_inline`.
+WillBooster/tree-sitter checkout of the version that `script/runtime-version` prints or later. Use language symbol
+suffixes `css`, `css_inline`.
 Train on representative input and evaluate performance on separate files.
 
 ## Development
