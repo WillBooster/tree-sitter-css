@@ -32,7 +32,8 @@ The grammar and its scanner were rewritten for this fork, so the trees differ fr
 - `nesting_selector` contains the selector before `&`, as in `input&`, and the suffix that PostCSS plugins append to the
   parent selector, as in `&__title`.
 - Legacy names with a star, such as `*display`, are single property names.
-- `//` starts a `js_comment`, except directly after a value, as in `http://example.com`.
+- `//` starts a `js_comment` after whitespace and where a statement can start. Elsewhere it belongs to a value, as in
+  `http://example.com`.
 - `<!--` and `-->` are skipped wherever a comment is allowed and are absent from the tree.
 
 Choose the declaration-list grammar for inputs such as HTML style attribute values. It is available as the

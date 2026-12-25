@@ -9,6 +9,7 @@ enum TokenType { COMMENT, JS_COMMENT, DESCENDANT_OPERATOR, PROPERTY_NAME, RULE_S
 // inside that text does not read it again: this keeps parsing linear.
 typedef struct {
     uint32_t prelude_end;
+    // The end of the last descendant operator, or of the whitespace and comments after which none was possible.
     uint32_t gap_end;
     uint32_t prelude_has_block;
 } Scanner;
@@ -145,13 +146,11 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
     return true;
 }
 
-// Scans the comment at a `/`. Returns false if none starts there or if it is no token.
-static bool scan_comment(TSLexer *lexer, bool spaced, bool *is_gap) {
+// Scans the comment at a `/`. Returns false if none starts there.
+static bool scan_comment(TSLexer *lexer, bool line_comments, bool *is_gap) {
     advance(lexer);
     bool block = lexer->lookahead == '*';
-    // Without whitespace before it, `//` may belong to a value such as a URL. Reading the rest of the line before
-    // rejecting it would take quadratic time in a minified file.
-    *is_gap = block || (lexer->lookahead == '/' && spaced);
+    *is_gap = block || (lexer->lookahead == '/' && line_comments);
     if (!*is_gap) return false;
     if (block) {
         advance(lexer);
@@ -165,18 +164,24 @@ static bool scan_comment(TSLexer *lexer, bool spaced, bool *is_gap) {
 }
 
 static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool spaced) {
+    uint32_t start_position = position(lexer);
     bool operator_allowed = spaced && !valid_symbols[ERROR_RECOVERY] && valid_symbols[DESCENDANT_OPERATOR] &&
-        position(lexer) >= scanner->gap_end;
+        start_position >= scanner->gap_end;
     lexer->mark_end(lexer);
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
     bool is_gap = true;
-    bool comment = lexer->lookahead == '/' && scan_comment(lexer, spaced, &is_gap);
+    // Elsewhere `//` may belong to a value such as a URL. Error recovery would then read the rest of the line at each
+    // of them, which takes quadratic time in a minified file. A descendant operator has consumed the whitespace.
+    bool line_comments = spaced || start_position == scanner->gap_end ||
+        (valid_symbols[PROPERTY_NAME] && !valid_symbols[ERROR_RECOVERY]);
+    bool comment = lexer->lookahead == '/' && scan_comment(lexer, line_comments, &is_gap);
     if (!operator_allowed || !is_gap) return comment;
     bool complete = skip_gap(lexer, true);
     int32_t next = lexer->lookahead;
     if (complete && !lexer->eof(lexer) && !strchr("{},;)]>+~|", next < 0x80 ? next : 'a')) {
         lexer->mark_end_at(lexer, &start);
+        scanner->gap_end = start_position;
         lexer->result_symbol = DESCENDANT_OPERATOR;
         return true;
     }

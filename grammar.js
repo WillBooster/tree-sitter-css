@@ -390,8 +390,6 @@ module.exports = grammar({
     plain_value: _ => token(choice(/u\+[0-9a-f?]+(-[0-9a-f]+)?/i, seq('--', repeat(nameCharacter), '*'))),
 
     _html_comment_marker: _ => token(choice('<!--', '-->')),
-
-    js_comment: _ => token(prec(-2, /\/\/[^\r\n]*/)),
   },
 });
 

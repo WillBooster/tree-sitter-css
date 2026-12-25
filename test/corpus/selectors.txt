@@ -1159,11 +1159,29 @@ a:has([foo\/*=x]) {}
             (plain_value)))))
     (block)))
 
+================================================================================
+Line comments after descendant operators
+================================================================================
+
+a // b
+c {}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (descendant_selector
+        (tag_name)
+        (js_comment)
+        (tag_name)))
+    (block)))
+
 =========================
 Line-comment quotes preserve the following block comment
 =========================
 
-a :hover// "
+a :hover // "
 /* ; */ {}
 
 ---

@@ -45,6 +45,7 @@ const inputs: [name: string, unit: string, prefix?: string, suffix?: string][] =
   ['star property recovery', '*a:b{'],
   ['bracket recovery', '-->['],
   ['pseudo-class recovery', 'a:not(a:b]'],
+  ['pseudo-class recovery before slashes', '#a://x)', '@a ', '\n.z {}'],
   ['unmatched brackets in a prelude', '--x: a:b)', '@m '],
 ];
 

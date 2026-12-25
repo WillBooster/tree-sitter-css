@@ -71,7 +71,7 @@ scanner.c:position
 # Num Counters:
 1
 # Counter Values:
-0
+7
 
 scanner.c:precedes_block
 # Func Hash:
@@ -116,9 +116,9 @@ scanner.c:scan_comment
 
 scanner.c:scan_gap
 # Func Hash:
-1703098770716394544
+8149021442048045906
 # Num Counters:
-18
+23
 # Counter Values:
 7
 0
@@ -127,6 +127,11 @@ scanner.c:scan_gap
 0
 5
 5
+2
+2
+2
+0
+0
 7
 4
 7
