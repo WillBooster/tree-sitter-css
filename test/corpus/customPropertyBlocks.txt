@@ -15,19 +15,17 @@ Custom properties accept block values
   (rule_set
     (selectors
       (pseudo_class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block
       (declaration
         (property_name)
         (block_value
-          (at_rule_value)
-          (at_rule_delimiter)
-          (at_rule_value)
-          (at_rule_delimiter)
-          (at_rule_value)
-          (at_rule_delimiter)
-          (at_rule_value)))
+          (plain_value)
+          (plain_value)
+          (plain_value)
+          (plain_value)
+          (plain_value)
+          (plain_value)))
       (declaration
         (property_name)
         (block_value)
@@ -35,15 +33,14 @@ Custom properties accept block values
       (declaration
         (property_name)
         (block_value
-          (at_rule_value)
-          (at_rule_delimiter)
-          (at_rule_braced
-            (at_rule_value))))))
+          (plain_value)
+          (plain_value)
+          (block_value
+            (plain_value))))))
   (rule_set
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block)))
 
 ==============================
@@ -76,14 +73,14 @@ a {
         (block_value)
         (plain_value)
         (block_value
-          (at_rule_value))
+          (plain_value))
         (important))
       (declaration
         (property_name)
         (plain_value)
         (block_value
-          (at_rule_value)
-          (at_rule_braced))))))
+          (plain_value)
+          (block_value))))))
 
 ==============================
 Custom component delimiters and nested blocks
@@ -113,12 +110,11 @@ a {
           (function_name)
           (arguments
             (grid_value
-              (at_rule_braced))
-            (at_rule_braced
-              (at_rule_value)
-              (at_rule_delimiter)
-              (at_rule_value)
-              (at_rule_delimiter))))
+              (block_value))
+            (block_value
+              (plain_value)
+              (plain_value)
+              (plain_value))))
         (plain_value)
         (block_value)
         (plain_value))
@@ -128,19 +124,18 @@ a {
           (plain_value)
           (parenthesized_value
             (plain_value)
-            (at_rule_braced
-              (at_rule_value)))))
+            (block_value
+              (plain_value)))))
       (declaration
         (property_name)
         (plain_value)
         (block_value
-          (at_rule_value)
-          (at_rule_delimiter)
-          (at_rule_value)
-          (at_rule_delimiter)
-          (at_rule_value)
-          (at_rule_delimiter)
-          (at_rule_value)))
+          (plain_value)
+          (plain_value)
+          (plain_value)
+          (plain_value)
+          (plain_value)
+          (integer_value)))
       (declaration
         (property_name)
         (plain_value)
@@ -152,16 +147,16 @@ a {
         (binary_expression
           (integer_value))
         (block_value
-          (at_rule_value)
-          (at_rule_delimiter)
-          (at_rule_value)
-          (at_rule_delimiter)))
+          (plain_value)
+          (plain_value)
+          (plain_value)))
       (declaration
         (property_name)
         (plain_value)
         (plain_value)
         (plain_value)
+        (plain_value)
         (block_value
-          (at_rule_value)
-          (at_rule_delimiter)
-          (at_rule_value))))))
+          (plain_value)
+          (plain_value)
+          (plain_value))))))

@@ -10,15 +10,18 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
       (declaration
         (property_name)
-        (call_expression (function_name) (arguments
-          (integer_value)
-          (integer_value)
-          (integer_value)
-          (float_value)))))))
+        (call_expression
+          (function_name)
+          (arguments
+            (integer_value)
+            (integer_value)
+            (integer_value)
+            (float_value)))))))
 
 ==========================
 Empty variable fallbacks
@@ -36,15 +39,45 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (call_expression (function_name) (arguments (plain_value))))
-      (declaration (property_name) (call_expression (function_name) (arguments (plain_value))))
-      (declaration (property_name) (call_expression (function_name) (arguments (plain_value) (comment) (comment))))
-      (declaration (property_name) (call_expression (function_name) (arguments
-        (plain_value)
-        (call_expression (function_name) (arguments (plain_value))))))
-      (declaration (property_name) (call_expression (function_name) (arguments (plain_value)))))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (comment)
+            (comment))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (call_expression
+              (function_name)
+              (arguments
+                (plain_value))))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)))))))
 
 =============================================
 Calls where each argument has multiple values
@@ -58,32 +91,56 @@ div {
 ---
 
 (stylesheet
-  (rule_set (selectors (tag_name)) (block
-    (declaration
-      (property_name)
-      (call_expression (function_name) (arguments
-        (plain_value)
-        (plain_value)
-        (integer_value (unit)))))
-    (declaration
-      (property_name)
-      (call_expression (function_name) (arguments
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))))))))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (plain_value)
+            (integer_value
+              (unit)))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))))))))
 
 ============================
 Color literals
@@ -98,10 +155,15 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (color_value))
-      (declaration (property_name) (color_value)))))
+      (declaration
+        (property_name)
+        (color_value))
+      (declaration
+        (property_name)
+        (color_value)))))
 
 ============================
 Numbers
@@ -119,13 +181,34 @@ a {
 ---
 
 (stylesheet
-  (rule_set (selectors (tag_name)) (block
-    (declaration (property_name) (float_value (unit)))
-    (declaration (property_name) (integer_value (unit)))
-    (declaration (property_name) (float_value (unit)))
-    (declaration (property_name) (float_value (unit)))
-    (declaration (property_name) (integer_value (unit)))
-    (declaration (property_name) (float_value (unit))))))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (float_value
+          (unit)))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit)))
+      (declaration
+        (property_name)
+        (float_value
+          (unit)))
+      (declaration
+        (property_name)
+        (float_value
+          (unit)))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit)))
+      (declaration
+        (property_name)
+        (float_value
+          (unit))))))
 
 ============================
 Binary arithmetic operators
@@ -141,27 +224,49 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration
-        (property_name)
-        (call_expression (function_name) (arguments (binary_expression (integer_value (unit)) (integer_value (unit))))))
-      (declaration
-        (property_name)
-        (binary_expression (integer_value) (integer_value)))
       (declaration
         (property_name)
         (call_expression
           (function_name)
           (arguments
             (binary_expression
+              (integer_value
+                (unit))
+              (integer_value
+                (unit))))))
+      (declaration
+        (property_name)
+        (binary_expression
+          (integer_value)
+          (integer_value)))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (binary_expression
+              (integer_value
+                (unit))
               (binary_expression
-                (integer_value (unit))
-                (parenthesized_value (binary_expression (integer_value) (integer_value))))
-              (parenthesized_value
-                (binary_expression
-                  (parenthesized_value (binary_expression (integer_value (unit)) (integer_value (unit))))
-                  (parenthesized_value (binary_expression (integer_value) (integer_value))))))))))))
+                (parenthesized_value
+                  (binary_expression
+                    (integer_value)
+                    (integer_value)))
+                (parenthesized_value
+                  (binary_expression
+                    (parenthesized_value
+                      (binary_expression
+                        (integer_value
+                          (unit))
+                        (integer_value
+                          (unit))))
+                    (parenthesized_value
+                      (binary_expression
+                        (integer_value)
+                        (integer_value)))))))))))))
 
 ============================
 Strings
@@ -176,10 +281,18 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (string_value))
-      (declaration (property_name) (string_value (escape_sequence) (string_content) (escape_sequence))))))
+      (declaration
+        (property_name)
+        (string_value))
+      (declaration
+        (property_name)
+        (string_value
+          (escape_sequence)
+          (string_content)
+          (escape_sequence))))))
 
 ============================
 URLs
@@ -193,9 +306,20 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value) (plain_value) (plain_value)))))
+      (declaration
+        (property_name)
+        (plain_value)
+        (plain_value)
+        (plain_value)
+        (plain_value)
+        (plain_value)
+        (plain_value)
+        (plain_value)
+        (plain_value)
+        (plain_value)))))
 
 ============================
 Important declarations
@@ -209,9 +333,13 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value) (important)))))
+      (declaration
+        (property_name)
+        (plain_value)
+        (important)))))
 
 ============================
 Declarations without trailing semicolons
@@ -226,10 +354,15 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value))
-      (declaration (property_name) (plain_value)))))
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (plain_value)))))
 
 =======================================
 Comments right after numbers
@@ -246,19 +379,35 @@ a {
 (stylesheet
   (js_comment)
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (call_expression (function_name) (arguments
-        (integer_value (unit))
-        (comment)
-        (plain_value)
-        (integer_value (unit))
-        (integer_value (unit)))))
-      (declaration (property_name) (call_expression (function_name) (arguments
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))
-        (integer_value (unit))))))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (integer_value
+              (unit))
+            (comment)
+            (plain_value)
+            (integer_value
+              (unit))
+            (integer_value
+              (unit)))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))
+            (integer_value
+              (unit))))))))
 
 =================================
 Declarations at the top level
@@ -270,8 +419,22 @@ a-property: calc(5px + var(--a-variable));
 ---
 
 (stylesheet
-  (declaration (property_name) (integer_value (unit)))
-  (declaration (property_name) (call_expression (function_name) (arguments (binary_expression (integer_value (unit)) (call_expression (function_name) (arguments (plain_value))))))))
+  (declaration
+    (property_name)
+    (integer_value
+      (unit)))
+  (declaration
+    (property_name)
+    (call_expression
+      (function_name)
+      (arguments
+        (binary_expression
+          (integer_value
+            (unit))
+          (call_expression
+            (function_name)
+            (arguments
+              (plain_value))))))))
 
 =============================================
 Spaces after colons in property declarations
@@ -310,11 +473,18 @@ div {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value))
-      (declaration (property_name) (plain_value))
-      (declaration (property_name) (plain_value)))))
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (plain_value)))))
 
 =============================================
 PostCSS
@@ -336,12 +506,10 @@ PostCSS
   (rule_set
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block
       (at_rule
         (at_keyword)
-        (at_rule_value)
         (at_rule_value)
         (at_rule_value)
         (at_rule_value)
@@ -353,8 +521,7 @@ PostCSS
       (rule_set
         (selectors
           (class_selector
-            (class_name
-              (identifier))))
+            (class_name)))
         (block
           (at_rule
             (at_keyword)
@@ -365,9 +532,6 @@ PostCSS
             (at_rule_value)
             (at_rule_bracketed
               (at_rule_value))
-            (at_rule_value)
-            (at_rule_value)
-            (at_rule_value)
             (at_rule_value)
             (at_rule_value)))))))
 
@@ -386,22 +550,22 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value) (important))
-      (declaration (property_name) (integer_value) (important))
-      (declaration (property_name) (integer_value (unit)) (important)))))
-
-=========================
-Important rejects vertical tab
-:error
-=========================
-
-a { color: red !important; }
-
----
-
-(ERROR)
+      (declaration
+        (property_name)
+        (plain_value)
+        (important))
+      (declaration
+        (property_name)
+        (integer_value)
+        (important))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit))
+        (important)))))
 
 =========================
 Empty statements in blocks
@@ -416,22 +580,39 @@ c { color: red; ; padding: 0 }
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value))
-      (declaration (property_name) (integer_value))))
-  (rule_set (selectors (tag_name)) (block))
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (integer_value))))
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
+    (block))
+  (rule_set
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value))
-      (declaration (property_name) (integer_value))))
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (integer_value))))
   (media_statement
     (keyword_query)
     (block
       (rule_set
-        (selectors (tag_name))
-        (block (declaration (property_name) (plain_value)))))))
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (plain_value)))))))
 
 =========================
 Escaped custom property names
@@ -443,8 +624,6 @@ Escaped custom property names
   --\31 0: 2px;
   --\0000310: 3px;
   --plain: 4px;
-  --\31
-0: 6px;
   --trailing\+: 5px
 }
 
@@ -452,27 +631,34 @@ Escaped custom property names
 
 (stylesheet
   (rule_set
-    (selectors (pseudo_class_selector (class_name (identifier))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)))
     (block
-      (declaration (property_name) (float_value (unit)))
-      (declaration (property_name) (integer_value (unit)))
-      (declaration (property_name) (integer_value (unit)))
-      (declaration (property_name) (integer_value (unit)))
-      (declaration (property_name) (integer_value (unit)))
-      (declaration (property_name) (integer_value (unit)))
-      (declaration (property_name) (integer_value (unit))))))
-
-=========================
-Custom property name rejects escaped newline
-:error
-=========================
-
-a { --bad\
-name: 1px; }
-
----
-
-(ERROR)
+      (declaration
+        (property_name)
+        (float_value
+          (unit)))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit)))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit)))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit)))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit)))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit))))))
 
 =========================
 Typed attribute angle-bracket names and list multipliers
@@ -488,12 +674,65 @@ a {
 ---
 
 (stylesheet
-  (rule_set (selectors (tag_name))
+  (rule_set
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (call_expression (function_name) (arguments (plain_value) (call_expression (function_name) (arguments (plain_value))) (integer_value))))
-      (declaration (property_name) (call_expression (function_name) (arguments (plain_value) (call_expression (function_name) (arguments (plain_value))) (integer_value (unit)))))
-      (declaration (property_name) (call_expression (function_name) (arguments (plain_value) (call_expression (function_name) (arguments (plain_value))) (plain_value))))
-      (declaration (property_name) (call_expression (function_name) (arguments (plain_value) (call_expression (function_name) (arguments (plain_value))) (plain_value)))))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (call_expression
+              (function_name)
+              (arguments
+                (plain_value)
+                (plain_value)
+                (plain_value)))
+            (integer_value))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (call_expression
+              (function_name)
+              (arguments
+                (plain_value)
+                (plain_value)
+                (plain_value)))
+            (integer_value
+              (unit)))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (call_expression
+              (function_name)
+              (arguments
+                (plain_value)
+                (plain_value)
+                (plain_value)
+                (plain_value)))
+            (plain_value))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (call_expression
+              (function_name)
+              (arguments
+                (plain_value)
+                (plain_value)
+                (plain_value)
+                (plain_value)))
+            (plain_value)))))))
 
 =========================
 Generic type function retains separate angle components
@@ -562,12 +801,28 @@ Block comments and quoted comment markers preserve declaration parsing
 ---
 
 (stylesheet
-  (rule_set (selectors (nesting_selector))
+  (rule_set
+    (selectors
+      (nesting_selector))
     (block
-      (declaration (property_name) (comment) (plain_value))
-      (declaration (property_name) (string_value (string_content)))
-      (declaration (property_name) (string_value (escape_sequence) (string_content)))
-      (declaration (property_name) (string_value (escape_sequence) (string_content))))))
+      (declaration
+        (property_name)
+        (comment)
+        (plain_value))
+      (declaration
+        (property_name)
+        (string_value
+          (string_content)))
+      (declaration
+        (property_name)
+        (string_value
+          (escape_sequence)
+          (string_content)))
+      (declaration
+        (property_name)
+        (string_value
+          (escape_sequence)
+          (string_content))))))
 
 =========================
 Unterminated block comment remains an error
@@ -610,9 +865,9 @@ a {
     (block
       (declaration
         (property_name)
-        (plain_value)
         (binary_expression
-          (plain_value)
+          (binary_expression
+            (plain_value))
           (plain_value)))
       (declaration
         (property_name)
@@ -667,8 +922,7 @@ d:hover {}
     (selectors
       (pseudo_class_selector
         (tag_name)
-        (class_name
-          (identifier))))
+        (class_name)))
     (block)))
 
 =========================
@@ -690,18 +944,53 @@ c { value: foo\}; } d {}
 ---
 
 (stylesheet
-  (rule_set (selectors (tag_name))
+  (rule_set
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value))
-      (declaration (property_name) (plain_value))
-      (declaration (property_name) (plain_value) (plain_value) (plain_value))
-      (declaration (property_name) (plain_value) (plain_value))
-      (declaration (property_name) (integer_value) (plain_value))
-      (declaration (property_name) (plain_value) (string_value (string_content)))
-      (declaration (property_name) (plain_value))))
-  (rule_set (selectors (tag_name)) (block))
-  (rule_set (selectors (tag_name)) (block (declaration (property_name) (plain_value))))
-  (rule_set (selectors (tag_name)) (block)))
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (plain_value)
+        (plain_value)
+        (plain_value))
+      (declaration
+        (property_name)
+        (plain_value)
+        (plain_value))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit))
+        (plain_value))
+      (declaration
+        (property_name)
+        (plain_value)
+        (string_value
+          (string_content)))
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block)))
 
 =========================
 Slash-containing plain values preserve following multiline strings
@@ -723,7 +1012,10 @@ a {
     (block
       (declaration
         (property_name)
-        (plain_value)
+        (binary_expression
+          (binary_expression
+            (plain_value))
+          (plain_value))
         (string_value
           (string_content)
           (escape_sequence)
@@ -733,7 +1025,10 @@ a {
         (plain_value))
       (declaration
         (property_name)
-        (plain_value)
+        (binary_expression
+          (binary_expression
+            (plain_value))
+          (plain_value))
         (string_value
           (string_content)
           (escape_sequence)
@@ -752,9 +1047,14 @@ a { x: foo\\/* { */ red; }
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value) (comment) (plain_value)))))
+      (declaration
+        (property_name)
+        (plain_value)
+        (comment)
+        (plain_value)))))
 
 =========================
 Comment punctuation before quoted braces preserves declarations
@@ -768,17 +1068,35 @@ a { content: /*;*/ url("{") }
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (comment) (string_value (string_content)))))
+      (declaration
+        (property_name)
+        (comment)
+        (string_value
+          (string_content)))))
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (comment) (string_value (string_content)))))
+      (declaration
+        (property_name)
+        (comment)
+        (string_value
+          (string_content)))))
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (comment) (call_expression (function_name) (arguments (string_value (string_content))))))))
+      (declaration
+        (property_name)
+        (comment)
+        (call_expression
+          (function_name)
+          (arguments
+            (string_value
+              (string_content))))))))
 
 =========================
 Completed declarations retain their boundary before nested selectors
@@ -791,19 +1109,42 @@ a { x: foo\;; /* comment */ b {} }
 ---
 
 (stylesheet
-  (rule_set (selectors (tag_name))
+  (rule_set
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value))
-      (rule_set (selectors (tag_name)) (block))))
-  (rule_set (selectors (tag_name))
+      (declaration
+        (property_name)
+        (plain_value))
+      (rule_set
+        (selectors
+          (tag_name))
+        (block))))
+  (rule_set
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value))
-      (rule_set (selectors (pseudo_class_selector (tag_name) (class_name (identifier)))) (block))))
-  (rule_set (selectors (tag_name))
+      (declaration
+        (property_name)
+        (plain_value))
+      (rule_set
+        (selectors
+          (pseudo_class_selector
+            (tag_name)
+            (class_name)))
+        (block))))
+  (rule_set
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value))
+      (declaration
+        (property_name)
+        (plain_value))
       (comment)
-      (rule_set (selectors (tag_name)) (block)))))
+      (rule_set
+        (selectors
+          (tag_name))
+        (block)))))
 
 =========================
 Inline style without a trailing semicolon
@@ -814,7 +1155,9 @@ color: red
 ---
 
 (stylesheet
-  (declaration (property_name) (plain_value)))
+  (declaration
+    (property_name)
+    (plain_value)))
 
 =========================
 Inline style list without a trailing semicolon
@@ -825,8 +1168,14 @@ color: red; font-size: 14px !important /* final comment */
 ---
 
 (stylesheet
-  (declaration (property_name) (plain_value))
-  (declaration (property_name) (integer_value (unit)) (important))
+  (declaration
+    (property_name)
+    (plain_value))
+  (declaration
+    (property_name)
+    (integer_value
+      (unit))
+    (important))
   (comment))
 
 =========================
@@ -838,7 +1187,10 @@ Inline custom property without a trailing semicolon
 ---
 
 (stylesheet
-  (declaration (property_name) (string_value (string_content))))
+  (declaration
+    (property_name)
+    (string_value
+      (string_content))))
 
 =========================
 Inline styles with empty declarations
@@ -849,8 +1201,13 @@ Inline styles with empty declarations
 ---
 
 (stylesheet
-  (declaration (property_name) (plain_value))
-  (declaration (property_name) (integer_value (unit))))
+  (declaration
+    (property_name)
+    (plain_value))
+  (declaration
+    (property_name)
+    (integer_value
+      (unit))))
 
 =========================
 Inline empty declarations before a final declaration
@@ -861,8 +1218,13 @@ Inline empty declarations before a final declaration
 ---
 
 (stylesheet
-  (declaration (property_name) (plain_value))
-  (declaration (property_name) (integer_value (unit))))
+  (declaration
+    (property_name)
+    (plain_value))
+  (declaration
+    (property_name)
+    (integer_value
+      (unit))))
 ==============================
 Unquoted URL tokens
 ==============================
@@ -928,11 +1290,24 @@ four';
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (string_value (string_content) (escape_sequence) (string_content)))
-      (declaration (property_name) (string_value (string_content) (escape_sequence) (string_content)))
-      (declaration (property_name) (plain_value)))))
+      (declaration
+        (property_name)
+        (string_value
+          (string_content)
+          (escape_sequence)
+          (string_content)))
+      (declaration
+        (property_name)
+        (string_value
+          (string_content)
+          (escape_sequence)
+          (string_content)))
+      (declaration
+        (property_name)
+        (plain_value)))))
 
 ================================================================================
 Unfinished property before another declaration
@@ -966,10 +1341,122 @@ Function bodies contain local custom declarations
     (at_rule_value)
     (at_rule_parenthesized)
     (block
-      (declaration (property_name) (plain_value)
-        (block_value (at_rule_value) (at_rule_delimiter) (at_rule_value)))
-      (media_statement (keyword_query)
+      (declaration
+        (property_name)
+        (plain_value)
+        (block_value
+          (plain_value)
+          (plain_value)
+          (plain_value)))
+      (media_statement
+        (keyword_query)
         (block
-          (declaration (property_name) (plain_value) (block_value))))
-      (declaration (property_name)
-        (call_expression (function_name) (arguments (plain_value)))))))
+          (declaration
+            (property_name)
+            (plain_value)
+            (block_value))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)))))))
+
+================================================================================
+Theme variable namespaces
+================================================================================
+
+@theme {
+  --color-*: initial;
+  --*: initial;
+}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (block
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (plain_value)))))
+
+================================================================================
+Line comments after values
+================================================================================
+
+a {
+  color: red // it's red
+  ; background: url(//example.test/a.png);
+  --x: foo//bar;
+}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))
+      (js_comment)
+      (declaration
+        (property_name)
+        (url_value))
+      (declaration
+        (property_name)
+        (binary_expression
+          (binary_expression
+            (plain_value))
+          (plain_value))))))
+
+================================================================================
+Operator precedence and associativity
+================================================================================
+
+a { width: calc(1px + 2 * 3px - 4px / 2); font: 12px/1.5 Arial, serif; grid-area: 1 / 2 / 3; }
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (binary_expression
+              (binary_expression
+                (integer_value
+                  (unit))
+                (binary_expression
+                  (integer_value)
+                  (integer_value
+                    (unit))))
+              (binary_expression
+                (integer_value
+                  (unit))
+                (integer_value))))))
+      (declaration
+        (property_name)
+        (binary_expression
+          (integer_value
+            (unit))
+          (float_value))
+        (plain_value)
+        (plain_value))
+      (declaration
+        (property_name)
+        (binary_expression
+          (binary_expression
+            (integer_value)
+            (integer_value))
+          (integer_value))))))

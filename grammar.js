@@ -28,6 +28,7 @@ module.exports = grammar({
 
   externals: $ => [
     $.comment,
+    $.js_comment,
     $._descendant_operator,
     $.property_name,
     $._rule_start,
@@ -189,7 +190,7 @@ module.exports = grammar({
 
     feature_query: $ => seq('(', $._feature, ')'),
 
-    _feature: $ => seq(alias($.identifier, $.feature_name), ':', repeat($._value), optional($.important)),
+    _feature: $ => seq(alias($.identifier, $.feature_name), ':', repeat(choice($._value, $.block_value)), optional($.important)),
 
     range_query: $ => seq('(', $._range, ')'),
 

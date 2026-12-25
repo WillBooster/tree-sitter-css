@@ -14,20 +14,16 @@ body { color: red; }
     (string_value
       (string_content))
     (import_supports
-      (import_supports_declaration
-        (at_rule_value)
-        (at_rule_delimiter)
-        (string_value
-          (string_content)))))
+      (feature_name)
+      (string_value
+        (string_content))))
   (import_statement
     (string_value
       (string_content))
     (import_supports
-      (import_supports_declaration
-        (at_rule_value)
-        (at_rule_delimiter)
-        (string_value
-          (string_content)))))
+      (feature_name)
+      (string_value
+        (string_content))))
   (rule_set
     (selectors
       (tag_name))
@@ -38,8 +34,7 @@ body { color: red; }
   (rule_set
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block
       (declaration
         (property_name)

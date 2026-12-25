@@ -10,9 +10,14 @@ Rule sets
 
 (stylesheet
   (rule_set
-    (selectors (id_selector (id_name)))
+    (selectors
+      (id_selector
+        (id_name)))
     (block
-      (declaration (property_name) (integer_value (unit))))))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit))))))
 
 ============================
 HTML comment markers at the top level
@@ -28,14 +33,23 @@ a { b: c; content: "-->" '<!--' }
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (declaration (property_name) (plain_value))
       (declaration
         (property_name)
-        (string_value (string_content))
-        (string_value (string_content)))))
-  (declaration (property_name) (plain_value))
+        (plain_value))
+      (declaration
+        (property_name)
+        (string_value
+          (string_content))
+        (string_value
+          (string_content)))))
+  (declaration
+    (property_name)
+    (plain_value))
   (rule_set
-    (selectors (class_selector (class_name (identifier))))
+    (selectors
+      (class_selector
+        (class_name)))
     (block)))

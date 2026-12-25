@@ -3,7 +3,7 @@
 
 #include <string.h>
 
-enum TokenType { COMMENT, DESCENDANT_OPERATOR, PROPERTY_NAME, RULE_START, ERROR_RECOVERY };
+enum TokenType { COMMENT, JS_COMMENT, DESCENDANT_OPERATOR, PROPERTY_NAME, RULE_START, ERROR_RECOVERY };
 
 // Remembers how far the scanner read ahead and what it found, so that a scan which error recovery or a comment starts
 // inside that text does not read it again: this keeps parsing linear.
@@ -136,9 +136,10 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
 }
 
 static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool spaced) {
-    bool operator_allowed = spaced && valid_symbols[DESCENDANT_OPERATOR] && position(lexer) >= scanner->gap_end;
+    bool operator_allowed = spaced && !valid_symbols[ERROR_RECOVERY] && valid_symbols[DESCENDANT_OPERATOR] && position(lexer) >= scanner->gap_end;
     lexer->mark_end(lexer);
     bool comment = false;
+    lexer->result_symbol = COMMENT;
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
     if (lexer->lookahead == '/') {
@@ -150,11 +151,14 @@ static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols
             lexer->mark_end(lexer);
         } else if (lexer->lookahead == '/') {
             while (lexer->lookahead != '\n' && !lexer->eof(lexer)) advance(lexer);
+            // Without whitespace before it, `//` may belong to a value such as a URL.
+            comment = spaced;
+            if (comment) lexer->mark_end(lexer);
+            lexer->result_symbol = JS_COMMENT;
         } else {
             return false;
         }
     }
-    lexer->result_symbol = COMMENT;
     if (!operator_allowed) return comment;
     bool complete = skip_gap(lexer);
     int32_t next = lexer->lookahead;
@@ -189,7 +193,7 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
         spaced = true;
     }
     if (lexer->lookahead == '/' || (spaced && valid_symbols[DESCENDANT_OPERATOR])) {
-        return scan_gap(payload, lexer, valid_symbols, spaced && !recovering);
+        return scan_gap(payload, lexer, valid_symbols, spaced);
     }
     return valid_symbols[PROPERTY_NAME] && !recovering && scan_statement_start(payload, lexer, valid_symbols);
 }
