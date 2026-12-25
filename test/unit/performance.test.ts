@@ -14,14 +14,13 @@ const parser = new Parser();
 const stylesheet = await Language.load(WasmPath);
 const inline = await Language.load(InlineWasmPath);
 
-test('uses a Wasm build built from the current parser', () => {
-  const sources = ['grammar.js', 'src/parser.c', 'src/scanner.c', 'src/tree_sitter/parser.h'].map(
-    (name) => fs.statSync(path.join(Root, name)).mtimeMs
-  );
-  expect(
-    Math.max(generationInputMtime(Root), ...sources) > fs.statSync(WasmPath).mtimeMs,
-    'generation inputs or src/ changed after the Wasm build was built; run `bun run build/ci`'
-  ).toBe(false);
+test('uses Wasm builds built from the current parsers', () => {
+  const shared = ['grammar.js', 'src/scanner.c', 'src/tree_sitter/parser.h'];
+  const stylesheetSources = Math.max(generationInputMtime(Root), newestMtime([...shared, 'src/parser.c']));
+  const inlineSources = newestMtime([...shared, 'inline/grammar.js', 'inline/src/parser.c', 'inline/src/scanner.c']);
+  const message = 'generation inputs or src/ changed after the Wasm build was built; run `bun run build/ci`';
+  expect(stylesheetSources > fs.statSync(WasmPath).mtimeMs, message).toBe(false);
+  expect(inlineSources > fs.statSync(InlineWasmPath).mtimeMs, message).toBe(false);
 });
 
 const inputs: [name: string, unit: string, prefix?: string, suffix?: string][] = [
@@ -69,6 +68,10 @@ test.each(inlineInputs)(
     expectLinearTime(prefix, unit, suffix);
   }
 );
+
+function newestMtime(names: string[]): number {
+  return Math.max(...names.map((name) => fs.statSync(path.join(Root, name)).mtimeMs));
+}
 
 function expectLinearTime(prefix: string, unit: string, suffix: string): void {
   const small = prefix + unit.repeat(1000) + suffix;
