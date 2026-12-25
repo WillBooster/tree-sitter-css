@@ -113,17 +113,18 @@ scanner.c:scan_comment
 
 scanner.c:scan_gap
 # Func Hash:
-758166907560653024
+8427382835622498280
 # Num Counters:
-21
+22
 # Counter Values:
 2201
 1882
-1882
 2125
 1882
 2125
 2125
+1882
+0
 76
 60
 319
@@ -152,9 +153,9 @@ scanner.c:scan_line_comment_ahead
 
 scanner.c:scan_statement_start
 # Func Hash:
-9105249891509360272
+15210920475870354339
 # Num Counters:
-22
+24
 # Counter Values:
 37237
 9
@@ -176,6 +177,8 @@ scanner.c:scan_statement_start
 33
 18271
 18271
+33
+33
 0
 0
 

@@ -5,13 +5,16 @@
 
 enum TokenType { COMMENT, JS_COMMENT, DESCENDANT_OPERATOR, PROPERTY_NAME, RULE_START, LINE_COMMENT_AHEAD, ERROR_RECOVERY };
 
-// Remembers how far the scanner read ahead and what it found, so that a scan which error recovery or a comment starts
-// inside that text does not read it again: this keeps parsing linear.
 typedef struct {
+    // How far the scanner read ahead and what it found, so that a later scan inside that text does not read it again:
+    // this keeps parsing linear. It depends only on the text, and the runtime creates a scanner for each parse, so all
+    // branches of error recovery share it instead of serializing it, which would lose it with each dropped branch.
+    uint32_t prelude_start;
     uint32_t prelude_end;
+    bool prelude_has_block;
+    uint32_t gap_start;
     uint32_t gap_end;
-    uint32_t prelude_has_block;
-    // Where `//` starts a comment although no whitespace precedes it.
+    // Where `//` starts a comment although no whitespace precedes it. This is the only serialized state.
     uint32_t line_comment_start;
 } Scanner;
 
@@ -140,11 +143,13 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
     advance(lexer);
     if (lexer->lookahead == ':') return false;
     lexer->result_symbol = PROPERTY_NAME;
-    // The declaration-list grammar has no rules, and a scan that fails cannot remember how far it read.
     if (custom || star || is_space(lexer->lookahead) || !valid_symbols[RULE_START]) return true;
-    if (position(lexer) < scanner->prelude_end) return !scanner->prelude_has_block;
-    scanner->prelude_has_block = precedes_block(lexer);
-    scanner->prelude_end = position(lexer);
+    uint32_t value_start = position(lexer);
+    if (value_start < scanner->prelude_start || value_start >= scanner->prelude_end) {
+        scanner->prelude_start = value_start;
+        scanner->prelude_has_block = precedes_block(lexer);
+        scanner->prelude_end = position(lexer);
+    }
     if (!scanner->prelude_has_block) return true;
     lexer->mark_end_at(lexer, &start);
     lexer->result_symbol = RULE_START;
@@ -171,7 +176,7 @@ static bool scan_comment(TSLexer *lexer, bool line_comments, bool *is_gap) {
 static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool spaced) {
     uint32_t start_position = position(lexer);
     bool operator_allowed = spaced && !valid_symbols[ERROR_RECOVERY] && valid_symbols[DESCENDANT_OPERATOR] &&
-        start_position >= scanner->gap_end;
+        (start_position < scanner->gap_start || start_position >= scanner->gap_end);
     lexer->mark_end(lexer);
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
@@ -190,6 +195,7 @@ static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols
         lexer->result_symbol = DESCENDANT_OPERATOR;
         return true;
     }
+    scanner->gap_start = start_position;
     scanner->gap_end = position(lexer);
     return comment;
 }
@@ -212,13 +218,15 @@ void *tree_sitter_css_external_scanner_create(void) { return ts_calloc(1, sizeof
 void tree_sitter_css_external_scanner_destroy(void *payload) { ts_free(payload); }
 
 unsigned tree_sitter_css_external_scanner_serialize(void *payload, char *buffer) {
-    memcpy(buffer, payload, sizeof(Scanner));
-    return sizeof(Scanner);
+    const Scanner *scanner = payload;
+    memcpy(buffer, &scanner->line_comment_start, sizeof(uint32_t));
+    return sizeof(uint32_t);
 }
 
 void tree_sitter_css_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
-    memset(payload, 0, sizeof(Scanner));
-    if (length == sizeof(Scanner)) memcpy(payload, buffer, length);
+    Scanner *scanner = payload;
+    scanner->line_comment_start = 0;
+    if (length == sizeof(uint32_t)) memcpy(&scanner->line_comment_start, buffer, length);
 }
 
 bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
