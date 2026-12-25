@@ -237,7 +237,7 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
         spaced = true;
     }
     switch (lexer->lookahead) {
-        case ',': case ';': case '{': case '}':
+        case ';': case '{': case '}':
             return scan_line_comment_ahead(payload, lexer);
     }
     if (lexer->lookahead == '/' || (spaced && valid_symbols[DESCENDANT_OPERATOR])) {

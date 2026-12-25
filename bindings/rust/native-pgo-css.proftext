@@ -4,7 +4,7 @@ scanner.c:advance
 # Num Counters:
 1
 # Counter Values:
-359360
+354172
 
 scanner.c:is_hex
 # Func Hash:
@@ -71,7 +71,7 @@ scanner.c:position
 # Num Counters:
 1
 # Counter Values:
-59483
+54295
 
 scanner.c:precedes_block
 # Func Hash:
@@ -146,8 +146,8 @@ scanner.c:scan_line_comment_ahead
 # Num Counters:
 4
 # Counter Values:
-55942
-55942
+50754
+50754
 0
 0
 
@@ -281,19 +281,18 @@ tree_sitter_css_external_scanner_destroy
 
 tree_sitter_css_external_scanner_scan
 # Func Hash:
-11629448720595089361
+7371545693247717944
 # Num Counters:
-15
+14
 # Counter Values:
 228607
 252237
-172665
-5188
+177853
 23544
 13605
 13605
 2201
-172346
+177534
 86950
 1882
 37237
