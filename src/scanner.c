@@ -108,8 +108,9 @@ static bool precedes_block(TSLexer *lexer) {
 static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
-    // Old Internet Explorer reads the declaration `*zoom: 1`.
-    if (lexer->lookahead == '*') advance(lexer);
+    // Old Internet Explorer reads the declaration `*zoom: 1`; no selector starts this way.
+    bool star = lexer->lookahead == '*';
+    if (star) advance(lexer);
     bool custom = false;
     if (lexer->lookahead == '-') {
         advance(lexer);
@@ -124,7 +125,7 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
     advance(lexer);
     if (lexer->lookahead == ':') return false;
     lexer->result_symbol = PROPERTY_NAME;
-    if (custom || is_space(lexer->lookahead)) return true;
+    if (custom || star || is_space(lexer->lookahead)) return true;
     if (position(lexer) < scanner->prelude_end) return !scanner->prelude_has_block;
     scanner->prelude_has_block = precedes_block(lexer);
     scanner->prelude_end = position(lexer);
