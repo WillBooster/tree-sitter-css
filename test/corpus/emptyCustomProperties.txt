@@ -37,6 +37,5 @@ b { \2d\2d x:; -\2d x: ; color: red; }
   (rule_set
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block)))

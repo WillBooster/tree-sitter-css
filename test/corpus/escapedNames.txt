@@ -13,8 +13,7 @@ a { b\61 :hover { co\6c or: blue; } width: 1px; }
     (selectors
       (pseudo_class_selector
         (tag_name)
-        (class_name
-          (identifier))))
+        (class_name)))
     (block
       (declaration
         (property_name)
@@ -27,8 +26,7 @@ a { b\61 :hover { co\6c or: blue; } width: 1px; }
         (selectors
           (pseudo_class_selector
             (tag_name)
-            (class_name
-              (identifier))))
+            (class_name)))
         (block
           (declaration
             (property_name)
@@ -40,6 +38,5 @@ a { b\61 :hover { co\6c or: blue; } width: 1px; }
   (rule_set
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block)))

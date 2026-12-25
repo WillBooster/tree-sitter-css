@@ -19,22 +19,19 @@ Scope boundaries and selector lists
   (scope_statement
     (selectors
       (class_selector
-        (class_name
-          (identifier)))
+        (class_name))
       (id_selector
         (id_name)))
     (selectors
       (tag_name)
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block
       (rule_set
         (selectors
           (child_selector
             (pseudo_class_selector
-              (class_name
-                (identifier)))
+              (class_name))
             (tag_name)))
         (block
           (declaration
@@ -43,14 +40,12 @@ Scope boundaries and selector lists
   (scope_statement
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block
       (rule_set
         (selectors
           (class_selector
-            (class_name
-              (identifier))))
+            (class_name)))
         (block
           (declaration
             (property_name)
@@ -60,8 +55,7 @@ Scope boundaries and selector lists
       (rule_set
         (selectors
           (class_selector
-            (class_name
-              (identifier))))
+            (class_name)))
         (block
           (declaration
             (property_name)
@@ -69,39 +63,34 @@ Scope boundaries and selector lists
   (rule_set
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block
       (scope_statement
         (selectors
           (child_selector
             (nesting_selector)
             (class_selector
-              (class_name
-                (identifier)))))
+              (class_name))))
         (selectors
           (pseudo_class_selector
             (class_name)
             (arguments
               (class_selector
-                (class_name
-                  (identifier)))
+                (class_name))
               (attribute_selector
                 (attribute_name)))))
         (block
           (scope_statement
             (selectors
               (class_selector
-                (class_name
-                  (identifier))))
+                (class_name)))
             (block
               (rule_set
                 (selectors
                   (descendant_selector
                     (nesting_selector)
                     (class_selector
-                      (class_name
-                        (identifier)))))
+                      (class_name))))
                 (block
                   (declaration
                     (property_name)
@@ -122,14 +111,12 @@ Scope keyword spelling and comments
     (comment)
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (comment)
     (comment)
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block
       (rule_set
         (selectors
@@ -152,7 +139,6 @@ Scope keyword spelling and comments
   (at_rule
     (at_keyword)
     (at_rule_parenthesized
-      (at_rule_value)
       (at_rule_value))
     (block
       (rule_set

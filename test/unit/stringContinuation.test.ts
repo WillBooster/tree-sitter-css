@@ -20,7 +20,7 @@ test.each(['\n', '\r\n', '\r', '\f'].flatMap((newline) => ['"', "'"].map((quote)
         `${quote}one\\${newline}two${quote}`,
       ]);
       expect(tree.rootNode.descendantsOfType('escape_sequence').map((node) => node.text)).toEqual([`\\${newline}`]);
-      expect(tree.rootNode.descendantsOfType('declaration').at(-1)?.text).toBe('color: red;');
+      expect(tree.rootNode.descendantsOfType('declaration').at(-1)?.text).toBe('color: red');
     } finally {
       tree.delete();
       parser.delete();

@@ -8,11 +8,11 @@
       "required": false,
       "types": [
         {
-          "type": "at_rule_braced",
+          "type": "binary_expression",
           "named": true
         },
         {
-          "type": "binary_expression",
+          "type": "block_value",
           "named": true
         },
         {
@@ -63,139 +63,12 @@
     }
   },
   {
-    "type": "at_rule_braced",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
-          "type": "at_rule_bracketed",
-          "named": true
-        },
-        {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        },
-        {
-          "type": "url_value",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "at_rule_bracketed",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
-          "type": "at_rule_bracketed",
-          "named": true
-        },
-        {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        },
-        {
-          "type": "url_value",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "at_rule_delimiter",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "at_rule_parenthesized",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
-          "type": "at_rule_bracketed",
-          "named": true
-        },
-        {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        },
-        {
-          "type": "url_value",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "at_rule_value",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "binary_expression",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "binary_expression",
@@ -219,10 +92,6 @@
         },
         {
           "type": "hash_value",
-          "named": true
-        },
-        {
-          "type": "important",
           "named": true
         },
         {
@@ -257,23 +126,47 @@
       "required": false,
       "types": [
         {
-          "type": "at_rule_braced",
+          "type": "binary_expression",
           "named": true
         },
         {
-          "type": "at_rule_bracketed",
+          "type": "block_value",
           "named": true
         },
         {
-          "type": "at_rule_delimiter",
+          "type": "call_expression",
           "named": true
         },
         {
-          "type": "at_rule_parenthesized",
+          "type": "color_value",
           "named": true
         },
         {
-          "type": "at_rule_value",
+          "type": "float_value",
+          "named": true
+        },
+        {
+          "type": "grid_value",
+          "named": true
+        },
+        {
+          "type": "hash_value",
+          "named": true
+        },
+        {
+          "type": "important",
+          "named": true
+        },
+        {
+          "type": "integer_value",
+          "named": true
+        },
+        {
+          "type": "parenthesized_value",
+          "named": true
+        },
+        {
+          "type": "plain_value",
           "named": true
         },
         {
@@ -397,11 +290,11 @@
       "required": false,
       "types": [
         {
-          "type": "at_rule_braced",
+          "type": "binary_expression",
           "named": true
         },
         {
-          "type": "binary_expression",
+          "type": "block_value",
           "named": true
         },
         {
@@ -475,11 +368,11 @@
       "required": false,
       "types": [
         {
-          "type": "at_rule_braced",
+          "type": "binary_expression",
           "named": true
         },
         {
-          "type": "binary_expression",
+          "type": "block_value",
           "named": true
         },
         {
@@ -530,11 +423,6 @@
     }
   },
   {
-    "type": "plain_value",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "string_value",
     "named": true,
     "fields": {},
@@ -570,15 +458,7 @@
     }
   },
   {
-    "type": "!",
-    "named": false
-  },
-  {
     "type": "\"",
-    "named": false
-  },
-  {
-    "type": "#",
     "named": false
   },
   {
@@ -658,6 +538,10 @@
     "type": "js_comment",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "plain_value",
+    "named": true
   },
   {
     "type": "property_name",

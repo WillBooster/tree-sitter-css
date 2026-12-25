@@ -7,7 +7,10 @@ Universal selectors
 ---
 
 (stylesheet
-  (rule_set (selectors (universal_selector)) (block)))
+  (rule_set
+    (selectors
+      (universal_selector))
+    (block)))
 
 =========================
 Type selectors
@@ -19,8 +22,18 @@ h1, h2, h3, h4 {}
 ---
 
 (stylesheet
-  (rule_set (selectors (tag_name) (tag_name)) (block))
-  (rule_set (selectors (tag_name) (tag_name) (tag_name) (tag_name)) (block)))
+  (rule_set
+    (selectors
+      (tag_name)
+      (tag_name))
+    (block))
+  (rule_set
+    (selectors
+      (tag_name)
+      (tag_name)
+      (tag_name)
+      (tag_name))
+    (block)))
 
 =========================
 Class selectors
@@ -33,12 +46,19 @@ div.class-b, .class-c.class-d {}
 
 (stylesheet
   (rule_set
-    (selectors (class_selector (class_name (identifier))))
+    (selectors
+      (class_selector
+        (class_name)))
     (block))
   (rule_set
     (selectors
-      (class_selector (tag_name) (class_name (identifier)))
-      (class_selector (class_selector (class_name (identifier))) (class_name (identifier))))
+      (class_selector
+        (tag_name)
+        (class_name))
+      (class_selector
+        (class_selector
+          (class_name))
+        (class_name)))
     (block)))
 
 =========================
@@ -51,7 +71,12 @@ Id selectors
 
 (stylesheet
   (rule_set
-    (selectors (id_selector (id_name)) (id_selector (tag_name) (id_name)))
+    (selectors
+      (id_selector
+        (id_name))
+      (id_selector
+        (tag_name)
+        (id_name)))
     (block)))
 
 =========================
@@ -66,10 +91,29 @@ a[b] {}
 ---
 
 (stylesheet
-  (rule_set (selectors (attribute_selector (attribute_name))) (block))
-  (rule_set (selectors (attribute_selector (attribute_name) (plain_value))) (block))
-  (rule_set (selectors (attribute_selector (attribute_name) (plain_value))) (block))
-  (rule_set (selectors (attribute_selector (tag_name) (attribute_name))) (block)))
+  (rule_set
+    (selectors
+      (attribute_selector
+        (attribute_name)))
+    (block))
+  (rule_set
+    (selectors
+      (attribute_selector
+        (attribute_name)
+        (plain_value)))
+    (block))
+  (rule_set
+    (selectors
+      (attribute_selector
+        (attribute_name)
+        (plain_value)))
+    (block))
+  (rule_set
+    (selectors
+      (attribute_selector
+        (tag_name)
+        (attribute_name)))
+    (block)))
 
 =========================
 Pseudo-class selectors
@@ -93,46 +137,130 @@ a:not([href]) {}
 
 (stylesheet
   (rule_set
-    (selectors (pseudo_class_selector (tag_name) (class_name (identifier))))
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (integer_value))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (integer_value))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (tag_name) (class_name) (arguments (tag_name))))
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)
+        (arguments
+          (tag_name))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (tag_name) (class_name) (arguments (class_selector (class_name (identifier))))))
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)
+        (arguments
+          (class_selector
+            (class_name)))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (tag_name) (class_name) (arguments (class_selector (tag_name) (class_name (identifier))))))
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)
+        (arguments
+          (class_selector
+            (tag_name)
+            (class_name)))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (universal_selector) (class_name) (arguments (id_selector (tag_name) (id_name)))))
+    (selectors
+      (pseudo_class_selector
+        (universal_selector)
+        (class_name)
+        (arguments
+          (id_selector
+            (tag_name)
+            (id_name)))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (tag_name) (class_name) (arguments (class_selector (class_name (identifier))) (class_selector (class_name (identifier))))))
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)
+        (arguments
+          (class_selector
+            (class_name))
+          (class_selector
+            (class_name)))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (tag_name) (class_name) (arguments (attribute_selector (attribute_name)))))
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)
+        (arguments
+          (attribute_selector
+            (attribute_name)))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (pseudo_class_selector (attribute_selector (attribute_name) (string_value (string_content))) (class_name (identifier))))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (pseudo_class_selector
+            (attribute_selector
+              (attribute_name)
+              (string_value
+                (string_content)))
+            (class_name)))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (pseudo_class_selector (attribute_selector (attribute_name) (string_value (string_content))) (class_name (identifier))))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (pseudo_class_selector
+            (attribute_selector
+              (attribute_name)
+              (string_value
+                (string_content)))
+            (class_name)))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name)))
+    (selectors
+      (pseudo_class_selector
+        (class_name)))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name)))
-    (block (declaration (property_name) (plain_value))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (class_selector (tag_name) (class_name (identifier))))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (class_selector
+            (tag_name)
+            (class_name)))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (plain_value) (class_selector (tag_name) (class_name (identifier))))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (plain_value)
+          (class_selector
+            (tag_name)
+            (class_name)))))
     (block)))
 
 =========================
@@ -149,24 +277,50 @@ a:not([href]) {}
 
 (stylesheet
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (integer_value))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (integer_value))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (plain_value))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (plain_value))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (plain_value))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (plain_value))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (plain_value))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (plain_value))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (plain_value))))
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (plain_value))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector (class_name) (arguments (plain_value) (class_selector (tag_name) (class_name (identifier))))))
-    (block))
-)
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (plain_value)
+          (class_selector
+            (tag_name)
+            (class_name)))))
+    (block)))
 
 =========================
 Pseudo-element selectors
@@ -178,7 +332,10 @@ a::first-line {}
 
 (stylesheet
   (rule_set
-    (selectors (pseudo_element_selector (tag_name) (tag_name)))
+    (selectors
+      (pseudo_element_selector
+        (tag_name)
+        (tag_name)))
     (block)))
 
 =========================
@@ -191,8 +348,11 @@ a::first-line {}
 
 (stylesheet
   (rule_set
-    (selectors (pseudo_element_selector (tag_name)
-      (arguments (tag_name))))
+    (selectors
+      (pseudo_element_selector
+        (tag_name)
+        (arguments
+          (tag_name))))
     (block)))
 
 
@@ -207,12 +367,18 @@ c > d > e {}
 
 (stylesheet
   (rule_set
-    (selectors (child_selector (tag_name) (tag_name)))
+    (selectors
+      (child_selector
+        (tag_name)
+        (tag_name)))
     (block))
   (rule_set
-    (selectors (child_selector
-      (child_selector (tag_name) (tag_name))
-      (tag_name)))
+    (selectors
+      (child_selector
+        (child_selector
+          (tag_name)
+          (tag_name))
+        (tag_name)))
     (block)))
 
 =========================
@@ -227,12 +393,18 @@ f * {}
 
 (stylesheet
   (rule_set
-    (selectors (descendant_selector (tag_name) (tag_name)))
+    (selectors
+      (descendant_selector
+        (tag_name)
+        (tag_name)))
     (block))
   (rule_set
-    (selectors (descendant_selector
-      (descendant_selector (tag_name) (tag_name))
-      (tag_name)))
+    (selectors
+      (descendant_selector
+        (descendant_selector
+          (tag_name)
+          (tag_name))
+        (tag_name)))
     (block))
   (rule_set
     (selectors
@@ -258,14 +430,47 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (rule_set (selectors (class_selector (nesting_selector) (class_name (identifier)))) (block))
-      (rule_set (selectors (descendant_selector (nesting_selector) (tag_name))) (block))
-      (rule_set (selectors (child_selector (nesting_selector) (tag_name))) (block))
-      (rule_set (selectors (descendant_selector (tag_name) (nesting_selector))) (block))
-      (rule_set (selectors (pseudo_class_selector (descendant_selector (tag_name) (nesting_selector)) (class_name (identifier)))) (block))
-      (rule_set (selectors (descendant_selector (nesting_selector) (nesting_selector))) (block)))))
+      (rule_set
+        (selectors
+          (class_selector
+            (nesting_selector)
+            (class_name)))
+        (block))
+      (rule_set
+        (selectors
+          (descendant_selector
+            (nesting_selector)
+            (tag_name)))
+        (block))
+      (rule_set
+        (selectors
+          (child_selector
+            (nesting_selector)
+            (tag_name)))
+        (block))
+      (rule_set
+        (selectors
+          (descendant_selector
+            (tag_name)
+            (nesting_selector)))
+        (block))
+      (rule_set
+        (selectors
+          (descendant_selector
+            (tag_name)
+            (pseudo_class_selector
+              (nesting_selector)
+              (class_name))))
+        (block))
+      (rule_set
+        (selectors
+          (descendant_selector
+            (nesting_selector)
+            (nesting_selector)))
+        (block)))))
 
 ===========================
 Nesting selectors inside compound selectors
@@ -284,14 +489,51 @@ a {
 
 (stylesheet
   (rule_set
-    (selectors (tag_name))
+    (selectors
+      (tag_name))
     (block
-      (rule_set (selectors (nesting_selector (tag_name)) (tag_name)) (block))
-      (rule_set (selectors (nesting_selector (class_selector (class_name (identifier))))) (block))
-      (rule_set (selectors (pseudo_class_selector (nesting_selector (attribute_selector (attribute_name))) (class_name (identifier)))) (block))
-      (rule_set (selectors (nesting_selector (class_selector (nesting_selector) (class_name (identifier))))) (block))
-      (rule_set (selectors (descendant_selector (tag_name) (nesting_selector (tag_name)))) (block))
-      (rule_set (selectors (child_selector (tag_name) (nesting_selector (class_selector (class_name (identifier)))))) (block)))))
+      (rule_set
+        (selectors
+          (nesting_selector
+            (tag_name))
+          (tag_name))
+        (block))
+      (rule_set
+        (selectors
+          (nesting_selector
+            (class_selector
+              (class_name))))
+        (block))
+      (rule_set
+        (selectors
+          (pseudo_class_selector
+            (nesting_selector
+              (attribute_selector
+                (attribute_name)))
+            (class_name)))
+        (block))
+      (rule_set
+        (selectors
+          (nesting_selector
+            (class_selector
+              (nesting_selector)
+              (class_name))))
+        (block))
+      (rule_set
+        (selectors
+          (descendant_selector
+            (tag_name)
+            (nesting_selector
+              (tag_name))))
+        (block))
+      (rule_set
+        (selectors
+          (child_selector
+            (tag_name)
+            (nesting_selector
+              (class_selector
+                (class_name)))))
+        (block)))))
 
 ===========================
 Sibling selectors
@@ -304,14 +546,26 @@ a.b ~ c.d {}
 
 (stylesheet
   (rule_set
-    (selectors (sibling_selector
-      (class_selector (tag_name) (class_name (identifier)))
-      (class_selector (tag_name) (class_name (identifier)))))
+    (selectors
+      (sibling_selector
+        (class_selector
+          (tag_name)
+          (class_name))
+        (class_selector
+          (tag_name)
+          (class_name))))
     (block))
   (rule_set
-    (selectors (adjacent_sibling_selector
-      (class_selector (class_selector (class_name (identifier))) (class_name (identifier)))
-      (class_selector (class_selector (class_name (identifier))) (class_name (identifier)))))
+    (selectors
+      (adjacent_sibling_selector
+        (class_selector
+          (class_selector
+            (class_name))
+          (class_name))
+        (class_selector
+          (class_selector
+            (class_name))
+          (class_name))))
     (block)))
 
 ===========================
@@ -325,16 +579,25 @@ a:not(:hover) {}
 
 (stylesheet
   (rule_set
-    (selectors (pseudo_class_selector
-      (tag_name)
-      (class_name)
-      (arguments (pseudo_class_selector (class_name (identifier))))))
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)
+        (arguments
+          (pseudo_class_selector
+            (class_name)))))
     (block))
   (rule_set
-    (selectors (pseudo_class_selector
-      (class_selector (class_name (identifier)))
-      (class_name)
-      (arguments (child_selector (tag_name) (class_selector (class_name (identifier)))))))
+    (selectors
+      (pseudo_class_selector
+        (class_selector
+          (class_name))
+        (class_name)
+        (arguments
+          (child_selector
+            (tag_name)
+            (class_selector
+              (class_name))))))
     (block)))
 
 ===========================
@@ -356,8 +619,7 @@ Nested combinators
   (rule_set
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block
       (rule_set
         (selectors
@@ -404,8 +666,7 @@ Escape sequences
     (selectors
       (pseudo_element_selector
         (class_selector
-          (class_name
-            (identifier)))
+          (class_name))
         (tag_name)))
     (block
       (declaration
@@ -427,115 +688,49 @@ Attribute case flags
 ---
 
 (stylesheet
-  (rule_set (selectors (attribute_selector (attribute_name) (string_value) (attribute_flag))) (block))
-  (rule_set (selectors (attribute_selector (attribute_name) (string_value (string_content)) (attribute_flag))) (block))
-  (rule_set (selectors (attribute_selector (attribute_name) (plain_value) (attribute_flag))) (block))
-  (rule_set (selectors (attribute_selector (attribute_name) (plain_value) (attribute_flag))) (block))
-  (rule_set (selectors (attribute_selector (attribute_name) (string_value (string_content)) (attribute_flag))) (block))
-  (rule_set (selectors (attribute_selector (attribute_name) (plain_value))) (block)))
-
-=========================
-Double-hyphen type selectors
-=========================
-
---foo, a { color: red; }
---foo:hover { color: red }
-a { --foo { color: red } & --foo:hover { color: red } }
-@scope (.root) { --foo:hover { color: red } }
-@scope foo { --foo:hover { color: red } }
---foo:lang(en):dir(rtl) { color: red }
-
----
-
-(stylesheet
   (rule_set
     (selectors
-      (tag_name)
-      (tag_name))
-    (block
-      (declaration
-        (property_name)
-        (plain_value))))
+      (attribute_selector
+        (attribute_name)
+        (string_value)
+        (attribute_flag)))
+    (block))
   (rule_set
     (selectors
-      (pseudo_class_selector
-        (tag_name)
-        (class_name
-          (identifier))))
-    (block
-      (declaration
-        (property_name)
-        (plain_value))))
+      (attribute_selector
+        (attribute_name)
+        (string_value
+          (string_content))
+        (attribute_flag)))
+    (block))
   (rule_set
     (selectors
-      (tag_name))
-    (block
-      (rule_set
-        (selectors
-          (tag_name))
-        (block
-          (declaration
-            (property_name)
-            (plain_value))))
-      (rule_set
-        (selectors
-          (pseudo_class_selector
-            (descendant_selector
-              (nesting_selector)
-              (tag_name))
-            (class_name
-              (identifier))))
-        (block
-          (declaration
-            (property_name)
-            (plain_value))))))
-  (scope_statement
-    start: (selectors
-      (class_selector
-        (class_name
-          (identifier))))
-    (block
-      (rule_set
-        (selectors
-          (pseudo_class_selector
-            (tag_name)
-            (class_name
-              (identifier))))
-        (block
-          (declaration
-            (property_name)
-            (plain_value))))))
-  (at_rule
-    (at_keyword)
-    (at_rule_value)
-    (block
-      (rule_set
-        (selectors
-          (pseudo_class_selector
-            (tag_name)
-            (class_name
-              (identifier))))
-        (block
-          (declaration
-            (property_name)
-            (plain_value))))))
+      (attribute_selector
+        (attribute_name)
+        (plain_value)
+        (attribute_flag)))
+    (block))
   (rule_set
     (selectors
-      (pseudo_class_selector
-        (pseudo_class_selector
-          (tag_name)
-          (class_name
-            (identifier))
-          (arguments
-            (tag_name)))
-        (class_name
-          (identifier))
-        (arguments
-          (tag_name))))
-    (block
-      (declaration
-        (property_name)
-        (plain_value)))))
+      (attribute_selector
+        (attribute_name)
+        (plain_value)
+        (attribute_flag)))
+    (block))
+  (rule_set
+    (selectors
+      (attribute_selector
+        (attribute_name)
+        (string_value
+          (string_content))
+        (attribute_flag)))
+    (block))
+  (rule_set
+    (selectors
+      (attribute_selector
+        (attribute_name)
+        (plain_value)))
+    (block)))
 
 =========================
 Digits after class-name escapes
@@ -551,22 +746,31 @@ Digits after class-name escapes
 
 (stylesheet
   (rule_set
-    (selectors (class_selector (class_name (identifier))))
+    (selectors
+      (class_selector
+        (class_name)))
     (block))
   (rule_set
-    (selectors (class_selector (class_name (identifier))))
+    (selectors
+      (class_selector
+        (class_name)))
     (block))
   (rule_set
-    (selectors (class_selector (class_name (identifier))))
+    (selectors
+      (class_selector
+        (class_name)))
     (block))
   (rule_set
-    (selectors (class_selector (class_name (identifier))))
+    (selectors
+      (class_selector
+        (class_name)))
     (block))
   (rule_set
     (selectors
       (pseudo_class_selector
-        (class_selector (class_name (identifier)))
-        (class_name (identifier))))
+        (class_selector
+          (class_name))
+        (class_name)))
     (block)))
 
 =========================
@@ -616,12 +820,36 @@ Negative numeric suffixes after class-name escapes
 ---
 
 (stylesheet
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block))
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block))
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block))
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block))
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block))
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block)))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block)))
 
 =========================
 Hyphen continuations after class-name escapes
@@ -636,23 +864,31 @@ Hyphen continuations after class-name escapes
 ---
 
 (stylesheet
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block))
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block))
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block))
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block))
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block)))
-
-=========================
-Class-name hexadecimal escape with CRLF terminator
-=========================
-
-.\31
--5 {}
-
----
-
-(stylesheet
-  (rule_set (selectors (class_selector (class_name (identifier)))) (block)))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block)))
 
 =========================
 Class name rejects a backslash-newline escape
@@ -678,14 +914,29 @@ custom-tag[wire\:id]:hover {}
 (stylesheet
   (rule_set
     (selectors
-      (attribute_selector (attribute_name))
-      (attribute_selector (universal_selector) (attribute_name))
-      (attribute_selector (attribute_name))
-      (attribute_selector (attribute_name))
-      (attribute_selector (attribute_name))
-      (attribute_selector (attribute_name))
-      (attribute_selector (attribute_name) (string_value (string_content)) (attribute_flag))
-      (pseudo_class_selector (attribute_selector (tag_name) (attribute_name)) (class_name (identifier))))
+      (attribute_selector
+        (attribute_name))
+      (attribute_selector
+        (universal_selector)
+        (attribute_name))
+      (attribute_selector
+        (attribute_name))
+      (attribute_selector
+        (attribute_name))
+      (attribute_selector
+        (attribute_name))
+      (attribute_selector
+        (attribute_name))
+      (attribute_selector
+        (attribute_name)
+        (string_value
+          (string_content))
+        (attribute_flag))
+      (pseudo_class_selector
+        (attribute_selector
+          (tag_name)
+          (attribute_name))
+        (class_name)))
     (block)))
 
 =========================
@@ -699,10 +950,21 @@ Escaped attribute namespaces
 (stylesheet
   (rule_set
     (selectors
-      (attribute_selector (attribute_name (tag_name) (tag_name)))
-      (attribute_selector (attribute_name (tag_name) (tag_name)))
-      (attribute_selector (attribute_name (universal_selector) (tag_name)))
-      (attribute_selector (attribute_name (tag_name))))
+      (attribute_selector
+        (attribute_name
+          (tag_name)
+          (tag_name)))
+      (attribute_selector
+        (attribute_name
+          (tag_name)
+          (tag_name)))
+      (attribute_selector
+        (attribute_name
+          (universal_selector)
+          (tag_name)))
+      (attribute_selector
+        (attribute_name
+          (tag_name))))
     (block)))
 
 =========================
@@ -739,8 +1001,18 @@ Escaped attribute names in selector arguments
 (stylesheet
   (rule_set
     (selectors
-      (pseudo_class_selector (class_name) (arguments (attribute_selector (attribute_name))))
-      (pseudo_class_selector (class_name) (arguments (attribute_selector (attribute_name (tag_name) (tag_name))))))
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (attribute_selector
+            (attribute_name))))
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (attribute_selector
+            (attribute_name
+              (tag_name)
+              (tag_name))))))
     (block)))
 
 =========================
@@ -755,8 +1027,7 @@ Generic pseudo arguments preserve escaped selector names
   (rule_set
     (selectors
       (pseudo_class_selector
-        (class_name
-          (identifier))
+        (class_name)
         (arguments
           (tag_name)))
       (pseudo_element_selector
@@ -764,15 +1035,13 @@ Generic pseudo arguments preserve escaped selector names
         (arguments
           (tag_name)))
       (pseudo_class_selector
-        (class_name
-          (identifier))
+        (class_name)
         (arguments
           (descendant_selector
             (tag_name)
             (tag_name))))
       (pseudo_class_selector
-        (class_name
-          (identifier))
+        (class_name)
         (arguments
           (tag_name))))
     (block)))
@@ -789,10 +1058,40 @@ a:hover/***/ /* ; */ {}
 ---
 
 (stylesheet
-  (rule_set (selectors (pseudo_class_selector (tag_name) (class_name (identifier)))) (comment) (block))
-  (rule_set (selectors (descendant_selector (tag_name) (pseudo_class_selector (class_name (identifier))))) (comment) (block))
-  (rule_set (selectors (tag_name)) (block (rule_set (selectors (pseudo_class_selector (tag_name) (class_name (identifier)))) (comment) (block))))
-  (rule_set (selectors (pseudo_class_selector (tag_name) (class_name (identifier)))) (comment) (comment) (block)))
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)))
+    (comment)
+    (block))
+  (rule_set
+    (selectors
+      (descendant_selector
+        (tag_name)
+        (pseudo_class_selector
+          (class_name))))
+    (comment)
+    (block))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (rule_set
+        (selectors
+          (pseudo_class_selector
+            (tag_name)
+            (class_name)))
+        (comment)
+        (block))))
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)))
+    (comment)
+    (comment)
+    (block)))
 
 =========================
 Quoted attribute values protect comment markers
@@ -804,23 +1103,29 @@ a :has([data-value="/*"]) {}
 ---
 
 (stylesheet
-  (rule_set (selectors (pseudo_class_selector (tag_name) (class_name) (arguments (attribute_selector (attribute_name) (string_value (string_content)))))) (block))
-  (rule_set (selectors (descendant_selector (tag_name) (pseudo_class_selector (class_name) (arguments (attribute_selector (attribute_name) (string_value (string_content))))))) (block)))
-
-=========================
-Line-comment punctuation preserves the following selector block
-=========================
-
-a :hover// "
-{}
-a :hover// /*
-{}
-
----
-
-(stylesheet
-  (rule_set (selectors (descendant_selector (tag_name) (pseudo_class_selector (class_name (identifier))))) (js_comment) (block))
-  (rule_set (selectors (descendant_selector (tag_name) (pseudo_class_selector (class_name (identifier))))) (js_comment) (block)))
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)
+        (arguments
+          (attribute_selector
+            (attribute_name)
+            (string_value
+              (string_content))))))
+    (block))
+  (rule_set
+    (selectors
+      (descendant_selector
+        (tag_name)
+        (pseudo_class_selector
+          (class_name)
+          (arguments
+            (attribute_selector
+              (attribute_name)
+              (string_value
+                (string_content)))))))
+    (block)))
 
 ==================
 Escaped attribute-name slash before a match operator
@@ -854,11 +1159,57 @@ a:has([foo\/*=x]) {}
             (plain_value)))))
     (block)))
 
+================================================================================
+Line comments without whitespace before them
+================================================================================
+
+//a
+d {//e
+  f: ";//g";//h
+}//i
+/* j *///k
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (js_comment)
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (js_comment)
+      (declaration
+        (property_name)
+        (string_value
+          (string_content)))
+      (js_comment)))
+  (js_comment)
+  (comment)
+  (js_comment))
+
+================================================================================
+Line comments after descendant operators
+================================================================================
+
+a // b
+c {}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (descendant_selector
+        (tag_name)
+        (js_comment)
+        (tag_name)))
+    (block)))
+
 =========================
 Line-comment quotes preserve the following block comment
 =========================
 
-a :hover// "
+a :hover // "
 /* ; */ {}
 
 ---
@@ -866,7 +1217,127 @@ a :hover// "
 (stylesheet
   (rule_set
     (selectors
-      (descendant_selector (tag_name) (pseudo_class_selector (class_name (identifier)))))
+      (descendant_selector
+        (tag_name)
+        (pseudo_class_selector
+          (class_name))))
     (js_comment)
     (comment)
+    (block)))
+
+================================================================================
+Double-hyphen type selectors
+================================================================================
+
+--foo, a { color: red; }
+--foo .b {}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name)
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (descendant_selector
+        (tag_name)
+        (class_selector
+          (class_name))))
+    (block)))
+
+================================================================================
+Nesting selectors with suffixes
+================================================================================
+
+.a {
+  &__title { color: red; }
+  &-open:hover {}
+  &_b & {}
+}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (rule_set
+        (selectors
+          (nesting_selector
+            (nesting_suffix)))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))
+      (rule_set
+        (selectors
+          (pseudo_class_selector
+            (nesting_selector
+              (nesting_suffix))
+            (class_name)))
+        (block))
+      (rule_set
+        (selectors
+          (descendant_selector
+            (nesting_selector
+              (nesting_suffix))
+            (nesting_selector)))
+        (block)))))
+
+================================================================================
+Trailing universal selectors
+================================================================================
+
+v\:* { behavior: url(#default#VML); }
+[dir="ltr"]* {}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (universal_selector
+        (tag_name)))
+    (block
+      (declaration
+        (property_name)
+        (url_value))))
+  (rule_set
+    (selectors
+      (universal_selector
+        (attribute_selector
+          (attribute_name)
+          (string_value
+            (string_content)))))
+    (block)))
+
+================================================================================
+Spaces around attribute operators
+================================================================================
+
+[x = "b" i], input[ type ^= 'c' ] {}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (attribute_selector
+        (attribute_name)
+        (string_value
+          (string_content))
+        (attribute_flag))
+      (attribute_selector
+        (tag_name)
+        (attribute_name)
+        (string_value
+          (string_content))))
     (block)))

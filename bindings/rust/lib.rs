@@ -43,12 +43,12 @@ mod tests {
     #[test]
     fn parses_stylesheets_and_inline_declarations() {
         let mut parser = tree_sitter::Parser::new();
-        for (language, kind) in [
-            (super::LANGUAGE, "rule_set"),
-            (super::LANGUAGE_INLINE, "declaration"),
+        for (language, source, kind) in [
+            (super::LANGUAGE, "a:hover {}", "rule_set"),
+            (super::LANGUAGE_INLINE, "color: red", "declaration"),
         ] {
             parser.set_language(&language.into()).unwrap();
-            let tree = parser.parse("--x:hover {}").unwrap();
+            let tree = parser.parse(source).unwrap();
             let root = tree.root_node();
             assert!(!root.has_error());
             assert_eq!(root.named_child(0).unwrap().kind(), kind);

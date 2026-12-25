@@ -74,6 +74,20 @@ clone doit https://github.com/HEIGE-PCloud/DoIt d0c315c2faee01178947ffece4ec51e8
   /assets/css/tailwind.css # MIT
 clone sveltesamples https://github.com/Jaxelr/SvelteSamples bed6e099e25eaf47135eb592715e1d2b8313bfe9 \
   /svelte-tailwind-storybook/public/tailwind.css # MIT
+clone opencode https://github.com/anomalyco/opencode eeb0de15dc8201e7d43f8e9f853e6ca01969d718 \
+  /packages/ui/src/styles/ # MIT
+clone phanpy https://github.com/cheeaun/phanpy 288e044e10dfb555f9ae457cd11e5915fea1a1c2 \
+  '/src/**/*.css' # MIT
+clone pixelpusher https://github.com/automerge/pixelpusher e03d9f0a2703f1f8e60b676c5bbf2381b9f4220e \
+  /src/css/components/ # MIT
+clone wwwsqldesigner https://github.com/ondras/wwwsqldesigner 55d63afa35f84b4d17ab22dbd430534682ac53e3 \
+  /styles/ie6.css # BSD-3-Clause
+clone time-to-leave https://github.com/TTLApp/time-to-leave 0bdbc15fbe7d6986d558ac54548c56ce4fcd9bf0 \
+  /css/styles.css # GPL-3.0
+clone mqantserver https://github.com/liangdas/mqantserver ce26905143af7f25b29efbdf729955d813ab7a94 \
+  /bin/chat/style.css # Apache-2.0
+clone nemo https://github.com/linuxmint/nemo 4aea5878ddc2ce4ce0e086980f080b14ed6f1111 \
+  /gresources/nemo-style-application.css # GPL-2.0
 
 files=$(mktemp)
 output=$(mktemp)

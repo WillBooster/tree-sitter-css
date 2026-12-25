@@ -24,8 +24,7 @@ a { b \61 .active { color: green; } }
     (selectors
       (descendant_selector
         (class_selector
-          (class_name
-            (identifier)))
+          (class_name))
         (tag_name)))
     (block
       (declaration
@@ -41,8 +40,7 @@ a { b \61 .active { color: green; } }
             (tag_name)
             (class_selector
               (tag_name)
-              (class_name
-                (identifier)))))
+              (class_name))))
         (block
           (declaration
             (property_name)
@@ -62,6 +60,5 @@ a { b \61 .active { color: green; } }
   (rule_set
     (selectors
       (class_selector
-        (class_name
-          (identifier))))
+        (class_name)))
     (block)))

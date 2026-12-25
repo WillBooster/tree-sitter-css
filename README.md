@@ -14,38 +14,31 @@ to its authors and contributors. This is not an official release of that project
 
 This fork is based on upstream's version 0.23.2 grammar and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's own ABI
-number (`0x57420015`) and is generated and tested with that fork's 53.0.2 release. Upstream's tree-sitter runtime and WillBooster runtimes prior to 33.4.0 reject the ABI, and newer fork runtimes with a different minimum grammar ABI require a regenerated grammar. This grammar accepts keyframe selectors with fractional percentages or comma-separated lists, which upstream 0.23.2
-rejects. Attribute selectors accept the case-insensitive `i`/`I` and case-sensitive `s`/`S` flags.
-Imports expose optional layer assignment and support conditions before media queries.
-A media condition may be a function, as CSS's general-enclosed syntax allows, so Tailwind CSS import options such as `@import "tailwindcss" source(none);` appear as `call_expression` nodes. An import may also list such options side by side, as in `@import "tailwindcss" prefix(tw) source(none) important;` or `@import "tailwindcss" important source(none);`.
-`@layer` statements expose their names as `layer_name` nodes, as imports do; a prelude that is not a list of layer names, such as `@layer initial;`, stays a generic `at_rule`.
-Declarations accept CSS whitespace between `!` and `important` and ASCII case variants of that keyword.
-Scope statements expose independently optional start and end selector fields.
-Custom properties accept empty and comment-only values, including important declarations.
-Choose the declaration-list grammar for inputs such as HTML style attribute values. It is available as the `tree-sitter-css_inline.wasm` language file and through the Rust crate's `LANGUAGE_INLINE` constant. In rule lists (the top level and the blocks of group rules such as `@media` that sit in a rule list, at any depth), the stylesheet grammar gives selectors precedence where the same source is also a selector, so `--x:hover {}` is a rule there; inside a style rule's block and the group rules nested in it, as in `a { --x:hover {} }` or `a { @media all { --x:hover {} } }`, the same source is a custom property declaration.
+number (`0x57420015`) and is generated and tested with that fork's 53.0.2 release. Upstream's tree-sitter runtime and WillBooster runtimes prior to 33.4.0 reject the ABI, and newer fork runtimes with a different minimum grammar ABI require a regenerated grammar.
 
-Braced components directly inside a custom property declaration appear as `block_value` nodes. Braces inside brackets, parentheses, or function arguments appear as `at_rule_braced` nodes.
-Escaped function values remain complete in arithmetic and nested parentheses.
-Class names accept digit- or hyphen-starting continuations after escape sequences.
-Nesting selectors may follow descendant combinators, as in `b &`.
-A nesting selector may also follow other simple selectors of its compound selector, as in `input&` or `.a&`; the `nesting_selector` node then contains the selector it follows.
-Media types accept CSS escapes, as in the legacy Internet Explorer hacks `@media \0screen` and `@media \0screen\,screen\9`.
-A comment before an explicit combinator keeps both operands, as in `b /* c */ > d`.
-Attribute names accept CSS escape sequences, including namespace prefixes and local names.
-Values accept angle-bracket type names such as `attr(size type(<number>), 0)`, including `+` and `#` list multipliers.
-Declaration property names accept CSS escape sequences, including custom-property names (`\63 olor`, `co\6c or`, `--\63 olor`).
-A declaration requires a colon after its property name; a missing colon produces an error.
-Generic pseudo arguments keep compound and namespaced selectors, as in `:matches(a.b:hover)` and `:foo(svg|a)`.
-Legacy star-prefixed declaration names, such as `*display`, remain single property names.
-Blocks, inline declaration lists, and stylesheets accept empty semicolon statements, including between top-level rules.
-The HTML comment markers `<!--` and `-->` are skipped like comments wherever a comment is allowed and are absent from the tree; CSS ignores them only between top-level statements, so inside selectors, preludes and values this parser also hides markers that CSS would keep as invalid tokens.
-A stylesheet may end with a declaration without a trailing semicolon, as in inline style content such as `color: red`.
-Incomplete input can produce an `ERROR` root instead of `stylesheet`, including a single block with an
-unterminated string (`a { content: "x`) and nested unclosed blocks. Consumers must handle
-error roots during editing; recovery structure is not guaranteed for arbitrary incomplete input.
-Braces and semicolons inside comments do not change whether a construct is a declaration or a selector.
-A NUL character inside a token such as a string or a comment is part of that token, where upstream's lexer
-reports an error.
+The grammar and its scanner were rewritten for this fork, so the trees differ from upstream's.
+
+### Tree
+
+- A semicolon separates statements and belongs to none of them: a `declaration` or `import_statement` node ends before
+  it. Blocks and stylesheets accept empty statements, and a stylesheet may consist of declarations such as `color: red`.
+- A custom property accepts an empty value and `{}` blocks, which appear as `block_value` nodes. A name that starts with
+  `--` and precedes a colon always starts a declaration, as CSS Syntax specifies, so `--x:hover {}` is no rule.
+- `*` and `/` bind more tightly than `+` and `-` in `binary_expression` nodes.
+- `@charset`, `@container`, `@import`, `@keyframes` (also with a vendor prefix), `@layer`, `@media`, `@namespace`,
+  `@scope`, and `@supports` have nodes of their own; every other at-rule is an `at_rule` whose prelude consists of
+  generic components.
+- Tailwind CSS import options such as `@import "tailwindcss" prefix(tw) source(none);` appear as `call_expression` nodes,
+  and the property of `--color-*: initial` is a `property_name`.
+- `nesting_selector` contains the selector before `&`, as in `input&`, and the suffix that PostCSS plugins append to the
+  parent selector, as in `&__title`.
+- Legacy names with a star, such as `*display`, are single property names.
+- `//` starts a `js_comment` at the start of the input and after whitespace, `;`, `{`, `}`, or another comment; elsewhere
+  it belongs to a value, as in `http://example.com` or `a,//example.com`.
+- `<!--` and `-->` are skipped wherever a comment is allowed and are absent from the tree.
+
+Choose the declaration-list grammar for inputs such as HTML style attribute values. It is available as the
+`tree-sitter-css_inline.wasm` language file and through the Rust crate's `LANGUAGE_INLINE` constant.
 
 ## Support Scope
 
@@ -55,9 +48,9 @@ files contains is out of scope and may yield `ERROR` or `MISSING` nodes or an in
 an issue that cites open-source code using it (repository, commit, path, and line). Any input parses without crashing or
 failing to terminate. Invalid input may parse without `ERROR` or `MISSING` nodes. No queries (highlights, locals,
 injections, tags) are shipped. Node types, field names, and the trees that error recovery produces may change; such
-changes are released as new major versions. Unquoted URL values in declarations accept CSS escapes in both the function
-name and the address. Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, `odd`, and
-the names of `@keyframes`, `@container`, `@layer`, and `@scope`, are recognized only when spelled without CSS escapes;
+changes are released as new major versions. Unquoted URL values accept CSS escapes in the address, but
+not in the function name `url`. Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, and
+the names of the at-rules that have nodes of their own, are recognized only when spelled without CSS escapes;
 an escaped spelling such as `\61nd` may produce an error. Escapes in identifiers, selectors, strings, and other values
 are supported.
 
@@ -165,9 +158,10 @@ and the release build regenerate the parsers before compiling them.
   parse exactly as listed in `script/known-failures.txt`. The first run clones the repositories. The example repositories are pinned to commits in
   `script/parse-examples`. After a grammar change or a moved pin alters that list, `script/parse-examples` rewrites it;
   review its diff before committing;
-- recovery checks (`test/unit/recovery.test.ts`) for empty declaration values and complete declarations inside unclosed blocks;
-- performance checks (`test/unit/performance.test.ts`) for linear recovery on independent invalid-value lines and
-  repeated invalid values inside one block, including punctuation inside closed comments. These load the Wasm build through @willbooster/web-tree-sitter;
+- recovery checks (`test/unit/recovery.test.ts`) for declarations inside unclosed blocks and rules after a missing
+  semicolon;
+- performance checks (`test/unit/performance.test.ts`) that CPU time and input reads grow linearly. These load the Wasm
+  builds through @willbooster/web-tree-sitter;
 - a check (`test/unit/runtimeVersion.test.ts`) that `@willbooster/web-tree-sitter` in `package.json` and
   `willbooster-tree-sitter` in `Cargo.lock` are the same version, since the Wasm tests run on the former and the Rust
   tests, the fuzzer, and the CLI on the latter;
