@@ -20,10 +20,10 @@ module.exports = grammar({
   word: $ => $.identifier,
 
   extras: $ => [
-    /\s/,
+    /[\s\u00A0]/,
     $.comment,
     $.js_comment,
-    token(choice('<!--', '-->')),
+    $._html_comment_marker,
   ],
 
   externals: $ => [
@@ -37,17 +37,6 @@ module.exports = grammar({
   inline: $ => [
     $._block_statement,
     $._statement,
-  ],
-
-  conflicts: $ => [
-    [$.function_query, $.arguments],
-    [$.ratio_value, $._operand],
-    [$.function_query, $._operand],
-    [$._range_operand, $._operand],
-    [$.feature_name, $._operand],
-    [$._query_name, $._operand],
-    [$._query_name, $.feature_name, $._operand],
-    [$._query_name, $.feature_name],
   ],
 
   rules: {
@@ -92,7 +81,7 @@ module.exports = grammar({
     import_supports: $ => seq(
       alias(keyword('supports'), 'supports'),
       token.immediate('('),
-      choice($._feature, $._query),
+      $._condition,
       ')',
     ),
 
@@ -185,47 +174,45 @@ module.exports = grammar({
     // Queries
 
     _query: $ => choice(
-      alias($._query_name, $.keyword_query),
+      alias($.identifier, $.keyword_query),
       $.feature_query,
+      $.range_query,
       $.selector_query,
-      $.function_query,
+      $.style_query,
+      $.call_expression,
       $.parenthesized_query,
       $.unary_query,
       $.binary_query,
     ),
 
-    _query_name: $ => $.identifier,
+    _condition: $ => choice($._feature, $._range, $._query),
 
     feature_query: $ => seq('(', $._feature, ')'),
 
-    _feature: $ => choice(
-      seq($.feature_name, ':', repeat($._value)),
-      $.range_query,
+    _feature: $ => seq(alias($.identifier, $.feature_name), ':', repeat($._value), optional($.important)),
+
+    range_query: $ => seq('(', $._range, ')'),
+
+    _range: $ => seq($._range_operand, comparison, $._range_operand, optional(seq(comparison, $._range_operand))),
+
+    _range_operand: $ => choice(
+      alias($.identifier, $.feature_name),
+      $.integer_value,
+      $.float_value,
+      $.ratio_value,
+      $.call_expression,
     ),
-
-    feature_name: $ => $.identifier,
-
-    range_query: $ => seq($._range_operand, comparison, $._range_operand, optional(seq(comparison, $._range_operand))),
-
-    _range_operand: $ => choice($.feature_name, $.integer_value, $.float_value, $.ratio_value, $.call_expression),
 
     ratio_value: $ => seq(choice($.integer_value, $.float_value), '/', choice($.integer_value, $.float_value)),
 
     parenthesized_query: $ => seq('(', $._query, ')'),
 
-    function_query: $ => seq(
-      alias($.identifier, $.function_name),
-      token.immediate('('),
-      optional(choice($._feature, $._query, $.string_value)),
-      ')',
-    ),
+    style_query: $ => seq(alias(keyword('style'), 'style'), token.immediate('('), $._condition, ')'),
 
     selector_query: $ => seq(alias(keyword('selector'), 'selector'), token.immediate('('), $._selector, ')'),
 
-    unary_query: $ => prec(2, seq(
-      choice(alias(keyword('not'), 'not'), alias(keyword('only'), 'only')),
-      $._query,
-    )),
+    // `not` and `only` apply to the whole media query `not screen and (color)`.
+    unary_query: $ => seq(choice(alias(keyword('not'), 'not'), alias(keyword('only'), 'only')), $._query),
 
     binary_query: $ => prec.left(1, seq(
       $._query,
@@ -255,13 +242,15 @@ module.exports = grammar({
       $.adjacent_sibling_selector,
     ),
 
-    universal_selector: _ => '*',
+    // Rules for old Internet Explorer end a compound selector with `*`, as in `v\\:*`.
+    universal_selector: $ => prec(1, seq(optional($._selector), '*')),
 
-    nesting_selector: $ => prec(1, seq(optional($._selector), '&')),
+    // PostCSS plugins append a suffix to the parent selector, as in `&__title` and `&-open`.
+    nesting_selector: $ => prec(1, seq(optional($._selector), '&', optional($.nesting_suffix))),
 
-    class_selector: $ => prec(1, seq(optional($._selector), '.', $.class_name)),
+    nesting_suffix: _ => token.immediate(repeat1(nameCharacter)),
 
-    class_name: $ => $.identifier,
+    class_selector: $ => prec(1, seq(optional($._selector), '.', alias($.identifier, $.class_name))),
 
     id_selector: $ => prec(1, seq(optional($._selector), alias($.hash_value, $.id_name))),
 
@@ -272,18 +261,16 @@ module.exports = grammar({
       optional(seq(
         choice('=', '~=', '^=', '|=', '*=', '$='),
         choice($.string_value, $.integer_value, $.float_value, alias($.identifier, $.plain_value)),
-        optional($.attribute_flag),
+        optional(alias($.identifier, $.attribute_flag)),
       )),
       ']',
     )),
-
-    attribute_flag: $ => $.identifier,
 
     pseudo_class_selector: $ => prec(1, seq(
       optional($._selector),
       ':',
       choice(
-        seq($.class_name, optional(alias($.pseudo_arguments, $.arguments))),
+        seq(alias($.identifier, $.class_name), optional(alias($.pseudo_arguments, $.arguments))),
         seq(
           alias(choice(...['child', 'last-child', 'of-type', 'last-of-type'].map(name => keyword(`nth-${name}`))), $.class_name),
           alias($.nth_arguments, $.arguments),
@@ -313,11 +300,11 @@ module.exports = grammar({
 
     nth_expression: _ => token(prec(1, /[+-]?\d*n(\s*[+-]\s*\d+)?/i)),
 
-    namespace_selector: $ => prec(1, seq(
-      optional($._selector),
+    namespace_selector: $ => seq(
+      optional(choice(alias($.identifier, $.tag_name), alias('*', $.universal_selector))),
       '|',
-      choice(alias($.identifier, $.tag_name), $.universal_selector),
-    )),
+      choice(alias($.identifier, $.tag_name), alias('*', $.universal_selector)),
+    ),
 
     descendant_selector: $ => prec.left(seq($._selector, $._descendant_operator, $._selector)),
     child_selector: $ => combinatorSelector($, '>'),
@@ -342,7 +329,7 @@ module.exports = grammar({
       $.binary_expression,
       prec(-1, alias(choice(
         '/', '+', '-', '*', '<', '>', '=', ':', '.', '|', '&', '~', '^', '$', '%', '?', '#', '@', '`', '\\',
-      ), $.delimiter)),
+      ), $.plain_value)),
     ),
 
     _operand: $ => choice(
@@ -359,12 +346,15 @@ module.exports = grammar({
       $.grid_value,
     ),
 
-    // An operator without a right operand, as in `--x: a *`, stays in the expression, so that one token decides.
-    binary_expression: $ => prec.right(1, seq(
-      choice($._operand, $.binary_expression),
-      choice('+', '-', '*', '/'),
-      optional($._operand),
-    )),
+    binary_expression: $ => {
+      const operand = choice($._operand, $.binary_expression);
+      // Without a right operand, the operator ends a custom property value, as in `--x: a *`.
+      const expression = (precedence, operator) => choice(
+        prec.left(precedence, seq(operand, operator, operand)),
+        prec.right(precedence, seq(operand, operator)),
+      );
+      return choice(expression(2, choice('+', '-')), expression(3, choice('*', '/')));
+    },
 
     parenthesized_value: $ => seq('(', nestedValues($), ')'),
 
@@ -389,16 +379,16 @@ module.exports = grammar({
 
     float_value: $ => seq(token(/[+-]?\d*(\.\d+([eE][+-]?\d+)?|[eE][+-]?\d+)/), optional($.unit)),
 
-    unit: _ => token.immediate(/[a-zA-Z]+|%/),
+    unit: _ => token.immediate(prec(1, /[a-zA-Z]+|%/)),
 
     url_value: _ => token(seq(/url\(\s*/i, repeat(choice(/[^\s"'()\\]/, escape)), /\s*\)/)),
 
     identifier: _ => token(seq(choice('--', seq(optional('-'), nameStart)), repeat(nameCharacter))),
 
-    plain_value: _ => token(prec(-1, seq(
-      /[-_]*[a-zA-Z]/,
-      repeat(choice(/[^\s"'(),\/:;!\[\]{}\\]/, escape, /\/[^\s"'(),;!\[\]{}\\*]/, /='[^'\r\n\f]*'/)),
-    ))),
+    // A unicode-range such as `U+0025-00FF`, or a group of Tailwind CSS theme variables such as `--color-*`.
+    plain_value: _ => token(choice(/u\+[0-9a-f?]+(-[0-9a-f]+)?/i, seq('--', repeat(nameCharacter), '*'))),
+
+    _html_comment_marker: _ => token(choice('<!--', '-->')),
 
     js_comment: _ => token(prec(-2, /\/\/[^\r\n]*/)),
   },

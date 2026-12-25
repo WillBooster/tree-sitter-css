@@ -5,7 +5,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "adjacent_sibling_selector",
@@ -52,10 +52,6 @@
           "named": true
         },
         {
-          "type": "string_value",
-          "named": true
-        },
-        {
           "type": "tag_name",
           "named": true
         },
@@ -79,15 +75,15 @@
           "named": true
         },
         {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
           "type": "attribute_selector",
           "named": true
         },
         {
           "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "block_value",
           "named": true
         },
         {
@@ -206,10 +202,6 @@
           "named": true
         },
         {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
           "type": "at_rule_value",
           "named": true
         },
@@ -219,6 +211,10 @@
         },
         {
           "type": "string_value",
+          "named": true
+        },
+        {
+          "type": "url_value",
           "named": true
         }
       ]
@@ -249,15 +245,7 @@
           "named": true
         },
         {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
           "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "import_supports_group",
           "named": true
         },
         {
@@ -296,15 +284,7 @@
           "named": true
         },
         {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
           "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "import_supports_group",
           "named": true
         },
         {
@@ -317,11 +297,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "at_rule_delimiter",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "at_rule_parenthesized",
@@ -348,15 +323,7 @@
           "named": true
         },
         {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
           "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "selectors",
           "named": true
         },
         {
@@ -371,16 +338,6 @@
     }
   },
   {
-    "type": "at_rule_url",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "at_rule_value",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "attribute_name",
     "named": true,
     "fields": {},
@@ -388,54 +345,6 @@
       "multiple": true,
       "required": false,
       "types": [
-        {
-          "type": "adjacent_sibling_selector",
-          "named": true
-        },
-        {
-          "type": "attribute_selector",
-          "named": true
-        },
-        {
-          "type": "child_selector",
-          "named": true
-        },
-        {
-          "type": "class_selector",
-          "named": true
-        },
-        {
-          "type": "descendant_selector",
-          "named": true
-        },
-        {
-          "type": "id_selector",
-          "named": true
-        },
-        {
-          "type": "namespace_selector",
-          "named": true
-        },
-        {
-          "type": "nesting_selector",
-          "named": true
-        },
-        {
-          "type": "pseudo_class_selector",
-          "named": true
-        },
-        {
-          "type": "pseudo_element_selector",
-          "named": true
-        },
-        {
-          "type": "sibling_selector",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        },
         {
           "type": "tag_name",
           "named": true
@@ -472,23 +381,11 @@
           "named": true
         },
         {
-          "type": "binary_expression",
-          "named": true
-        },
-        {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "child_selector",
           "named": true
         },
         {
           "type": "class_selector",
-          "named": true
-        },
-        {
-          "type": "color_value",
           "named": true
         },
         {
@@ -500,19 +397,7 @@
           "named": true
         },
         {
-          "type": "grid_value",
-          "named": true
-        },
-        {
-          "type": "hash_value",
-          "named": true
-        },
-        {
           "type": "id_selector",
-          "named": true
-        },
-        {
-          "type": "important",
           "named": true
         },
         {
@@ -525,10 +410,6 @@
         },
         {
           "type": "nesting_selector",
-          "named": true
-        },
-        {
-          "type": "parenthesized_value",
           "named": true
         },
         {
@@ -558,10 +439,6 @@
         {
           "type": "universal_selector",
           "named": true
-        },
-        {
-          "type": "url_value",
-          "named": true
         }
       ]
     }
@@ -572,7 +449,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "binary_expression",
@@ -596,10 +473,6 @@
         },
         {
           "type": "hash_value",
-          "named": true
-        },
-        {
-          "type": "important",
           "named": true
         },
         {
@@ -634,10 +507,6 @@
       "required": true,
       "types": [
         {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
           "type": "binary_query",
           "named": true
         },
@@ -647,10 +516,6 @@
         },
         {
           "type": "feature_query",
-          "named": true
-        },
-        {
-          "type": "general_enclosed_query",
           "named": true
         },
         {
@@ -748,65 +613,11 @@
       "required": false,
       "types": [
         {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
-          "type": "at_rule_bracketed",
-          "named": true
-        },
-        {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        },
-        {
-          "type": "url_value",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "call_expression",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "arguments",
-          "named": true
-        },
-        {
-          "type": "function_name",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "charset_statement",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
           "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "block_value",
           "named": true
         },
         {
@@ -857,12 +668,46 @@
     }
   },
   {
+    "type": "call_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "arguments",
+          "named": true
+        },
+        {
+          "type": "function_name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "charset_statement",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "string_value",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "child_selector",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "adjacent_sibling_selector",
@@ -909,30 +754,11 @@
           "named": true
         },
         {
-          "type": "string_value",
-          "named": true
-        },
-        {
           "type": "tag_name",
           "named": true
         },
         {
           "type": "universal_selector",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "class_name",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "identifier",
           "named": true
         }
       ]
@@ -995,10 +821,6 @@
           "named": true
         },
         {
-          "type": "string_value",
-          "named": true
-        },
-        {
           "type": "tag_name",
           "named": true
         },
@@ -1010,11 +832,6 @@
     }
   },
   {
-    "type": "container_name",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "container_statement",
     "named": true,
     "fields": {},
@@ -1023,15 +840,15 @@
       "required": true,
       "types": [
         {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
           "type": "binary_query",
           "named": true
         },
         {
           "type": "block",
+          "named": true
+        },
+        {
+          "type": "call_expression",
           "named": true
         },
         {
@@ -1043,11 +860,19 @@
           "named": true
         },
         {
-          "type": "general_enclosed_query",
+          "type": "keyword_query",
           "named": true
         },
         {
           "type": "parenthesized_query",
+          "named": true
+        },
+        {
+          "type": "range_query",
+          "named": true
+        },
+        {
+          "type": "selector_query",
           "named": true
         },
         {
@@ -1181,10 +1006,6 @@
           "named": true
         },
         {
-          "type": "string_value",
-          "named": true
-        },
-        {
           "type": "tag_name",
           "named": true
         },
@@ -1196,11 +1017,6 @@
     }
   },
   {
-    "type": "feature_name",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "feature_query",
     "named": true,
     "fields": {},
@@ -1208,30 +1024,6 @@
       "multiple": true,
       "required": true,
       "types": [
-        {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
-          "type": "at_rule_bracketed",
-          "named": true
-        },
-        {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        },
         {
           "type": "binary_expression",
           "named": true
@@ -1303,30 +1095,6 @@
     }
   },
   {
-    "type": "function_name",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "general_enclosed_query",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "grid_value",
     "named": true,
     "fields": {},
@@ -1335,11 +1103,11 @@
       "required": false,
       "types": [
         {
-          "type": "at_rule_braced",
+          "type": "binary_expression",
           "named": true
         },
         {
-          "type": "binary_expression",
+          "type": "block_value",
           "named": true
         },
         {
@@ -1446,10 +1214,6 @@
           "named": true
         },
         {
-          "type": "string_value",
-          "named": true
-        },
-        {
           "type": "tag_name",
           "named": true
         },
@@ -1524,6 +1288,10 @@
           "named": true
         },
         {
+          "type": "style_query",
+          "named": true
+        },
+        {
           "type": "unary_query",
           "named": true
         },
@@ -1540,131 +1308,94 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
-          "type": "at_rule_bracketed",
-          "named": true
-        },
-        {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "import_supports_declaration",
-          "named": true
-        },
-        {
-          "type": "import_supports_group",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "import_supports_declaration",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "at_rule_value",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
       "required": true,
       "types": [
         {
-          "type": "at_rule_braced",
+          "type": "binary_expression",
           "named": true
         },
         {
-          "type": "at_rule_bracketed",
+          "type": "binary_query",
           "named": true
         },
         {
-          "type": "at_rule_delimiter",
+          "type": "call_expression",
           "named": true
         },
         {
-          "type": "at_rule_url",
+          "type": "color_value",
           "named": true
         },
         {
-          "type": "at_rule_value",
+          "type": "feature_name",
           "named": true
         },
         {
-          "type": "import_supports_group",
+          "type": "feature_query",
+          "named": true
+        },
+        {
+          "type": "float_value",
+          "named": true
+        },
+        {
+          "type": "grid_value",
+          "named": true
+        },
+        {
+          "type": "hash_value",
+          "named": true
+        },
+        {
+          "type": "important",
+          "named": true
+        },
+        {
+          "type": "integer_value",
+          "named": true
+        },
+        {
+          "type": "keyword_query",
+          "named": true
+        },
+        {
+          "type": "parenthesized_query",
+          "named": true
+        },
+        {
+          "type": "parenthesized_value",
+          "named": true
+        },
+        {
+          "type": "plain_value",
+          "named": true
+        },
+        {
+          "type": "range_query",
+          "named": true
+        },
+        {
+          "type": "ratio_value",
+          "named": true
+        },
+        {
+          "type": "selector_query",
           "named": true
         },
         {
           "type": "string_value",
           "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "import_supports_group",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
+        },
         {
-          "type": "at_rule_braced",
+          "type": "style_query",
           "named": true
         },
         {
-          "type": "at_rule_bracketed",
+          "type": "unary_query",
           "named": true
         },
         {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "import_supports_declaration",
-          "named": true
-        },
-        {
-          "type": "import_supports_group",
-          "named": true
-        },
-        {
-          "type": "string_value",
+          "type": "url_value",
           "named": true
         }
       ]
@@ -1710,6 +1441,10 @@
           "named": true
         },
         {
+          "type": "timeline_range_name",
+          "named": true
+        },
+        {
           "type": "to",
           "named": true
         }
@@ -1726,6 +1461,25 @@
       "types": [
         {
           "type": "keyframe_block",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "keyframes_name",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "escape_sequence",
+          "named": true
+        },
+        {
+          "type": "string_content",
           "named": true
         }
       ]
@@ -1753,11 +1507,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "keyword_query",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "layer_name",
@@ -1834,6 +1583,10 @@
           "named": true
         },
         {
+          "type": "style_query",
+          "named": true
+        },
+        {
           "type": "unary_query",
           "named": true
         }
@@ -1841,66 +1594,13 @@
     }
   },
   {
-    "type": "namespace_name",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "namespace_selector",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
-        {
-          "type": "adjacent_sibling_selector",
-          "named": true
-        },
-        {
-          "type": "attribute_selector",
-          "named": true
-        },
-        {
-          "type": "child_selector",
-          "named": true
-        },
-        {
-          "type": "class_selector",
-          "named": true
-        },
-        {
-          "type": "descendant_selector",
-          "named": true
-        },
-        {
-          "type": "id_selector",
-          "named": true
-        },
-        {
-          "type": "namespace_selector",
-          "named": true
-        },
-        {
-          "type": "nesting_selector",
-          "named": true
-        },
-        {
-          "type": "pseudo_class_selector",
-          "named": true
-        },
-        {
-          "type": "pseudo_element_selector",
-          "named": true
-        },
-        {
-          "type": "sibling_selector",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        },
         {
           "type": "tag_name",
           "named": true
@@ -1944,7 +1644,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -1980,6 +1680,10 @@
           "named": true
         },
         {
+          "type": "nesting_suffix",
+          "named": true
+        },
+        {
           "type": "pseudo_class_selector",
           "named": true
         },
@@ -1989,10 +1693,6 @@
         },
         {
           "type": "sibling_selector",
-          "named": true
-        },
-        {
-          "type": "string_value",
           "named": true
         },
         {
@@ -2011,33 +1711,9 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
-      "required": false,
+      "multiple": false,
+      "required": true,
       "types": [
-        {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
-          "type": "at_rule_bracketed",
-          "named": true
-        },
-        {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        },
         {
           "type": "binary_query",
           "named": true
@@ -2048,10 +1724,6 @@
         },
         {
           "type": "feature_query",
-          "named": true
-        },
-        {
-          "type": "general_enclosed_query",
           "named": true
         },
         {
@@ -2068,14 +1740,6 @@
         },
         {
           "type": "selector_query",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        },
-        {
-          "type": "style_feature",
           "named": true
         },
         {
@@ -2098,11 +1762,11 @@
       "required": false,
       "types": [
         {
-          "type": "at_rule_braced",
+          "type": "binary_expression",
           "named": true
         },
         {
-          "type": "binary_expression",
+          "type": "block_value",
           "named": true
         },
         {
@@ -2151,16 +1815,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "plain_value",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "property_name",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "pseudo_class_selector",
@@ -2220,10 +1874,6 @@
         },
         {
           "type": "sibling_selector",
-          "named": true
-        },
-        {
-          "type": "string_value",
           "named": true
         },
         {
@@ -2294,10 +1944,6 @@
           "named": true
         },
         {
-          "type": "string_value",
-          "named": true
-        },
-        {
           "type": "tag_name",
           "named": true
         },
@@ -2330,10 +1976,6 @@
         },
         {
           "type": "integer_value",
-          "named": true
-        },
-        {
-          "type": "plain_value",
           "named": true
         },
         {
@@ -2408,7 +2050,7 @@
     },
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "block",
@@ -2467,10 +2109,6 @@
         },
         {
           "type": "sibling_selector",
-          "named": true
-        },
-        {
-          "type": "string_value",
           "named": true
         },
         {
@@ -2537,10 +2175,6 @@
           "named": true
         },
         {
-          "type": "string_value",
-          "named": true
-        },
-        {
           "type": "tag_name",
           "named": true
         },
@@ -2557,7 +2191,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "adjacent_sibling_selector",
@@ -2604,10 +2238,6 @@
           "named": true
         },
         {
-          "type": "string_value",
-          "named": true
-        },
-        {
           "type": "tag_name",
           "named": true
         },
@@ -2638,7 +2268,7 @@
     }
   },
   {
-    "type": "style_feature",
+    "type": "style_query",
     "named": true,
     "fields": {},
     "children": {
@@ -2646,74 +2276,7 @@
       "required": true,
       "types": [
         {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
-          "type": "at_rule_bracketed",
-          "named": true
-        },
-        {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
-          "named": true
-        },
-        {
-          "type": "feature_name",
-          "named": true
-        },
-        {
-          "type": "general_enclosed_query",
-          "named": true
-        },
-        {
-          "type": "string_value",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "style_query",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "at_rule_braced",
-          "named": true
-        },
-        {
-          "type": "at_rule_bracketed",
-          "named": true
-        },
-        {
-          "type": "at_rule_delimiter",
-          "named": true
-        },
-        {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
-          "type": "at_rule_url",
-          "named": true
-        },
-        {
-          "type": "at_rule_value",
+          "type": "binary_expression",
           "named": true
         },
         {
@@ -2721,7 +2284,43 @@
           "named": true
         },
         {
-          "type": "general_enclosed_query",
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "color_value",
+          "named": true
+        },
+        {
+          "type": "feature_name",
+          "named": true
+        },
+        {
+          "type": "feature_query",
+          "named": true
+        },
+        {
+          "type": "float_value",
+          "named": true
+        },
+        {
+          "type": "grid_value",
+          "named": true
+        },
+        {
+          "type": "hash_value",
+          "named": true
+        },
+        {
+          "type": "important",
+          "named": true
+        },
+        {
+          "type": "integer_value",
+          "named": true
+        },
+        {
+          "type": "keyword_query",
           "named": true
         },
         {
@@ -2729,15 +2328,39 @@
           "named": true
         },
         {
+          "type": "parenthesized_value",
+          "named": true
+        },
+        {
+          "type": "plain_value",
+          "named": true
+        },
+        {
+          "type": "range_query",
+          "named": true
+        },
+        {
+          "type": "ratio_value",
+          "named": true
+        },
+        {
+          "type": "selector_query",
+          "named": true
+        },
+        {
           "type": "string_value",
           "named": true
         },
         {
-          "type": "style_feature",
+          "type": "style_query",
           "named": true
         },
         {
           "type": "unary_query",
+          "named": true
+        },
+        {
+          "type": "url_value",
           "named": true
         }
       ]
@@ -2820,6 +2443,10 @@
           "named": true
         },
         {
+          "type": "call_expression",
+          "named": true
+        },
+        {
           "type": "feature_query",
           "named": true
         },
@@ -2832,7 +2459,15 @@
           "named": true
         },
         {
+          "type": "range_query",
+          "named": true
+        },
+        {
           "type": "selector_query",
+          "named": true
+        },
+        {
+          "type": "style_query",
           "named": true
         },
         {
@@ -2841,16 +2476,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "tag_name",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "to",
-    "named": false,
-    "fields": {}
   },
   {
     "type": "to",
@@ -2866,10 +2491,6 @@
       "required": true,
       "types": [
         {
-          "type": "at_rule_parenthesized",
-          "named": true
-        },
-        {
           "type": "binary_query",
           "named": true
         },
@@ -2879,10 +2500,6 @@
         },
         {
           "type": "feature_query",
-          "named": true
-        },
-        {
-          "type": "general_enclosed_query",
           "named": true
         },
         {
@@ -2915,18 +2532,68 @@
   {
     "type": "universal_selector",
     "named": true,
-    "fields": {}
-  },
-  {
-    "type": "!",
-    "named": false
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "adjacent_sibling_selector",
+          "named": true
+        },
+        {
+          "type": "attribute_selector",
+          "named": true
+        },
+        {
+          "type": "child_selector",
+          "named": true
+        },
+        {
+          "type": "class_selector",
+          "named": true
+        },
+        {
+          "type": "descendant_selector",
+          "named": true
+        },
+        {
+          "type": "id_selector",
+          "named": true
+        },
+        {
+          "type": "namespace_selector",
+          "named": true
+        },
+        {
+          "type": "nesting_selector",
+          "named": true
+        },
+        {
+          "type": "pseudo_class_selector",
+          "named": true
+        },
+        {
+          "type": "pseudo_element_selector",
+          "named": true
+        },
+        {
+          "type": "sibling_selector",
+          "named": true
+        },
+        {
+          "type": "tag_name",
+          "named": true
+        },
+        {
+          "type": "universal_selector",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "\"",
-    "named": false
-  },
-  {
-    "type": "#",
     "named": false
   },
   {
@@ -3066,7 +2733,19 @@
     "named": true
   },
   {
+    "type": "at_rule_delimiter",
+    "named": true
+  },
+  {
+    "type": "at_rule_value",
+    "named": true
+  },
+  {
     "type": "attribute_flag",
+    "named": true
+  },
+  {
+    "type": "class_name",
     "named": true
   },
   {
@@ -3079,11 +2758,23 @@
     "extra": true
   },
   {
+    "type": "container_name",
+    "named": true
+  },
+  {
     "type": "escape_sequence",
     "named": true
   },
   {
+    "type": "feature_name",
+    "named": true
+  },
+  {
     "type": "from",
+    "named": true
+  },
+  {
+    "type": "function_name",
     "named": true
   },
   {
@@ -3108,7 +2799,7 @@
     "extra": true
   },
   {
-    "type": "keyframes_name",
+    "type": "keyword_query",
     "named": true
   },
   {
@@ -3116,8 +2807,12 @@
     "named": false
   },
   {
-    "type": "layer(",
-    "named": false
+    "type": "namespace_name",
+    "named": true
+  },
+  {
+    "type": "nesting_suffix",
+    "named": true
   },
   {
     "type": "not",
@@ -3136,6 +2831,14 @@
     "named": false
   },
   {
+    "type": "plain_value",
+    "named": true
+  },
+  {
+    "type": "property_name",
+    "named": true
+  },
+  {
     "type": "selector",
     "named": false
   },
@@ -3148,7 +2851,19 @@
     "named": false
   },
   {
-    "type": "supports(",
+    "type": "supports",
+    "named": false
+  },
+  {
+    "type": "tag_name",
+    "named": true
+  },
+  {
+    "type": "timeline_range_name",
+    "named": true
+  },
+  {
+    "type": "to",
     "named": false
   },
   {
