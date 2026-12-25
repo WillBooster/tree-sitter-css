@@ -48,7 +48,8 @@ test.each([
 });
 
 test.each(['>)/* x\n', '>) /* x\n'])('bounds repeated selector recovery for %j', { timeout: 60_000 }, (line) => {
-  expect(parseGrowth(line.repeat(128), line.repeat(512), true)).toBeLessThan(8);
+  // Recovery of the first few hundred lines costs a tenth as much per line, so smaller inputs show a growth that ends.
+  expect(parseGrowth(line.repeat(1024), line.repeat(4096), true)).toBeLessThan(8);
 });
 
 test.each([
