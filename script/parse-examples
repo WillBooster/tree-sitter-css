@@ -82,6 +82,10 @@ clone pixelpusher https://github.com/automerge/pixelpusher e03d9f0a2703f1f8e60b6
   /src/css/components/ # MIT
 clone wwwsqldesigner https://github.com/ondras/wwwsqldesigner 55d63afa35f84b4d17ab22dbd430534682ac53e3 \
   /styles/ie6.css # BSD-3-Clause
+clone time-to-leave https://github.com/TTLApp/time-to-leave 0bdbc15fbe7d6986d558ac54548c56ce4fcd9bf0 \
+  /css/styles.css # GPL-3.0
+clone mqantserver https://github.com/liangdas/mqantserver ce26905143af7f25b29efbdf729955d813ab7a94 \
+  /bin/chat/style.css # Apache-2.0
 
 files=$(mktemp)
 output=$(mktemp)

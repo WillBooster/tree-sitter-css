@@ -1272,3 +1272,26 @@ v\:* { behavior: url(#default#VML); }
           (string_value
             (string_content)))))
     (block)))
+
+================================================================================
+Spaces around attribute operators
+================================================================================
+
+[x = "b" i], input[ type ^= 'c' ] {}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (attribute_selector
+        (attribute_name)
+        (string_value
+          (string_content))
+        (attribute_flag))
+      (attribute_selector
+        (tag_name)
+        (attribute_name)
+        (string_value
+          (string_content))))
+    (block)))

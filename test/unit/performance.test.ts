@@ -8,9 +8,11 @@ import { generationInputMtime } from '../helpers/generationInputs.js';
 
 const Root = path.join(import.meta.dirname, '../..');
 const WasmPath = path.join(Root, 'tree-sitter-css.wasm');
+const InlineWasmPath = path.join(Root, 'tree-sitter-css_inline.wasm');
 await Parser.init();
 const parser = new Parser();
-parser.setLanguage(await Language.load(WasmPath));
+const stylesheet = await Language.load(WasmPath);
+const inline = await Language.load(InlineWasmPath);
 
 test('uses a Wasm build built from the current parser', () => {
   const sources = ['grammar.js', 'src/parser.c', 'src/scanner.c', 'src/tree_sitter/parser.h'].map(
@@ -48,12 +50,33 @@ const inputs: [name: string, unit: string, prefix?: string, suffix?: string][] =
 ];
 
 test.each(inputs)('parses %s in linear time', { timeout: 120_000 }, (_name, unit, prefix = '', suffix = '') => {
+  parser.setLanguage(stylesheet);
+  expectLinearTime(prefix, unit, suffix);
+});
+
+const inlineInputs: typeof inputs = [
+  ['declarations', 'a:b;'],
+  ['names before slashes', ';a//'],
+  ['unclosed parentheses before a block', 'a:(;', '', '{'],
+  ['unclosed brackets before a block', 'a:[;', '', '{}'],
+];
+
+test.each(inlineInputs)(
+  'parses inline %s in linear time',
+  { timeout: 120_000 },
+  (_name, unit, prefix = '', suffix = '') => {
+    parser.setLanguage(inline);
+    expectLinearTime(prefix, unit, suffix);
+  }
+);
+
+function expectLinearTime(prefix: string, unit: string, suffix: string): void {
   const small = prefix + unit.repeat(1000) + suffix;
   const large = prefix + unit.repeat(8000) + suffix;
   // Growth is 8 when linear and 64 when quadratic.
   expect(countReads(large) / countReads(small)).toBeLessThan(16);
   expect(fastestCpuTime(large) / fastestCpuTime(small)).toBeLessThan(28);
-});
+}
 
 function countReads(source: string): number {
   let reads = 0;

@@ -1286,3 +1286,19 @@ Style range and custom media queries
         (integer_value
           (unit))))
     (block)))
+
+================================================================================
+Inclusive media ranges
+================================================================================
+
+@media (width <= 600px) {}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (media_statement
+    (range_query
+      (feature_name)
+      (integer_value
+        (unit)))
+    (block)))

@@ -25,8 +25,8 @@ The grammar and its scanner were rewritten for this fork, so the trees differ fr
 - A custom property accepts an empty value and `{}` blocks, which appear as `block_value` nodes. A name that starts with
   `--` and precedes a colon always starts a declaration, as CSS Syntax specifies, so `--x:hover {}` is no rule.
 - `*` and `/` bind more tightly than `+` and `-` in `binary_expression` nodes.
-- `@layer`, `@import`, `@scope`, `@container`, `@supports`, `@media`, and `@keyframes` have nodes of their own; every
-  other at-rule is an `at_rule` whose prelude consists of generic components.
+- `@charset`, `@container`, `@import`, `@keyframes`, `@layer`, `@media`, `@namespace`, `@scope`, and `@supports` have
+  nodes of their own; every other at-rule is an `at_rule` whose prelude consists of generic components.
 - Tailwind CSS import options such as `@import "tailwindcss" prefix(tw) source(none);` appear as `call_expression` nodes,
   and the property of `--color-*: initial` is a `property_name`.
 - `nesting_selector` contains the selector before `&`, as in `input&`, and the suffix that PostCSS plugins append to the
@@ -46,8 +46,8 @@ files contains is out of scope and may yield `ERROR` or `MISSING` nodes or an in
 an issue that cites open-source code using it (repository, commit, path, and line). Any input parses without crashing or
 failing to terminate. Invalid input may parse without `ERROR` or `MISSING` nodes. No queries (highlights, locals,
 injections, tags) are shipped. Node types, field names, and the trees that error recovery produces may change; such
-changes are released as new major versions. Unquoted URL values in declarations accept CSS escapes in both the function
-name and the address. Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, and
+changes are released as new major versions. Unquoted URL values accept CSS escapes in the address, but
+not in the function name `url`. Keywords that the grammar matches as fixed words, such as `and`, `from`, `to`, `of`, and
 the names of the at-rules that have nodes of their own, are recognized only when spelled without CSS escapes;
 an escaped spelling such as `\61nd` may produce an error. Escapes in identifiers, selectors, strings, and other values
 are supported.
@@ -156,9 +156,10 @@ and the release build regenerate the parsers before compiling them.
   parse exactly as listed in `script/known-failures.txt`. The first run clones the repositories. The example repositories are pinned to commits in
   `script/parse-examples`. After a grammar change or a moved pin alters that list, `script/parse-examples` rewrites it;
   review its diff before committing;
-- recovery checks (`test/unit/recovery.test.ts`) for empty declaration values and complete declarations inside unclosed blocks;
-- performance checks (`test/unit/performance.test.ts`) for linear recovery on independent invalid-value lines and
-  repeated invalid values inside one block, including punctuation inside closed comments. These load the Wasm build through @willbooster/web-tree-sitter;
+- recovery checks (`test/unit/recovery.test.ts`) for declarations inside unclosed blocks and rules after a missing
+  semicolon;
+- performance checks (`test/unit/performance.test.ts`) that CPU time and input reads grow linearly. These load the Wasm
+  builds through @willbooster/web-tree-sitter;
 - a check (`test/unit/runtimeVersion.test.ts`) that `@willbooster/web-tree-sitter` in `package.json` and
   `willbooster-tree-sitter` in `Cargo.lock` are the same version, since the Wasm tests run on the former and the Rust
   tests, the fuzzer, and the CLI on the latter;

@@ -48,8 +48,8 @@ static void skip_name(TSLexer *lexer) {
     }
 }
 
-// Skips whitespace and comments. Returns false at a `/` that starts no comment, which it consumes.
-static bool skip_gap(TSLexer *lexer) {
+// Skips whitespace and comments. Returns false at a `/` that starts no comment to skip, which it consumes.
+static bool skip_gap(TSLexer *lexer, bool line_comments) {
     for (;;) {
         if (is_space(lexer->lookahead)) {
             advance(lexer);
@@ -60,7 +60,7 @@ static bool skip_gap(TSLexer *lexer) {
         if (lexer->lookahead == '*') {
             advance(lexer);
             lexer->scan_block_comment(lexer, 0);
-        } else if (lexer->lookahead == '/') {
+        } else if (line_comments && lexer->lookahead == '/') {
             while (lexer->lookahead != '\n' && !lexer->eof(lexer)) advance(lexer);
         } else {
             return false;
@@ -129,18 +129,20 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
     // Tailwind CSS removes the theme variables of a namespace with `--color-*: initial`.
     if (custom && lexer->lookahead == '*') advance(lexer);
     lexer->mark_end(lexer);
-    if (!skip_gap(lexer) || lexer->lookahead != ':') return false;
+    // A line comment here would be read again at every name of a line that repeats `a//`.
+    if (!skip_gap(lexer, false) || lexer->lookahead != ':') return false;
     advance(lexer);
     if (lexer->lookahead == ':') return false;
     lexer->result_symbol = PROPERTY_NAME;
-    if (custom || star || is_space(lexer->lookahead)) return true;
+    // The declaration-list grammar has no rules, and a scan that fails cannot remember how far it read.
+    if (custom || star || is_space(lexer->lookahead) || !valid_symbols[RULE_START]) return true;
     if (position(lexer) < scanner->prelude_end) return !scanner->prelude_has_block;
     scanner->prelude_has_block = precedes_block(lexer);
     scanner->prelude_end = position(lexer);
     if (!scanner->prelude_has_block) return true;
     lexer->mark_end_at(lexer, &start);
     lexer->result_symbol = RULE_START;
-    return valid_symbols[RULE_START];
+    return true;
 }
 
 // Scans the comment at a `/`. Returns false if none starts there or if it is no token.
@@ -171,7 +173,7 @@ static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols
     bool is_gap = true;
     bool comment = lexer->lookahead == '/' && scan_comment(lexer, spaced, &is_gap);
     if (!operator_allowed || !is_gap) return comment;
-    bool complete = skip_gap(lexer);
+    bool complete = skip_gap(lexer, true);
     int32_t next = lexer->lookahead;
     if (complete && !lexer->eof(lexer) && !strchr("{},;)]>+~|", next < 0x80 ? next : 'a')) {
         lexer->mark_end_at(lexer, &start);
