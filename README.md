@@ -25,8 +25,9 @@ The grammar and its scanner were rewritten for this fork, so the trees differ fr
 - A custom property accepts an empty value and `{}` blocks, which appear as `block_value` nodes. A name that starts with
   `--` and precedes a colon always starts a declaration, as CSS Syntax specifies, so `--x:hover {}` is no rule.
 - `*` and `/` bind more tightly than `+` and `-` in `binary_expression` nodes.
-- `@charset`, `@container`, `@import`, `@keyframes`, `@layer`, `@media`, `@namespace`, `@scope`, and `@supports` have
-  nodes of their own; every other at-rule is an `at_rule` whose prelude consists of generic components.
+- `@charset`, `@container`, `@import`, `@keyframes` (also with a vendor prefix), `@layer`, `@media`, `@namespace`,
+  `@scope`, and `@supports` have nodes of their own; every other at-rule is an `at_rule` whose prelude consists of
+  generic components.
 - Tailwind CSS import options such as `@import "tailwindcss" prefix(tw) source(none);` appear as `call_expression` nodes,
   and the property of `--color-*: initial` is a `property_name`.
 - `nesting_selector` contains the selector before `&`, as in `input&`, and the suffix that PostCSS plugins append to the

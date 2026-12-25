@@ -46,6 +46,7 @@ const inputs: [name: string, unit: string, prefix?: string, suffix?: string][] =
   ['bracket recovery', '-->['],
   ['pseudo-class recovery', 'a:not(a:b]'],
   ['pseudo-class recovery before slashes', '#a://x)', '@a ', '\n.z {}'],
+  ['slashes in strings of an unclosed function', '": //"', 'a{x:f(', '\n.z {}'],
   ['nesting selectors after comments', 'sa/**/a:&', '', '{}'],
   ['unmatched brackets in a prelude', '--x: a:b)', '@m '],
 ];

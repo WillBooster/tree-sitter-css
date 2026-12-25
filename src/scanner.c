@@ -14,6 +14,8 @@ typedef struct {
     bool prelude_has_block;
     uint32_t gap_start;
     uint32_t gap_end;
+    uint32_t line_comment_text_start;
+    uint32_t line_comment_text_end;
     // Where `//` starts a comment although no whitespace precedes it. This is the only serialized state.
     uint32_t line_comment_start;
 } Scanner;
@@ -157,8 +159,12 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
 }
 
 // Scans the comment at a `/`. Returns false if none starts there.
-static bool scan_comment(TSLexer *lexer, bool line_comments, bool *is_gap) {
+static bool scan_comment(Scanner *scanner, TSLexer *lexer, bool line_comments, bool *is_gap) {
     advance(lexer);
+    uint32_t start = position(lexer);
+    // Inside a line comment that another branch of error recovery took, `//` starts no comment: a branch for each of
+    // them would read the rest of the line again.
+    if (start > scanner->line_comment_text_start && start < scanner->line_comment_text_end) line_comments = false;
     bool block = lexer->lookahead == '*';
     *is_gap = block || (lexer->lookahead == '/' && line_comments);
     if (!*is_gap) return false;
@@ -167,6 +173,8 @@ static bool scan_comment(TSLexer *lexer, bool line_comments, bool *is_gap) {
         lexer->scan_block_comment(lexer, 0);
     } else {
         skip_line(lexer);
+        scanner->line_comment_text_start = start;
+        scanner->line_comment_text_end = position(lexer);
     }
     lexer->mark_end(lexer);
     lexer->result_symbol = block ? COMMENT : JS_COMMENT;
@@ -184,7 +192,7 @@ static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols
     // Otherwise `//` belongs to a value such as a URL. This must not depend on the parse state: if some branches of
     // error recovery took it as a comment, each of them would read the rest of the line again.
     bool line_comments = spaced || start_position == scanner->line_comment_start;
-    bool comment = lexer->lookahead == '/' && scan_comment(lexer, line_comments, &is_gap);
+    bool comment = lexer->lookahead == '/' && scan_comment(scanner, lexer, line_comments, &is_gap);
     if (comment) scanner->line_comment_start = position(lexer);
     if (!operator_allowed || !is_gap) return comment;
     bool complete = skip_gap(lexer, true);
