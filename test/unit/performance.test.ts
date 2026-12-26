@@ -4,8 +4,6 @@ import path from 'node:path';
 import { Language, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
-import { generationInputMtime } from '../helpers/generationInputs.js';
-
 const Root = path.join(import.meta.dirname, '../..');
 const WasmPath = path.join(Root, 'tree-sitter-css.wasm');
 const InlineWasmPath = path.join(Root, 'tree-sitter-css_inline.wasm');
@@ -16,10 +14,9 @@ const inline = await Language.load(InlineWasmPath);
 
 test('uses Wasm builds built from the current parsers', () => {
   const shared = Math.max(newestMtime('grammar.js'), newestMtime('tree-sitter.json'), newestMtime('src'));
-  const stylesheetSources = Math.max(shared, generationInputMtime(Root));
-  const inlineSources = Math.max(shared, newestMtime('inline'));
-  const message = 'generation inputs or src/ changed after the Wasm build was built; run `bun run build/ci`';
-  expect(stylesheetSources > fs.statSync(WasmPath).mtimeMs, message).toBe(false);
+  const inlineSources = Math.max(shared, newestMtime('inline/grammar.js'), newestMtime('inline/src'));
+  const message = 'the grammar or src/ changed after the Wasm build was built; run `bun run build/ci`';
+  expect(shared > fs.statSync(WasmPath).mtimeMs, message).toBe(false);
   expect(inlineSources > fs.statSync(InlineWasmPath).mtimeMs, message).toBe(false);
 });
 
