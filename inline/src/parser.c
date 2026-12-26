@@ -861,12 +861,12 @@ static const uint32_t ts_small_parse_table_map[] = {
 };
 
 static const TSLexerMode ts_lex_modes[] = {
-  [0] = {.lex_state = 0, .lex_state_after_extra = 24, .external_lex_state = 1, .external_lex_state_after_extra = 1, .reserved_word_set_id = 0},
-  [1] = {.lex_state = 0, .lex_state_after_extra = 24, .external_lex_state = 2, .external_lex_state_after_extra = 2, .reserved_word_set_id = 0},
-  [2] = {.lex_state = 24, .lex_state_after_extra = 24, .external_lex_state = 3, .external_lex_state_after_extra = 3, .reserved_word_set_id = 0},
-  [3] = {.lex_state = 23, .lex_state_after_extra = 24, .external_lex_state = 3, .external_lex_state_after_extra = 3, .reserved_word_set_id = 0},
-  [4] = {.lex_state = 22, .lex_state_after_extra = 24, .external_lex_state = 3, .external_lex_state_after_extra = 3, .reserved_word_set_id = 0},
-  [5] = {.lex_state = 0, .lex_state_after_extra = 24, .external_lex_state = 3, .external_lex_state_after_extra = 3, .reserved_word_set_id = 0},
+  [0] = {.lex_state = 0, .lex_state_after_extra = 24, .external_lex_state = 7, .external_lex_state_after_extra = 7, .reserved_word_set_id = 0},
+  [1] = {.lex_state = 0, .lex_state_after_extra = 24, .external_lex_state = 12, .external_lex_state_after_extra = 12, .reserved_word_set_id = 0},
+  [2] = {.lex_state = 24, .lex_state_after_extra = 24, .external_lex_state = 19, .external_lex_state_after_extra = 19, .reserved_word_set_id = 0},
+  [3] = {.lex_state = 23, .lex_state_after_extra = 24, .external_lex_state = 19, .external_lex_state_after_extra = 19, .reserved_word_set_id = 0},
+  [4] = {.lex_state = 22, .lex_state_after_extra = 24, .external_lex_state = 19, .external_lex_state_after_extra = 19, .reserved_word_set_id = 0},
+  [5] = {.lex_state = 0, .lex_state_after_extra = 24, .external_lex_state = 19, .external_lex_state_after_extra = 19, .reserved_word_set_id = 0},
   [6] = {.lex_state = 5, .lex_state_after_extra = 1, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
   [7] = {.lex_state = 4, .lex_state_after_extra = 1, .external_lex_state = 0, .external_lex_state_after_extra = 0, .reserved_word_set_id = 0},
 };
@@ -992,7 +992,7 @@ static const uint32_t ts_parse_actions[] = {
   [140] = REDUCE_RECORD(aux_sym_string_value_repeat2, 2, 0, 0),
 };
 
-#define LANGUAGE_VERSION 0x57420015
+#define LANGUAGE_VERSION 0x57420016
 enum ts_external_scanner_symbol_identifiers {
   ts_external_token_comment = 0,
   ts_external_token_js_comment = 1,
@@ -1013,27 +1013,9 @@ static const TSSymbol ts_external_scanner_symbol_map[EXTERNAL_TOKEN_COUNT] = {
   [ts_external_token___error_recovery] = sym___error_recovery,
 };
 
-static const bool ts_external_scanner_states[4][EXTERNAL_TOKEN_COUNT] = {
-  [1] = {
-    [ts_external_token_comment] = true,
-    [ts_external_token_js_comment] = true,
-    [ts_external_token__descendant_operator] = true,
-    [ts_external_token_property_name] = true,
-    [ts_external_token__rule_start] = true,
-    [ts_external_token__line_comment_ahead] = true,
-    [ts_external_token___error_recovery] = true,
-  },
-  [2] = {
-    [ts_external_token_comment] = true,
-    [ts_external_token_js_comment] = true,
-    [ts_external_token_property_name] = true,
-    [ts_external_token__line_comment_ahead] = true,
-  },
-  [3] = {
-    [ts_external_token_comment] = true,
-    [ts_external_token_js_comment] = true,
-    [ts_external_token__line_comment_ahead] = true,
-  },
+static const bool ts_external_scanner_states[] = {
+  0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 
+  0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 
 };
 
 #ifdef __cplusplus
@@ -1084,8 +1066,9 @@ TS_PUBLIC const TSLanguage *tree_sitter_css_inline(void) {
     .lex_table = ts_lex_table,
     .keyword_lex_table = ts_keyword_lex_table,
     .keyword_capture_token = sym_identifier,
+    .external_state_stride = 1,
     .external_scanner = {
-      (const bool *)&ts_external_scanner_states[0][0],
+      ts_external_scanner_states,
       ts_external_scanner_symbol_map,
       tree_sitter_css_inline_external_scanner_create,
       tree_sitter_css_inline_external_scanner_destroy,

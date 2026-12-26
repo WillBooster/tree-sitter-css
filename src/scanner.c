@@ -3,6 +3,10 @@
 
 #include <string.h>
 
+#ifndef CSS_INLINE
+#define CSS_INLINE 0
+#endif
+
 enum TokenType { COMMENT, JS_COMMENT, DESCENDANT_OPERATOR, PROPERTY_NAME, RULE_START, LINE_COMMENT_AHEAD, ERROR_RECOVERY };
 
 typedef struct {
@@ -124,9 +128,9 @@ static bool precedes_block(TSLexer *lexer) {
 }
 
 // code-gauge-allow functionNcss -- a sequence of steps that share the lexer position
-static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, bool rule_allowed) {
     TSLexerCheckpoint start;
-    lexer->get_checkpoint(lexer, &start);
+    if (rule_allowed) lexer->get_checkpoint(lexer, &start);
     // Old Internet Explorer reads the declaration `*zoom: 1`; no selector starts this way.
     bool star = lexer->lookahead == '*';
     if (star) advance(lexer);
@@ -145,7 +149,7 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, const bool *v
     advance(lexer);
     if (lexer->lookahead == ':') return false;
     lexer->result_symbol = PROPERTY_NAME;
-    if (custom || star || is_space(lexer->lookahead) || !valid_symbols[RULE_START]) return true;
+    if (custom || star || is_space(lexer->lookahead) || !rule_allowed) return true;
     uint32_t value_start = position(lexer);
     if (value_start < scanner->prelude_start || value_start >= scanner->prelude_end) {
         scanner->prelude_start = value_start;
@@ -181,13 +185,12 @@ static bool scan_comment(Scanner *scanner, TSLexer *lexer, bool line_comments, b
     return true;
 }
 
-static bool scan_gap(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool spaced) {
+static bool scan_gap(Scanner *scanner, TSLexer *lexer, bool spaced, bool descendant) {
     uint32_t start_position = position(lexer);
-    bool operator_allowed = spaced && !valid_symbols[ERROR_RECOVERY] && valid_symbols[DESCENDANT_OPERATOR] &&
+    bool operator_allowed = descendant &&
         (start_position < scanner->gap_start || start_position >= scanner->gap_end);
-    lexer->mark_end(lexer);
     TSLexerCheckpoint start;
-    lexer->get_checkpoint(lexer, &start);
+    if (operator_allowed) lexer->get_checkpoint(lexer, &start);
     bool is_gap = true;
     // Otherwise `//` belongs to a value such as a URL. This must not depend on the parse state: if some branches of
     // error recovery took it as a comment, each of them would read the rest of the line again.
@@ -248,8 +251,10 @@ bool tree_sitter_css_external_scanner_scan(void *payload, TSLexer *lexer, const 
         case ';': case '{': case '}':
             return scan_line_comment_ahead(payload, lexer);
     }
-    if (lexer->lookahead == '/' || (spaced && valid_symbols[DESCENDANT_OPERATOR])) {
-        return scan_gap(payload, lexer, valid_symbols, spaced);
+    bool descendant = !CSS_INLINE && spaced && !recovering && valid_symbols[DESCENDANT_OPERATOR];
+    if (lexer->lookahead == '/' || descendant) {
+        return scan_gap(payload, lexer, spaced, descendant);
     }
-    return valid_symbols[PROPERTY_NAME] && !recovering && scan_statement_start(payload, lexer, valid_symbols);
+    return valid_symbols[PROPERTY_NAME] && !recovering &&
+        scan_statement_start(payload, lexer, !CSS_INLINE && valid_symbols[RULE_START]);
 }
