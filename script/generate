@@ -7,8 +7,8 @@ cd "$(dirname "$0")/.."
 # An overlapping build could leave a Wasm older than the sources but with a newer timestamp.
 lock=.tmp/generation-lock
 mkdir -p .tmp
-if ! mkdir "$lock" 2> /dev/null; then
-  echo "Another build is running. If it was killed, stop its remaining processes, then run: rmdir '$PWD/$lock'" >&2
+if ! mkdir "$lock"; then
+  [[ ! -d $lock ]] || echo "Another build is running. If it was killed, stop its remaining processes, then run: rmdir '$PWD/$lock'" >&2
   exit 1
 fi
 trap 'rmdir "$lock"' EXIT
