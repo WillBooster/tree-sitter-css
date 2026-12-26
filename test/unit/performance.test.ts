@@ -14,7 +14,7 @@ const inline = await Language.load(InlineWasmPath);
 
 test('uses Wasm builds built from the current parsers', () => {
   const shared = Math.max(newestMtime('grammar.js'), newestMtime('tree-sitter.json'), newestMtime('src'));
-  const inlineSources = Math.max(shared, newestMtime('inline'));
+  const inlineSources = Math.max(shared, newestMtime('inline/grammar.js'), newestMtime('inline/src'));
   const message = 'the grammar or src/ changed after the Wasm build was built; run `bun run build/ci`';
   expect(shared > fs.statSync(WasmPath).mtimeMs, message).toBe(false);
   expect(inlineSources > fs.statSync(InlineWasmPath).mtimeMs, message).toBe(false);
