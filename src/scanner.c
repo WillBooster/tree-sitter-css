@@ -170,9 +170,8 @@ static bool scan_comment(Scanner *scanner, TSLexer *lexer, bool line_comments) {
     advance(lexer);
     uint32_t start = position(lexer);
     bool block = lexer->lookahead == '*';
-    // Inside a comment that another branch of error recovery took, no comment starts: a branch for each `/*` or `//`
-    // there would read the rest of it again.
     if (!block && !(lexer->lookahead == '/' && line_comments)) return false;
+    // Recovery branches share the last comment's range. Scanning again from every opener inside it would be quadratic.
     if (start > scanner->comment_start && start < scanner->comment_end) return false;
     if (block) {
         advance(lexer);
