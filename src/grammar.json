@@ -3542,7 +3542,8 @@
   ],
   "inline": [
     "_block_statement",
-    "_statement"
+    "_nested_prelude_component",
+    "_prelude_component"
   ],
   "supertypes": [],
   "reserved": {}

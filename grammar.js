@@ -39,13 +39,13 @@ module.exports = grammar({
 
   inline: $ => [
     $._block_statement,
-    $._statement,
+    $._nested_prelude_component,
+    $._prelude_component,
   ],
 
   rules: {
     stylesheet: $ => statements($),
 
-    // Statements that end with a block.
     _block_statement: $ => choice(
       $.rule_set,
       $.media_statement,
@@ -57,7 +57,6 @@ module.exports = grammar({
       $.at_rule,
     ),
 
-    // Statements that a semicolon separates from the next one.
     _statement: $ => choice(
       $.declaration,
       $.import_statement,
