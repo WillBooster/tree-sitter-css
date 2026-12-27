@@ -26,10 +26,14 @@ typedef struct {
 
 static bool is_space(int32_t c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
 
-static bool is_hex(int32_t c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'); }
+static bool is_hex(int32_t c) {
+    int32_t lower = c | 32;
+    return (c >= '0' && c <= '9') || (lower >= 'a' && lower <= 'f');
+}
 
 static bool is_name_start(int32_t c) {
-    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c > 0xA0 || c == '\\';
+    int32_t lower = c | 32;
+    return (lower >= 'a' && lower <= 'z') || c == '_' || c > 0xA0 || c == '\\';
 }
 
 static bool is_name_character(int32_t c) { return is_name_start(c) || (c >= '0' && c <= '9') || c == '-'; }
@@ -162,16 +166,13 @@ static bool scan_statement_start(Scanner *scanner, TSLexer *lexer, bool rule_all
     return true;
 }
 
-// Scans the comment at a `/`. Returns false if none starts there.
-static bool scan_comment(Scanner *scanner, TSLexer *lexer, bool line_comments, bool *is_gap) {
+static bool scan_comment(Scanner *scanner, TSLexer *lexer, bool line_comments) {
     advance(lexer);
     uint32_t start = position(lexer);
     bool block = lexer->lookahead == '*';
-    // Inside a comment that another branch of error recovery took, no comment starts: a branch for each `/*` or `//`
-    // there would read the rest of it again.
-    *is_gap = (block || (lexer->lookahead == '/' && line_comments)) &&
-        (start <= scanner->comment_start || start >= scanner->comment_end);
-    if (!*is_gap) return false;
+    if (!block && !(lexer->lookahead == '/' && line_comments)) return false;
+    // Recovery branches share the last comment's range. Scanning again from every opener inside it would be quadratic.
+    if (start > scanner->comment_start && start < scanner->comment_end) return false;
     if (block) {
         advance(lexer);
         lexer->scan_block_comment(lexer, 0);
@@ -191,13 +192,15 @@ static bool scan_gap(Scanner *scanner, TSLexer *lexer, bool spaced, bool descend
         (start_position < scanner->gap_start || start_position >= scanner->gap_end);
     TSLexerCheckpoint start;
     if (operator_allowed) lexer->get_checkpoint(lexer, &start);
-    bool is_gap = true;
     // Otherwise `//` belongs to a value such as a URL. This must not depend on the parse state: if some branches of
     // error recovery took it as a comment, each of them would read the rest of the line again.
     bool line_comments = spaced || start_position == scanner->line_comment_start;
-    bool comment = lexer->lookahead == '/' && scan_comment(scanner, lexer, line_comments, &is_gap);
-    if (comment) scanner->line_comment_start = position(lexer);
-    if (!operator_allowed || !is_gap) return comment;
+    bool comment = lexer->lookahead == '/';
+    if (comment) {
+        if (!scan_comment(scanner, lexer, line_comments)) return false;
+        scanner->line_comment_start = scanner->comment_end;
+    }
+    if (!operator_allowed) return comment;
     bool complete = skip_gap(lexer, true);
     int32_t next = lexer->lookahead;
     if (complete && !lexer->eof(lexer) && !strchr("{},;)]>+~|", next < 0x80 ? next : 'a')) {
