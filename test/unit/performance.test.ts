@@ -81,9 +81,10 @@ function newestMtime(name: string): number {
 function expectLinearTime(prefix: string, unit: string, suffix: string): void {
   const small = prefix + unit.repeat(1000) + suffix;
   const large = prefix + unit.repeat(8000) + suffix;
-  // Growth is 8 when linear and 64 when quadratic.
   expect(countReads(large) / countReads(small)).toBeLessThan(16);
-  expect(fastestCpuTime(large) / fastestCpuTime(small)).toBeLessThan(28);
+  // Only the numerator can stop early. A faster small sample could still turn a pass into a failure.
+  const limit = 28 * fastestCpuTime(small);
+  expect(fastestCpuTime(large, limit)).toBeLessThan(limit);
 }
 
 function countReads(source: string): number {
@@ -98,7 +99,7 @@ function countReads(source: string): number {
 }
 
 // Thread CPU time excludes unrelated concurrent work, and the fastest sample excludes most compilation and collection.
-function fastestCpuTime(source: string): number {
+function fastestCpuTime(source: string, stopBelow = 0): number {
   let fastest = Infinity;
   for (let sample = 0; sample < 5; sample++) {
     let time = 0;
@@ -111,6 +112,7 @@ function fastestCpuTime(source: string): number {
       iterations++;
     }
     fastest = Math.min(fastest, time / iterations);
+    if (fastest < stopBelow) break;
   }
   return fastest;
 }
