@@ -15,7 +15,7 @@ trap 'rmdir "$lock"' EXIT
 # With a trap, a signal to this shell alone waits for the running CLI, so the lock outlives it.
 trap 'exit 1' HUP INT QUIT TERM
 
-# A generation profile (`tree-sitter profile`) makes the Wasm 3% larger without a faster parse.
+# Profiles trained on the two corpora add about 7 KiB to the combined Wasm.
 for grammar in . inline; do
   script/tree-sitter generate "$grammar/grammar.js"
   if [[ ${1:-} == --build-wasm ]]; then
