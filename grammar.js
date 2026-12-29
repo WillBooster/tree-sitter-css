@@ -362,9 +362,9 @@ module.exports = grammar({
 
     arguments: $ => seq(token.immediate('('), nestedValues($), ')'),
 
-    color_value: _ => /#[0-9a-fA-F]{3,8}/,
+    color_value: _ => /#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}([0-9a-fA-F]{2})?)/,
 
-    hash_value: _ => token(prec(-1, seq('#', repeat1(nameCharacter)))),
+    hash_value: _ => token(seq('#', repeat1(nameCharacter))),
 
     string_value: $ => choice(
       seq('\'', repeat(choice(alias(token.immediate(prec(1, /[^\\'\r\n\f]+/)), $.string_content), $.escape_sequence)), token.immediate('\'')),
