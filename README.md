@@ -14,7 +14,7 @@ to its authors and contributors. This is not an official release of that project
 
 This fork is based on upstream's version 0.23.2 grammar and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's own ABI
-number (`0x57420017`) and is generated and tested with that fork's 61.0.5 release. Upstream's tree-sitter runtime and WillBooster runtimes prior to 60.0.3 reject the ABI, and newer fork runtimes with a higher minimum grammar ABI require a regenerated grammar.
+number (`0x57420018`) and is generated and tested with that fork's 62.0.7 release. Upstream's tree-sitter runtime and WillBooster runtimes prior to 62.0.3 reject the ABI, and newer fork runtimes with a higher minimum grammar ABI require a regenerated grammar.
 
 The grammar and its scanner were rewritten for this fork, so the trees differ from upstream's.
 
@@ -57,7 +57,7 @@ are supported.
 ## Usage
 
 The npm package ships `tree-sitter-css.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `>=60.0.3` (tested with version 61.0.5), which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `>=62.0.3` (tested with version 62.0.7), which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -99,11 +99,11 @@ parser.setLanguage(await Language.load(css));
 The package also ships `grammar.js` and the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-css) and the tested
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime, version `61.0.5`. Because the
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime, version `62.0.7`. Because the
 grammar crate depends only on `tree-sitter-language`, Cargo does not constrain the runtime version automatically:
 
 ```sh
-cargo add willbooster-tree-sitter@=61.0.5 --rename tree-sitter
+cargo add willbooster-tree-sitter@=62.0.7 --rename tree-sitter
 cargo add willbooster-tree-sitter-css --rename tree-sitter-css
 ```
 

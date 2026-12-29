@@ -1494,3 +1494,29 @@ a {
           (arguments
             (plain_value)
             (float_value)))))))
+
+============================
+Hex colors and longer hash tokens
+============================
+
+#abc { --tokens: #abc #aBcD #12345 #123456 #1234567 #12345678 #123456789 #abcdef-brand #brand; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (id_selector
+        (id_name)))
+    (block
+      (declaration
+        (property_name)
+        (color_value)
+        (color_value)
+        (hash_value)
+        (color_value)
+        (hash_value)
+        (color_value)
+        (hash_value)
+        (hash_value)
+        (hash_value)))))
