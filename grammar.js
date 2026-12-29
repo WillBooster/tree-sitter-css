@@ -39,6 +39,7 @@ module.exports = grammar({
 
   inline: $ => [
     $._block_statement,
+    $._condition,
     $._nested_prelude_component,
     $._prelude_component,
   ],
@@ -68,11 +69,9 @@ module.exports = grammar({
 
     block: $ => seq('{', statements($), '}'),
 
-    // At-rules
-
     import_statement: $ => seq(
       atKeyword('@import'),
-      choice($.string_value, $.url_value, $.call_expression),
+      $._resource,
       optional(choice($.import_layer, alias(keyword('layer'), $.import_layer))),
       optional($.import_supports),
       optional(seq(sep1(',', $._query), repeat($._query))),
@@ -92,8 +91,10 @@ module.exports = grammar({
     namespace_statement: $ => seq(
       atKeyword('@namespace'),
       optional(alias($.identifier, $.namespace_name)),
-      choice($.string_value, $.url_value, $.call_expression),
+      $._resource,
     ),
+
+    _resource: $ => choice($.string_value, $.url_value, $.call_expression),
 
     media_statement: $ => seq(atKeyword('@media'), sep(',', $._query), $.block),
 
@@ -173,8 +174,6 @@ module.exports = grammar({
       alias(';', $.at_rule_delimiter),
     ),
 
-    // Queries
-
     _query: $ => choice(
       alias($.identifier, $.keyword_query),
       $.feature_query,
@@ -191,7 +190,7 @@ module.exports = grammar({
 
     feature_query: $ => seq('(', $._feature, ')'),
 
-    _feature: $ => seq(alias($.identifier, $.feature_name), ':', repeat(choice($._value, $.block_value)), optional($.important)),
+    _feature: $ => seq(alias($.identifier, $.feature_name), ':', repeat($._value), optional($.important)),
 
     range_query: $ => seq('(', $._range, ')'),
 
@@ -221,8 +220,6 @@ module.exports = grammar({
       choice(alias(keyword('and'), 'and'), alias(keyword('or'), 'or')),
       $._query,
     )),
-
-    // Selectors
 
     rule_set: $ => seq(optional($._rule_start), $.selectors, $.block),
 
@@ -313,12 +310,10 @@ module.exports = grammar({
     sibling_selector: $ => combinatorSelector($, '~'),
     adjacent_sibling_selector: $ => combinatorSelector($, '+'),
 
-    // Declarations
-
     declaration: $ => seq(
       $.property_name,
       ':',
-      repeat(choice(',', $._value, $.block_value)),
+      repeat(choice(',', $._value)),
       optional($.important),
     ),
 
@@ -328,6 +323,7 @@ module.exports = grammar({
 
     _value: $ => choice(
       $._operand,
+      $.block_value,
       $.binary_expression,
       prec(-1, alias(choice(
         '/', '+', '-', '*', '<', '>', '=', ':', '.', '|', '&', '~', '^', '$', '%', '?', '#', '@', '`', '\\',
@@ -402,7 +398,7 @@ function statements($) {
 }
 
 function nestedValues($) {
-  return repeat(choice(',', ';', $._value, $.block_value, $.important));
+  return repeat(choice(',', ';', $._value, $.important));
 }
 
 function combinatorSelector($, combinator) {
